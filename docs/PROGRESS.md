@@ -2194,3 +2194,9 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   ve 3 deneme, `portal.OutboundEmail` günlüğü, başarısızlıkta admin bildirimi, Güvenlik sayfasında
   e-posta tercihi. Göç portal 0003. Canlıda SMTP tanımlanana kadar e-posta gönderilmez.
 - **Doğrulama:** backend pytest 3066 geçti (1 atlandı); ruff, format, mypy, göç ve OpenAPI şeması temiz; ön yüz Vitest 790/790, ESLint, Prettier ve tsc temiz. Gerçek SMTP ile denenmedi (canlıda SMTP yok).
+
+## 2026-12-07 — Ana veri kodunu sistem verir
+
+- Biçimi etkin türde yeni kayıt formunda kod alanı kapalı; kodu kaydederken sistem verir, verilen
+  kod bildirimde yazar. API'de yazılan kod `code_automatic` ile reddedilir; Excel içe aktarma ve
+  servisler değişmedi. Kararlar DECISIONS "2026-12-07 — Ana veri kodunu sistem verir".

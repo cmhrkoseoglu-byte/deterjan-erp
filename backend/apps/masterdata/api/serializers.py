@@ -25,6 +25,11 @@ from apps.masterdata.models import (
 AUDIT_FIELDS = ["is_active", "created_at", "updated_at"]
 # Benzersizlik servis katmanında (kod büyük harfe çevrildikten sonra) denetlenir.
 NO_UNIQUE_VALIDATOR: dict[str, dict[str, Any]] = {"code": {"validators": []}}
+# Kodlama sistematiğine kayıtlı kartlar: kod boş gönderilebilir. Biçim etkinse kodu sistem verir
+# (yeni kayıtta yazılan kod `code_automatic`); kapalıysa alan doğrulaması "zorunlu" der.
+AUTO_CODE: dict[str, dict[str, Any]] = {
+    "code": {"validators": [], "required": False, "allow_blank": True}
+}
 
 
 class UnitOfMeasureSerializer(serializers.ModelSerializer):
@@ -53,7 +58,7 @@ class MaterialCategorySerializer(FormerCodesMixin, serializers.ModelSerializer):
         list_serializer_class = FormerCodesListSerializer
         fields = ["id", "code", "former_codes", "name", *AUDIT_FIELDS]
         read_only_fields = AUDIT_FIELDS
-        extra_kwargs = NO_UNIQUE_VALIDATOR
+        extra_kwargs = AUTO_CODE
 
 
 # GTIN biçimi, tekilliği ve kilidi serviste denetlenir (Türkçe mesaj, hata kodu): uzun değer de
@@ -170,7 +175,7 @@ class MaterialSerializer(FormerCodesMixin, serializers.ModelSerializer):
             *AUDIT_FIELDS,
         ]
         read_only_fields = AUDIT_FIELDS
-        extra_kwargs = {**NO_UNIQUE_VALIDATOR, "gtin": GTIN_INPUT}
+        extra_kwargs = {**AUTO_CODE, "gtin": GTIN_INPUT}
 
     def get_gtin_locked(self, instance: Material) -> bool:
         return services.gtin_locked(instance)
@@ -189,7 +194,7 @@ class WarehouseSerializer(FormerCodesMixin, serializers.ModelSerializer):
         list_serializer_class = FormerCodesListSerializer
         fields = ["id", "code", "former_codes", "name", *AUDIT_FIELDS]
         read_only_fields = AUDIT_FIELDS
-        extra_kwargs = NO_UNIQUE_VALIDATOR
+        extra_kwargs = AUTO_CODE
 
 
 class LocationSerializer(FormerCodesMixin, serializers.ModelSerializer):
@@ -213,7 +218,7 @@ class LocationSerializer(FormerCodesMixin, serializers.ModelSerializer):
             *AUDIT_FIELDS,
         ]
         read_only_fields = AUDIT_FIELDS
-        extra_kwargs = NO_UNIQUE_VALIDATOR
+        extra_kwargs = AUTO_CODE
 
 
 class EquipmentSerializer(FormerCodesMixin, serializers.ModelSerializer):
@@ -243,7 +248,7 @@ class EquipmentSerializer(FormerCodesMixin, serializers.ModelSerializer):
             *AUDIT_FIELDS,
         ]
         read_only_fields = AUDIT_FIELDS
-        extra_kwargs = NO_UNIQUE_VALIDATOR
+        extra_kwargs = AUTO_CODE
 
 
 PARTNER_FIELDS = [
@@ -294,7 +299,7 @@ class SupplierSerializer(ContactFieldsMixin, FormerCodesMixin, serializers.Model
         list_serializer_class = FormerCodesListSerializer
         fields = PARTNER_FIELDS
         read_only_fields = AUDIT_FIELDS
-        extra_kwargs = NO_UNIQUE_VALIDATOR
+        extra_kwargs = AUTO_CODE
 
 
 class CustomerSerializer(ContactFieldsMixin, FormerCodesMixin, serializers.ModelSerializer):
@@ -305,7 +310,7 @@ class CustomerSerializer(ContactFieldsMixin, FormerCodesMixin, serializers.Model
         list_serializer_class = FormerCodesListSerializer
         fields = [*PARTNER_FIELDS, "min_remaining_shelf_life_days"]
         read_only_fields = AUDIT_FIELDS
-        extra_kwargs = NO_UNIQUE_VALIDATOR
+        extra_kwargs = AUTO_CODE
 
 
 class ImportUploadSerializer(serializers.Serializer):
@@ -365,7 +370,7 @@ class PrinterSerializer(FormerCodesMixin, serializers.ModelSerializer):
             *AUDIT_FIELDS,
         ]
         read_only_fields = AUDIT_FIELDS
-        extra_kwargs = NO_UNIQUE_VALIDATOR
+        extra_kwargs = AUTO_CODE
 
 
 class LabelSettingsSerializer(serializers.ModelSerializer):

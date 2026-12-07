@@ -260,3 +260,16 @@ def test_recipe_deactivate(client_for):
 
     assert response.status_code == 200
     assert response.json()["is_active"] is False
+
+
+def test_create_recipe_gets_automatic_code_when_active(client_for, make_user):
+    from apps.core.coding import services as coding
+
+    coding.update_scheme(make_user("admin"), "recipes.recipe", is_active=True, note="Etkin")
+    client = client_for("planlama")
+    product = BulkMaterialFactory()
+    created = client.post(RECIPES, {"name": "Bulaşık", "product": product.pk})
+    assert created.status_code == 201, created.json()
+    assert created.json()["code"] == "REC-0000001"
+    typed = client.post(RECIPES, {"code": "REC-0000005", "name": "Yüzey", "product": product.pk})
+    assert typed.status_code == 400 and typed.json()["code"] == "code_automatic"

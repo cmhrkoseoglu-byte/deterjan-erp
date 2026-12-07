@@ -11,7 +11,9 @@ sistematiği getirilir. Sahip kararları (CUMHUR, 2026-11-04):
 1. **Kapsam:** ana veri kodları, belge numaraları, lot numaraları, basılı çıktılarda doküman
    kontrol bilgisi (ISO 9001 md. 7.5) ve GS1 barkodları.
 2. **Kod üretimi:** yeni ana veri kaydında sistem sıradaki kodu önerir. Kullanıcı kodu
-   değiştirebilir, ama kod biçime uymak zorundadır.
+   değiştirebilir, ama kod biçime uymak zorundadır. **2026-12-07'de değişti:** biçimi etkin türde
+   uygulamanın formundan açılan yeni kaydın kodunu sistem verir; kod yazılamaz (DECISIONS
+   "2026-12-07 — Ana veri kodunu sistem verir").
 3. **Mevcut kodlar:** yeni sistematiğe taşınır. Eski kod kayıtta kalır ve aranabilir. Verilmiş
    belge ve lot numaraları hiç değişmez.
 4. **Yetki:** kodlama ayarlarını yalnızca admin değiştirir; her değişiklik denetim günlüğüne
@@ -58,7 +60,9 @@ sıfırla doldurulur ve hane sayısı ayarlanabilir.
 
 - **Biçim kapalı ya da etkin olabilir.** Kod, biçimi etkinleşmemiş türde bugünkü gibi serbesttir.
   Etkin türde:
-  - yeni kayıtta sıradaki kod önerilir,
+  - yeni kayıtta kodu sistem verir: formda alan kapalıdır, sıradaki kod bilgi olarak görünür;
+    formdan (API) yazılan kod `code_automatic` ile reddedilir (2026-12-07). Excel içe aktarmada
+    boş kod sıradaki kodu alır, yazılan kod biçime uymalıdır,
   - biçime uymayan yeni kod kabul edilmez,
   - kod değiştirilirken de biçim denetlenir.
 
@@ -197,8 +201,9 @@ Biçim seçmeli alanlarla ayarlanır; serbest biçim dili yoktur. Kaydetmeden ö
 alınır ("Sıradaki", "En uzun hali"). Değişiklik notu zorunludur ve onay penceresi çıkar.
 
 Ana veri formlarında:
-- yeni kayıtta önerilen kod gelir; altında "Önerilen kod. Değiştirebilirsiniz; biçim: MLZ-0000000"
-  yazar,
+- biçimi etkin türde yeni kayıtta kod alanı kapalıdır, sıradaki kod görünür; altında "Kodu sistem
+  verir; kaydedince sıradaki kod atanır (biçim: MLZ-0000000)." yazar. Kaydedince verilen kod
+  bildirimde gösterilir (2026-12-07),
 - kayıt formunda eski kodlar görünür.
 
 Lokasyon etiketinde kod hiç kesilmez; sığmazsa yazı küçülür. Bugün uzun kodlar "…" ile kesiliyor.

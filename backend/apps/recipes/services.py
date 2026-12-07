@@ -62,10 +62,15 @@ def _validate_product(product: Material) -> None:
 
 
 @transaction.atomic
-def create_recipe(actor: User | None, data: Mapping[str, Any]) -> Recipe:
-    """Yeni reçete açar (sürümsüz). Ürün dökme (BULK) ve aktif bir malzeme olmalıdır."""
+def create_recipe(
+    actor: User | None, data: Mapping[str, Any], *, typed_code: bool = True
+) -> Recipe:
+    """Yeni reçete açar (sürümsüz). Ürün dökme (BULK) ve aktif bir malzeme olmalıdır.
+
+    `typed_code=False` (uygulamanın formu): biçim etkinse kodu sistem verir (`create_record`).
+    """
     _validate_product(data["product"])
-    return masterdata.create_record(actor, Recipe, data)
+    return masterdata.create_record(actor, Recipe, data, typed_code=typed_code)
 
 
 @transaction.atomic

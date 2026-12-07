@@ -3374,3 +3374,30 @@ değiştirme zorunlu, yalnızca admin):
   ve sonra tutarlı.
 - **Geri dönüş:** yalnız yedekten. Bundan sonraki iptaller kural 6'ya göre kalır; yeni bir temizlik
   ayrı karar ister.
+
+## 2026-12-07 — Ana veri kodunu sistem verir
+
+- **İstek (CUMHUR):** "Eklenecek kodları sistem otomatik versin": yeni tedarikçi, müşteri,
+  malzeme, depo, lokasyon, ekipman gibi kartlarda kullanıcı kod yazmasın, sistem sıradaki kodu
+  verip kaydı eklesin.
+- **Durum:** kodlama sistematiği (2026-11-04) biçimi etkin türde kodu öneriyor ve boş kodu
+  dolduruyordu, ama canlıda hiçbir türde biçim etkin değildi ve form kodu yazılabilir tutuyordu.
+- **Kararlar (CUMHUR, 2026-12-07, soruların yanıtları):**
+  - Kapsam: tedarikçi, müşteri, malzeme, malzeme kategorisi, depo, lokasyon, ekipman ve reçete.
+  - Kod alanı: "Tamamen otomatik". Biçimi etkin türde uygulamanın formundan açılan yeni kayıtta
+    kodu sistem verir; kod yazılamaz (yönetici dahil). Kayıt açıldıktan sonra kodu yalnız admin
+    değiştirir (2026-11-04 kod kilidi değişmedi). 2026-11-04'teki "kullanıcı önerilen kodu
+    değiştirebilir" kararının yerini alır.
+  - Malzeme numarası sayaçtan devam eder (canlıda MLZ-0000071); dolu numaralar atlanır, sıra
+    boşlukları doldurur.
+  - Excel içe aktarma: kod boşsa sistem verir; yazılan kod biçime uyuyorsa kabul edilir (bugünkü
+    gibi). Mevcut kodla eşleşen satır kaydı günceller.
+- **Uygulama:** `create_record(..., typed_code=False)` (ana veri ve reçete uç noktaları) biçimi
+  etkin türde yazılan kodu `code_automatic` ile reddeder; kod boş ya da hiç gönderilmezse
+  `assign_master_code` sıradaki kodu sayaç kilidi altında verir. Kod alanı API'de isteğe bağlıdır;
+  biçim kapalıysa alan doğrulaması "zorunlu" der. Form, biçim etkinse kod alanını kapatır, sıradaki
+  kodu gösterir, kodu göndermez ve kaydedince verilen kodu bildirir. Servisler, içe aktarma ve
+  tohum komutları kod yazabilir (varsayılan `typed_code=True`).
+- **Canlıda:** biçimler sahibin onayıyla Sistem > Kodlama sistematiği ekranından etkinleştirilir.
+  Mevcut kodlar biçime uyduğundan göç gerekmez; reçetede biçime uymayan 3 kod yalnız ayrı onayla
+  göçle değişir.

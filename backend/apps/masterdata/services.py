@@ -692,15 +692,25 @@ def _save[M: MasterDataModel](instance: M, actor: User | None, note: str) -> M:
 
 @transaction.atomic
 def create_record[M: MasterDataModel](
-    actor: User | None, model: type[M], data: Mapping[str, Any], *, note: str = ""
+    actor: User | None,
+    model: type[M],
+    data: Mapping[str, Any],
+    *,
+    note: str = "",
+    typed_code: bool = True,
 ) -> M:
     """Yeni ana veri kaydı oluşturur (kurallar + alan doğrulaması + denetim günlüğü).
 
     `data` alan adı → değer (FK'lar model nesnesi). Kod büyük harfe çevrilir; kod tekrarında
-    doğrulama hatası döner.
+    doğrulama hatası döner. Kod boşsa ve türün biçimi etkinse sistem sıradaki kodu verir.
+    `typed_code=False` (uygulamanın formu): biçimi etkin türde kod yazılmışsa `code_automatic`;
+    kodu her zaman sistem verir (CUMHUR, 2026-12-07).
     """
     _lock_gtins_first(model, data, update=False)  # kod sayacı kilidinden önce
     instance = model(**data)
+    item = code_type_of(instance)
+    if not typed_code and item is not None:
+        coding.reject_typed_code(item, instance)
     return _save(instance, actor, note)
 
 
