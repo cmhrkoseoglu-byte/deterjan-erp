@@ -3353,3 +3353,24 @@ değiştirme zorunlu, yalnızca admin):
 - **Tercih:** müşteri yetkilisi portalın Güvenlik sayfasında "Sipariş ve sevk e-postalarını al"
   düğmesiyle açar/kapatır (`PortalAccount.email_opt_out`, denetim kaydıyla); adresi admin girer.
   Uç nokta `/api/v1/portal/customer/email-preference/` (yalnız müşteri portalı). Göç portal 0003.
+
+## 2026-12-07 — Eğitim sırasında iptal edilen kayıtların tek seferlik silinmesi
+
+- **Karar (CUMHUR, "sistemi öğrenmek amaçlı çok fazla iptal var ve deneme yapılmış çalışma var";
+  silinecek liste için "Evet, canlıda sil"):** sistemi öğrenirken açılıp iptal edilmiş, stoka ve
+  cariye hiç dokunmamış kayıtlar canlıdan kalıcı olarak silindi. CLAUDE.md kural 6'ya ("kullanılmış
+  veri silinmez") sahibin kararıyla tek seferlik istisnadır; kural değişmedi, uygulamada silme yolu
+  açılmadı.
+- **Silinenler:** 1 üretim emri, 4 dolum emri, 2 iptal dolum partisi ve bunların stoksuz çıktı
+  lotları, 1 mal kabul, 1 satış siparişi, 1 satın alma siparişi, 4 numune, 6 iptal görev ile
+  numunelere bağlı 3 tamamlanmış görev ve 3 bildirim; alt satırlarıyla birlikte.
+- **Dokunulmayanlar:** stok hareketi olan iptal kayıtlar (stok etkisi sıfır olsa da; 14.11'deki
+  "Dolum emrini geri al" işlemleri dahil) yerinde kaldı. Stok hareketleri, bakiyeler, lot soy ağacı,
+  cari kayıtları, eski denetim kayıtları ve belge numarası sayaçları değişmedi; silinen belge
+  numaraları boşluk olarak kalır ve yeniden verilmez.
+- **İz:** silinen her kayıt için denetim günlüğüne "Eğitim verisi temizliği" kaydı yazıldı (alt
+  satırların özetiyle). Silmeden önce veritabanı yedeği alındı (`20261207T212638`). Betik önce
+  canlının geçici bir kopyasında denendi; canlıda önce kuru çalıştırıldı. Stok defteri silmeden önce
+  ve sonra tutarlı.
+- **Geri dönüş:** yalnız yedekten. Bundan sonraki iptaller kural 6'ya göre kalır; yeni bir temizlik
+  ayrı karar ister.
