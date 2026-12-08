@@ -3391,7 +3391,7 @@ değiştirme zorunlu, yalnızca admin):
 - **Geri dönüş:** silinen taslaklar yalnız yedekten; imha düzeltmesi gerekirse ters yönde yeni bir
   sayım düzeltmesiyle.
 
-## 2026-12-08 — Pasif reçetelerin silinmesi; iptal dolum emirleri kalır
+## 2026-12-08 — Pasif reçetelerin ve iptal dolum emirlerinin silinmesi
 
 - **Karar (CUMHUR, "reçetelerdeki pasif reçeteleri ve dolum kısmındaki iptalleri tamamen silelim";
   sorulara "Üçünü de sil" ve "Yerinde kalsın"):**
@@ -3400,12 +3400,21 @@ değiştirme zorunlu, yalnızca admin):
     olarak silindi. Hiçbirine üretim emri, şarj, stok hareketi ya da başka bir kayıt bağlı değildi.
     Kural 6'ya ("kullanılmış veri silinmez"; onaylı sürüm değiştirilemez) sahibin kararıyla tek
     seferlik istisnadır; kural değişmedi, uygulamada silme yolu açılmadı.
-  - İptal durumundaki 3 dolum emri (DO-2026-00006/8/9) yerinde kaldı: üçünde de stok hareketi
-    (toplam 78, net etkisi sıfır), tüketim ve soy ağacı bağları, iki partisinin çıktı lotu ve bir lot
-    maliyeti var. 2026-12-07 kararıyla aynı gerekçe: stok defteri silinmez (kural 1).
-- **Uygulama:** önce veritabanı yedeği (`20261208T162553`); betik canlının geçici bir kopyasında
-  denendi, canlıda önce kuru çalıştırıldı. Her silinen reçete için denetim günlüğüne "Eğitim verisi
-  temizliği" kaydı yazıldı (sürüm, satır ve adım içerikleriyle). Eski denetim kayıtları ve eski kod
+  - İptal durumundaki 3 dolum emri (DO-2026-00006/8/9) önce yerinde bırakıldı (stok hareketli).
+    Sahibin ikinci kararıyla ("stok durumlarını ve maliyetleri koruyarak bu dolumları silelim";
+    soruya "Defter kalsın") emirler 18 ihtiyaç satırı, 15 toplama, 2 iptal parti, 8 tüketim satırı,
+    emirlere bağlı 4 tamamlanmış görev ve 8 bildirimiyle silindi. Stok defteri kaldı (kural 1
+    korunur): 78 stok hareketi (net etkisi sıfır; belge numarası metniyle), soy ağacı bağları, iki
+    stoksuz karantina lotu (D-20261113-001/002), bakiyeler ve lot maliyetleri değişmedi. Maliyet
+    hesabı yalnız mal kabul, açılış ve iade hareketlerini kullandığı için başka hiçbir lotun
+    maliyeti etkilenmedi. Bu hareketlerin ve soy ağacı bağlarının kaynak belgesi artık yok; lot,
+    hareket, izlenebilirlik ve maliyet uç noktaları silmeden sonra hatasız yanıt veriyor.
+- **Uygulama:** önce veritabanı yedeği (reçeteler `20261208T162553`, dolum emirleri
+  `20261208T165325`); betikler canlının geçici bir kopyasında denendi, canlıda önce kuru
+  çalıştırıldı. Dolum betiği stok defteri, bakiye, soy ağacı, lot, lot maliyeti ve sayaçların
+  önce/sonra aynı olduğunu denetler; iki kuru çalıştırma bu denetimde durdu (aynı anda canlıda
+  yazılan bir kayıt; hiçbir şey uygulanmadı), uygulama denetimden geçti. Her silinen reçete ve emir için denetim günlüğüne "Eğitim verisi
+  temizliği" kaydı yazıldı (alt satır içerikleriyle). Eski denetim kayıtları ve eski kod
   kaydı (değiştirilemez) yerinde kaldı; silinen kodlar eski kod olarak tanınmaya devam eder. Stok
   defteri, soy ağacı ve belge sayaçları önce ve sonra aynı.
 - **Geri dönüş:** yalnız yedekten.
