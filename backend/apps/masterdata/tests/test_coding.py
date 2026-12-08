@@ -19,7 +19,7 @@ from apps.core.labels import FONT_BOLD, Text, register_fonts
 from apps.core.models import AuditLog, CodeHistory, CodeMigrationRun, CodeSequence
 from apps.core.services import save_with_audit
 from apps.masterdata import importers, labels, services
-from apps.masterdata.models import Equipment, Material, MaterialCategory, UnitOfMeasure
+from apps.masterdata.models import Equipment, Location, Material, MaterialCategory, UnitOfMeasure
 from apps.masterdata.tests.factories import (
     LocationFactory,
     MaterialCategoryFactory,
@@ -323,7 +323,7 @@ def test_api_equipment_code_follows_type(client_for, admin):
         {
             "name": "Karıştırıcı 1",
             "equipment_type": Equipment.Type.MIXING_TANK,
-            "location": LocationFactory().pk,
+            "location": LocationFactory(location_type=Location.Type.TANK).pk,
         },
         format="json",
     )
