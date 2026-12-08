@@ -3374,3 +3374,19 @@ değiştirme zorunlu, yalnızca admin):
   ve sonra tutarlı.
 - **Geri dönüş:** yalnız yedekten. Bundan sonraki iptaller kural 6'ya göre kalır; yeni bir temizlik
   ayrı karar ister.
+
+## 2026-12-08 — Üretim taslaklarının silinmesi ve bloke lotların imhası
+
+- **Karar (CUMHUR, "üretimdeki taslakları silelim, stoklardaki bloke edilmiş ürünleri silelim";
+  sorulara "Hepsini sil" ve "İmha edildi, stoktan düş"):**
+  - Eğitim döneminde açılmış 8 taslak üretim emri canlıdan kalıcı olarak silindi. Taslaklar stoka
+    dokunmamıştı (ihtiyaç, toplama, şarj, stok hareketi yok). 2026-12-07 temizliğiyle aynı yöntem ve
+    aynı kural 6 istisnası: her silinen emir için denetim kaydı yazıldı, eski denetim kayıtları
+    kaldı, numaralar boşluk olarak kalır.
+  - İki bloke lotun stoku imha olarak düşüldü. Stok defteri silinemediği için (kural 1) her lot
+    için "İmha" nedenli bir sayım düzeltme belgesi açılıp kaydedildi; stok hareketi yazıldı, lotlar
+    stoksuz ve bloke olarak kalır.
+- **Uygulama:** önce veritabanı yedeği (`20261208T105340`); betik canlının geçici bir kopyasında
+  denendi, canlıda önce kuru çalıştırıldı. Stok defteri önce ve sonra tutarlı.
+- **Geri dönüş:** silinen taslaklar yalnız yedekten; imha düzeltmesi gerekirse ters yönde yeni bir
+  sayım düzeltmesiyle.
