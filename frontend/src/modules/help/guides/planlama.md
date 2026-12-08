@@ -45,7 +45,7 @@ Dolum emri ambalaj hazır olana kadar **Emri iptal et** ile iptal edilir; hazır
 3. Taslakta satırları düzenleyin. **Karşılaştır** ile eski sürümle farkı, **Ölçekle** ile hedef miktara göre ihtiyacı görün.
 4. **Onayla**'ya basın. Yeni sürüm geçerli olur, eski sürüm "Geçersiz" olur.
 5. Malzeme, tedarikçi, müşteri, lokasyon ve ekipman **Ana veriler** menüsündedir. Çok sayıda kaydı **Excel'den içe aktar** ile yükleyebilirsiniz. Sistem yöneticisi o türün biçimini etkinleştirdiyse kod sütununu boş bırakabilirsiniz, sistem sıradaki kodu verir; biçim kapalıysa kod zorunludur.
-6. Yeni kayıtta kod önerilir (sistem yöneticisi o türün biçimini etkinleştirdiyse). Kodu değiştirebilirsiniz ama biçime uymalıdır. Kayıt açıldıktan sonra kodu yalnızca sistem yöneticisi değiştirir; eski kod aramada ve okutmada tanınır.
+6. Sistem yöneticisi o türün biçimini etkinleştirdiyse yeni kayıtta kodu sistem verir: kod alanı kapalıdır, sıradaki kod görünür ve kaydedince kayda verilen kod bildirimde yazar. Biçim kapalı türde kodu siz yazarsınız. Kayıt açıldıktan sonra kodu yalnızca sistem yöneticisi değiştirir; eski kod aramada ve okutmada tanınır.
 7. Tedarikçi ve müşteri kartında **Ülke** listeden seçilir; yeni kayıtta Türkiye gelir.
 
 > Kullanılmış kayıt silinmez. Artık kullanılmayan malzemeyi pasife alın.

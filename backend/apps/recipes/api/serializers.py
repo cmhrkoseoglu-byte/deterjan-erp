@@ -35,7 +35,10 @@ class RecipeSerializer(FormerCodesMixin, serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["is_active", "created_at", "updated_at"]
-        extra_kwargs: dict[str, dict[str, Any]] = {"code": {"validators": []}}
+        # Kod boş gönderilebilir: biçim etkinse sistem verir, kapalıysa servis "zorunlu" der.
+        extra_kwargs: dict[str, dict[str, Any]] = {
+            "code": {"validators": [], "required": False, "allow_blank": True}
+        }
 
     def get_approved_version(self, obj: Recipe) -> dict[str, int] | None:
         return approved_version(obj)

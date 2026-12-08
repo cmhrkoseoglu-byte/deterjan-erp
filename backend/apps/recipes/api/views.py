@@ -63,6 +63,7 @@ class RecipeViewSet(MasterDataViewSet):
         serializer.instance = services.create_recipe(
             self.request.user,  # type: ignore[arg-type]
             serializer.validated_data,
+            typed_code=False,  # biçim etkinse kodu sistem verir
         )
 
     def perform_update(self, serializer: Any) -> None:

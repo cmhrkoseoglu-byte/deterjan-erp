@@ -17,6 +17,7 @@ export const ct = {
   yes: "Evet",
   no: "Hayır",
   saved: "Kaydedildi.",
+  savedWithCode: (code: string) => `Kaydedildi. Kod: ${code}`,
   totalCount: (n: number) => `${n} kayıt`,
   confirmDeactivate: (name: string) =>
     `“${name}” pasife alınsın mı? Pasif kayıtlar yeni işlemlerde seçilemez.`,
@@ -43,10 +44,9 @@ export const ct = {
   importCreate: "Yeni",
   importUpdate: "Güncelleme",
   importOk: "Hazır",
-  codeSuggested: (format: string) => `Önerilen kod. Değiştirebilirsiniz; biçim: ${format}`,
+  codeAutomatic: (format: string) =>
+    `Kodu sistem verir; kaydedince sıradaki kod atanır${format ? ` (biçim: ${format})` : ""}.`,
   codeLocked: "Kodu yalnızca sistem yöneticisi değiştirebilir.",
-  codeRefreshed: (taken: string, next: string) =>
-    `${taken} başka bir kayda verilmiş. Yerine sıradaki önerilen kod ${next} yazıldı; kontrol edip yeniden kaydedin.`,
   formerCodes: (codes: string) => `Eski kodlar: ${codes}`,
   formerLabel: (codes: string) => `(eski: ${codes})`,
 } as const;

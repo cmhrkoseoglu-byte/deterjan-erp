@@ -2,11 +2,9 @@ import { Alert, Button, Group, Modal, SimpleGrid, Stack } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import axios from "axios";
 import { useEffect, useRef, useState } from "react";
 import { getErrorCode } from "../../api/client";
 import { suggestCode } from "../../api/coding";
-import type { ApiError } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { isAdminUser } from "../../auth/access";
 import { FieldInput } from "./FieldInput";
@@ -21,8 +19,9 @@ interface Props<T> {
   defaults?: FormValues;
   readOnly?: boolean;
   /**
-   * Kodlama sistematiğindeki kod türü (ör. "masterdata.material"): yeni kayıtta önerilen kod
-   * gelir, düzenlemede kodu yalnızca admin değiştirir, eski kodlar görünür.
+   * Kodlama sistematiğindeki kod türü (ör. "masterdata.material"): biçim etkinse yeni kayıtta kodu
+   * sistem verir (alan kapalı, sıradaki kod görünür), düzenlemede kodu yalnızca admin değiştirir,
+   * eski kodlar görünür.
    */
   codeType?: string;
   /** Kodun öneki kaydın bu alanından gelir (ekipman türü). */
@@ -33,18 +32,6 @@ interface Props<T> {
 }
 
 const CODE = "code";
-/** Kodun alınmış olduğunu bildiren iş kuralı hataları: kod az önce başka kayda verildi, başka
- * kaydın eski kodu ya da eşzamanlı aynı kod. */
-const CODE_TAKEN = ["code_taken", "code_reserved", "duplicate"];
-
-/** Kayıt, kod alınmış olduğu için mi reddedildi? (Kod alanındaki benzersizlik hatası da sayılır.) */
-function isCodeTaken(error: unknown): boolean {
-  const code = getErrorCode(error);
-  if (CODE_TAKEN.includes(code)) return true;
-  if (code !== "validation_error" || !axios.isAxiosError(error)) return false;
-  const errors = (error.response?.data as ApiError | undefined)?.errors;
-  return Boolean(errors && CODE in errors);
-}
 
 /** Ana veri kaydı formu (yeni / düzenle). Doğrulama backend'dedir; hatalar alanlara yazılır. */
 export function RecordFormModal<T extends object>({
@@ -66,7 +53,6 @@ export function RecordFormModal<T extends object>({
   const [notice, setNotice] = useState("");
   // Özel alanın (ör. GTIN) koyduğu not: alan önerisini silince yalnızca bu not kalkar.
   const fieldNotice = useRef("");
-  const suggested = useRef("");
   const hasCode = Boolean(codeType) && fields.some((field) => field.name === CODE);
   // Kayıt açıldıktan sonra kodu yalnızca admin değiştirir (sunucu da denetler).
   const codeLocked = hasCode && Boolean(record) && !isAdminUser(user);
@@ -99,6 +85,9 @@ export function RecordFormModal<T extends object>({
     staleTime: 0,
     retry: false,
   });
+  // Biçim etkinse yeni kayıtta kodu sistem verir (CUMHUR, 2026-12-07): alan kapalıdır, sıradaki
+  // kod bilgi olarak görünür, kod gönderilmez; kodu kaydederken sunucu verir.
+  const autoCode = hasCode && !record && !readOnly && Boolean(suggestion.data?.active);
 
   useEffect(() => {
     if (opened) {
@@ -107,45 +96,17 @@ export function RecordFormModal<T extends object>({
       form.clearErrors();
       setError("");
       setNotice("");
-      suggested.current = "";
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnızca açılışta doldurulur
   }, [opened, record]);
 
-  /** Alandaki güncel kod. `form.values` çizimdeki değerdir; pencere yeniden açılınca yukarıdaki
-   * sıfırlama aynı turda yapıldığı için güncel değer `getValues()` ile okunur. */
-  function currentCode(): string {
-    return String(form.getValues()[CODE] ?? "");
-  }
-
-  // Önerilen kod, kullanıcı alana kendi kodunu yazmadıysa alana gelir; tür değişince yenilenir.
+  // Sistemin vereceği sıradaki kod alanda görünür; ekipman türü değişince yenilenir.
   const suggestedCode = suggestion.data?.code ?? "";
   useEffect(() => {
-    if (!opened || record || !suggestedCode) return;
-    const current = currentCode();
-    if (current === "" || current === suggested.current) {
-      form.setFieldValue(CODE, suggestedCode);
-      suggested.current = suggestedCode;
-    }
+    if (!opened || !autoCode) return;
+    form.setFieldValue(CODE, suggestedCode);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnızca öneri değişince
-  }, [suggestedCode, opened, record]);
-
-  /**
-   * Önerilen kod kaydedilirken alınmışsa (başka kayda verildi ya da başka kaydın eski kodu)
-   * öneri yenilenir ve sıradaki kod alana yazılır; true döner. Kullanıcı kendi kodunu yazdıysa
-   * ya da yeni öneri yoksa dokunulmaz.
-   */
-  async function replaceTakenSuggestion(err: unknown): Promise<boolean> {
-    const taken = suggested.current;
-    if (record || !taken || currentCode() !== taken || !isCodeTaken(err)) return false;
-    const fresh = (await suggestion.refetch()).data?.code ?? "";
-    // Yenilenen öneriyi yukarıdaki etki de alana yazabilir; ikisi aynı değeri yazar.
-    if (!fresh || fresh === taken || ![taken, fresh].includes(currentCode())) return false;
-    form.setFieldValue(CODE, fresh); // kod alanındaki hata da silinir
-    suggested.current = fresh;
-    setNotice(ct.codeRefreshed(taken, fresh));
-    return true;
-  }
+  }, [suggestedCode, autoCode, opened]);
 
   const mutation = useMutation({
     mutationFn: (values: FormValues) => {
@@ -156,20 +117,20 @@ export function RecordFormModal<T extends object>({
         }
         if (codeLocked) delete payload[CODE];
       }
+      if (autoCode) delete payload[CODE];
       return onSubmit(payload);
     },
     onSuccess: (saved) => {
-      notifications.show({ color: "green", message: ct.saved });
+      const given = autoCode ? String((saved as Record<string, unknown>)[CODE] ?? "") : "";
+      notifications.show({ color: "green", message: given ? ct.savedWithCode(given) : ct.saved });
       onSaved(saved);
     },
-    onError: async (err) => {
-      const message = applyApiErrors(form, err);
-      if (await replaceTakenSuggestion(err)) {
-        // Kod hatası yeni öneriyle giderildi; varsa öteki alan dışı mesajlar kalır.
-        setError(getErrorCode(err) === "validation_error" ? message : "");
-        return;
+    onError: (err) => {
+      setError(applyApiErrors(form, err));
+      // Biçim bu arada açıldı ya da kapandıysa alan yeni duruma geçsin (kod yazılır / sistem verir).
+      if (hasCode && !record && (autoCode || getErrorCode(err) === "code_automatic")) {
+        void suggestion.refetch();
       }
-      setError(message);
     },
   });
 
@@ -197,9 +158,7 @@ export function RecordFormModal<T extends object>({
     if (!hasCode || field.name !== CODE) return field;
     const notes: string[] = [];
     if (field.description) notes.push(field.description);
-    if (!record && suggestion.data?.active && suggestion.data.format) {
-      notes.push(ct.codeSuggested(suggestion.data.format));
-    }
+    if (autoCode) notes.push(ct.codeAutomatic(suggestion.data?.format ?? ""));
     if (codeLocked && !readOnly) notes.push(ct.codeLocked);
     const former = (record as { former_codes?: string[] } | null)?.former_codes ?? [];
     if (former.length) notes.push(ct.formerCodes(former.join(", ")));
@@ -236,7 +195,7 @@ export function RecordFormModal<T extends object>({
               const disabled = Boolean(
                 readOnly ||
                 (record && field.lockedOnEdit) ||
-                (field.name === CODE && codeLocked) ||
+                (field.name === CODE && (codeLocked || autoCode)) ||
                 isLocked(field),
               );
               if (field.component) {

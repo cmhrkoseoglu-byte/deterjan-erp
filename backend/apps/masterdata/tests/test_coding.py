@@ -19,7 +19,7 @@ from apps.core.labels import FONT_BOLD, Text, register_fonts
 from apps.core.models import AuditLog, CodeHistory, CodeMigrationRun, CodeSequence
 from apps.core.services import save_with_audit
 from apps.masterdata import importers, labels, services
-from apps.masterdata.models import Equipment, Material, MaterialCategory, UnitOfMeasure
+from apps.masterdata.models import Equipment, Location, Material, MaterialCategory, UnitOfMeasure
 from apps.masterdata.tests.factories import (
     LocationFactory,
     MaterialCategoryFactory,
@@ -260,6 +260,87 @@ def test_api_suggestion_for_material(client_for, admin):
     body = client_for("planlama").get(f"/api/v1/coding/suggest/{MATERIAL}/").json()
     assert body == {"key": MATERIAL, "active": True, "code": "MLZ-0000001", "format": "MLZ-0000000"}
     assert client_for("depo").get(f"/api/v1/coding/suggest/{MATERIAL}/").status_code == 403
+
+
+# --- otomatik kod (CUMHUR, 2026-12-07): formdan yeni kayıtta kodu sistem verir ----------------
+
+MATERIALS = "/api/v1/masterdata/materials/"
+
+
+def material_payload(**extra):
+    return {"name": "LABSA", "material_type": "RAW", "base_unit": unit("KG").pk, **extra}
+
+
+def test_api_create_gets_automatic_code_when_active(client_for, admin):
+    MaterialFactory(code="MLZ-0000024")
+    activate(admin)
+    client = client_for("planlama")
+    first = client.post(MATERIALS, material_payload(), format="json")
+    assert first.status_code == 201, first.json()
+    second = client.post(MATERIALS, material_payload(code="", name="SLES"), format="json")
+    assert second.status_code == 201, second.json()
+    assert (first.json()["code"], second.json()["code"]) == ("MLZ-0000025", "MLZ-0000026")
+    assert CodeSequence.objects.get(key=MATERIAL, stem="MLZ-").last_number == 26
+
+
+@pytest.mark.parametrize("role", ["planlama", "admin"])
+def test_api_create_rejects_typed_code_when_active(client_for, admin, role):
+    activate(admin)
+    response = client_for(role).post(MATERIALS, material_payload(code="MLZ-0000001"), format="json")
+    assert response.status_code == 400
+    assert response.json()["code"] == "code_automatic"
+    assert not Material.objects.exists()
+
+
+def test_api_create_needs_code_while_scheme_is_inactive(client_for):
+    client = client_for("planlama")
+    missing = client.post(MATERIALS, material_payload(), format="json")
+    assert missing.status_code == 400 and "code" in str(missing.json())
+    typed = client.post(MATERIALS, material_payload(code="hm-1"), format="json")
+    assert typed.status_code == 201 and typed.json()["code"] == "HM-1"
+
+
+@pytest.mark.parametrize(
+    ("key", "url", "payload", "expected"),
+    [
+        ("masterdata.supplier", "suppliers", {"name": "Tedarikçi A"}, "TED-000001"),
+        ("masterdata.customer", "customers", {"name": "Müşteri A"}, "MUS-000001"),
+        ("masterdata.materialcategory", "categories", {"name": "Yüzey"}, "KAT-0001"),
+        ("masterdata.warehouse", "warehouses", {"name": "Ana depo"}, "DEPO-00001"),
+    ],
+)
+def test_api_create_assigns_codes_for_other_cards(client_for, admin, key, url, payload, expected):
+    activate(admin, key)
+    response = client_for("planlama").post(f"/api/v1/masterdata/{url}/", payload, format="json")
+    assert response.status_code == 201, response.json()
+    assert response.json()["code"] == expected
+
+
+def test_api_equipment_code_follows_type(client_for, admin):
+    activate(admin, "masterdata.equipment")
+    response = client_for("planlama").post(
+        "/api/v1/masterdata/equipment/",
+        {
+            "name": "Karıştırıcı 1",
+            "equipment_type": Equipment.Type.MIXING_TANK,
+            "location": LocationFactory(location_type=Location.Type.TANK).pk,
+        },
+        format="json",
+    )
+    assert response.status_code == 201, response.json()
+    assert response.json()["code"] == "TANK-00001"
+
+
+def test_service_and_import_still_accept_conforming_typed_code(admin, planner):
+    """Excel içe aktarma ve servisler biçime uyan kodu kabul eder (sahibin kararı)."""
+    activate(admin)
+    created = services.create_record(planner, Material, material_data(code="MLZ-0000007"))
+    assert created.code == "MLZ-0000007"
+    item = registry.get_code_type(MATERIAL)
+    with pytest.raises(BusinessRuleError) as exc:
+        coding.reject_typed_code(item, Material(code="MLZ-0000008"))
+    assert exc.value.code == "code_automatic"
+    coding.reject_typed_code(item, Material(code=""))  # boş kod: sistem verir
 
 
 # --- içe aktarma -----------------------------------------------------------------------------

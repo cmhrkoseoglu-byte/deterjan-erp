@@ -293,6 +293,18 @@ def assign_master_code(item: CodeType, instance: models.Model) -> None:
     setattr(instance, item.field, code)
 
 
+def reject_typed_code(item: CodeType, instance: models.Model) -> None:
+    """Biçimi etkin türde yeni kaydın kodunu sistem verir (CUMHUR, 2026-12-07): formdan (API)
+    açılan yeni kayıtta kod yazılmaz, `code_automatic`. Biçim kapalıysa, serbest kodda ya da kod
+    boşsa dokunmaz. Excel içe aktarma bu kuralı uygulamaz (biçime uyan kod kabul edilir)."""
+    if item.free or not _code(item, instance) or not selectors.is_active(item):
+        return
+    raise BusinessRuleError(
+        "code_automatic",
+        f"{item.label} kodunu sistem verir; yeni kayıtta kod yazılmaz, kodu boş bırakın.",
+    )
+
+
 def _advances_counter(item: CodeType, prefix: str, width: int, last: int, number: int) -> bool:
     """Numara sayacı ilerletir mi: önerilen numaradan (sayaçtan sonraki ilk boş numara) en çok
     `COUNTER_WINDOW` ileri. Öneri en az `last + 1` olduğundan yalnız gerektiğinde aranır; öneri

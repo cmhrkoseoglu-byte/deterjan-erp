@@ -130,7 +130,7 @@ Ana veri kodlarının, belge ve lot numaralarının biçimi, çıktıların dok�
 
 1. Türün satırında **Düzenle**'ye basın.
 2. **Önek**'i ve **Sıra hanesi**'ni girin (ör. MLZ ve 7 hane: MLZ-0000001). Ekipmanda her ekipman türünün kendi öneki vardır.
-3. **Biçimi etkinleştir**'i işaretleyin. Etkin türde yeni kayıtta kod önerilir ve biçime uymayan yeni kod kabul edilmez. Kapalı türde kod serbesttir.
+3. **Biçimi etkinleştir**'i işaretleyin. Etkin türde yeni kaydın kodunu sistem verir: formda kod alanı kapalıdır, yönetici de yeni kayıtta kod yazamaz (kodu kayıt açıldıktan sonra değiştirebilir). Excel içe aktarmada kod boş bırakılırsa sistem verir; yazılan kod biçime uymalıdır. Kapalı türde kod serbesttir.
 4. Gerekirse **Sıradaki numara**'yı düzeltin. Dolu ya da başka kaydın eski kodu olan numara atlanır.
 5. **Değişiklik notu**'nu yazın, önizlemeyi kontrol edip **Kaydet**'e basın ve onaylayın.
 

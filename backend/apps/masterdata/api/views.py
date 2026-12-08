@@ -93,6 +93,7 @@ class MasterDataViewSet(
             self.request.user,  # type: ignore[arg-type]
             self.model,
             serializer.validated_data,
+            typed_code=False,  # biçimi etkin türde kodu sistem verir
         )
 
     def perform_update(self, serializer: Any) -> None:
