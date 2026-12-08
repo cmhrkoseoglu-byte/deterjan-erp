@@ -3391,6 +3391,40 @@ değiştirme zorunlu, yalnızca admin):
 - **Geri dönüş:** silinen taslaklar yalnız yedekten; imha düzeltmesi gerekirse ters yönde yeni bir
   sayım düzeltmesiyle.
 
+## 2026-12-08 — Pasif reçetelerin, iptal dolum emirlerinin ve kullanılmamış malzeme kartlarının silinmesi
+
+- **Karar (CUMHUR, "reçetelerdeki pasif reçeteleri ve dolum kısmındaki iptalleri tamamen silelim";
+  sorulara "Üçünü de sil" ve "Yerinde kalsın"):**
+  - Pasif 3 reçete (`3645`, `DENEME`, `DENEME-REÇETE-001`; reçete kodu biçimine uymayan üç kod)
+    sürümleri (2 taslak, 1 hiç kullanılmamış onaylı), 1 satırı ve 1 adımıyla canlıdan kalıcı
+    olarak silindi. Hiçbirine üretim emri, şarj, stok hareketi ya da başka bir kayıt bağlı değildi.
+    Kural 6'ya ("kullanılmış veri silinmez"; onaylı sürüm değiştirilemez) sahibin kararıyla tek
+    seferlik istisnadır; kural değişmedi, uygulamada silme yolu açılmadı.
+  - İptal durumundaki 3 dolum emri (DO-2026-00006/8/9) önce yerinde bırakıldı (stok hareketli).
+    Sahibin ikinci kararıyla ("stok durumlarını ve maliyetleri koruyarak bu dolumları silelim";
+    soruya "Defter kalsın") emirler 18 ihtiyaç satırı, 15 toplama, 2 iptal parti, 8 tüketim satırı,
+    emirlere bağlı 4 tamamlanmış görev ve 8 bildirimiyle silindi. Stok defteri kaldı (kural 1
+    korunur): 78 stok hareketi (net etkisi sıfır; belge numarası metniyle), soy ağacı bağları, iki
+    stoksuz karantina lotu (D-20261113-001/002), bakiyeler ve lot maliyetleri değişmedi. Maliyet
+    hesabı yalnız mal kabul, açılış ve iade hareketlerini kullandığı için başka hiçbir lotun
+    maliyeti etkilenmedi. Bu hareketlerin ve soy ağacı bağlarının kaynak belgesi artık yok; lot,
+    hareket, izlenebilirlik ve maliyet uç noktaları silmeden sonra hatasız yanıt veriyor.
+  - Sahibin üçüncü kararıyla ("malzemeler kısmındaki mlz-0000046-50-55-65-70 malzemelerini
+    silelim"; soruya "Beşini de sil") adı "-" olan, hiç kullanılmamış 5 hammadde kartı silindi:
+    lot, stok hareketi, reçete, ambalaj, kabul, sipariş ya da maliyet kaydı yoktu. Kartlarla
+    birlikte MLZ-0000065'in boş tehlike bilgisi kaydı ve MLZ-0000070 için minimum stoktan otomatik
+    açılmış açık satın alma talebi ST-2026-00007 (1 görevle) silindi. Eski kod kayıtları kaldı;
+    malzeme kod sayacı 70'te olduğundan silinen numaralar yeniden verilmez.
+- **Uygulama:** önce veritabanı yedeği (reçeteler `20261208T162553`, dolum emirleri
+  `20261208T165325`, malzemeler `20261208T173233`); betikler canlının geçici bir kopyasında denendi, canlıda önce kuru
+  çalıştırıldı. Dolum betiği stok defteri, bakiye, soy ağacı, lot, lot maliyeti ve sayaçların
+  önce/sonra aynı olduğunu denetler; iki kuru çalıştırma bu denetimde durdu (aynı anda canlıda
+  yazılan bir kayıt; hiçbir şey uygulanmadı), uygulama denetimden geçti. Her silinen reçete, emir, malzeme ve talep için denetim günlüğüne "Eğitim verisi
+  temizliği" kaydı yazıldı (alt satır içerikleriyle). Eski denetim kayıtları ve eski kod
+  kaydı (değiştirilemez) yerinde kaldı; silinen kodlar eski kod olarak tanınmaya devam eder. Stok
+  defteri, soy ağacı ve belge sayaçları önce ve sonra aynı.
+- **Geri dönüş:** yalnız yedekten.
+
 ## 2026-12-07 — Ana veri kodunu sistem verir
 
 - **İstek (CUMHUR):** "Eklenecek kodları sistem otomatik versin": yeni tedarikçi, müşteri,
