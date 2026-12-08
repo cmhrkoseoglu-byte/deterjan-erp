@@ -3417,3 +3417,6 @@ değiştirme zorunlu, yalnızca admin):
 - **Canlıda:** biçimler sahibin onayıyla Sistem > Kodlama sistematiği ekranından etkinleştirilir.
   Mevcut kodlar biçime uyduğundan göç gerekmez; reçetede biçime uymayan 3 kod yalnız ayrı onayla
   göçle değişir.
+- **Canlıya alındı (CUMHUR, "CANLIYA AL"; 2026-12-08 15:29):** PR #67, main = canlı = `e14bc09`.
+  Öncesinde yedek `20261208T152647` alındı; göç yok. Kodlama biçimleri canlıda hâlâ kapalıdır;
+  etkinleştirme sahibin ayrı onayını bekliyor. Biçim açılana kadar formlar kodu bugünkü gibi ister.
