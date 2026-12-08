@@ -3417,3 +3417,11 @@ değiştirme zorunlu, yalnızca admin):
 - **Canlıda:** biçimler sahibin onayıyla Sistem > Kodlama sistematiği ekranından etkinleştirilir.
   Mevcut kodlar biçime uyduğundan göç gerekmez; reçetede biçime uymayan 3 kod yalnız ayrı onayla
   göçle değişir.
+- **Canlıya alındı (CUMHUR, "CANLIYA AL"; 2026-12-08 15:29):** PR #67, main = canlı = `e14bc09`.
+  Öncesinde yedek `20261208T152647` alındı; göç yok.
+- **Biçimler canlıda açıldı (CUMHUR, "Seçilen 8 türde aç"; 2026-12-08 16:19):** tedarikçi, müşteri,
+  malzeme, malzeme kategorisi, depo, lokasyon, ekipman ve reçete. Öncesinde yedek
+  `20261208T161841`. Kayıt `yonetici` hesabıyla, notla (8 biçim revizyonu); kodlar ve sayaçlar
+  değişmedi. Sıradaki kodlar: TED-000056, MUS-000002, MLZ-0000071, KAT-0014, DEPO-00003,
+  LOKASYON-0006, REC-0000003; ekipmanda TANK-00003, DOLUM-00002, STOK/TERAZI/EKIPMAN-00001.
+  Yazıcı kapalı kaldı. Reçetede biçime uymayan 3 kod olduğu gibi duruyor; göçü ayrı onay ister.
