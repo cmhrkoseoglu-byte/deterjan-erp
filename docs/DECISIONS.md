@@ -3391,7 +3391,7 @@ değiştirme zorunlu, yalnızca admin):
 - **Geri dönüş:** silinen taslaklar yalnız yedekten; imha düzeltmesi gerekirse ters yönde yeni bir
   sayım düzeltmesiyle.
 
-## 2026-12-08 — Pasif reçetelerin ve iptal dolum emirlerinin silinmesi
+## 2026-12-08 — Pasif reçetelerin, iptal dolum emirlerinin ve kullanılmamış malzeme kartlarının silinmesi
 
 - **Karar (CUMHUR, "reçetelerdeki pasif reçeteleri ve dolum kısmındaki iptalleri tamamen silelim";
   sorulara "Üçünü de sil" ve "Yerinde kalsın"):**
@@ -3409,11 +3409,17 @@ değiştirme zorunlu, yalnızca admin):
     hesabı yalnız mal kabul, açılış ve iade hareketlerini kullandığı için başka hiçbir lotun
     maliyeti etkilenmedi. Bu hareketlerin ve soy ağacı bağlarının kaynak belgesi artık yok; lot,
     hareket, izlenebilirlik ve maliyet uç noktaları silmeden sonra hatasız yanıt veriyor.
+  - Sahibin üçüncü kararıyla ("malzemeler kısmındaki mlz-0000046-50-55-65-70 malzemelerini
+    silelim"; soruya "Beşini de sil") adı "-" olan, hiç kullanılmamış 5 hammadde kartı silindi:
+    lot, stok hareketi, reçete, ambalaj, kabul, sipariş ya da maliyet kaydı yoktu. Kartlarla
+    birlikte MLZ-0000065'in boş tehlike bilgisi kaydı ve MLZ-0000070 için minimum stoktan otomatik
+    açılmış açık satın alma talebi ST-2026-00007 (1 görevle) silindi. Eski kod kayıtları kaldı;
+    malzeme kod sayacı 70'te olduğundan silinen numaralar yeniden verilmez.
 - **Uygulama:** önce veritabanı yedeği (reçeteler `20261208T162553`, dolum emirleri
-  `20261208T165325`); betikler canlının geçici bir kopyasında denendi, canlıda önce kuru
+  `20261208T165325`, malzemeler `20261208T173233`); betikler canlının geçici bir kopyasında denendi, canlıda önce kuru
   çalıştırıldı. Dolum betiği stok defteri, bakiye, soy ağacı, lot, lot maliyeti ve sayaçların
   önce/sonra aynı olduğunu denetler; iki kuru çalıştırma bu denetimde durdu (aynı anda canlıda
-  yazılan bir kayıt; hiçbir şey uygulanmadı), uygulama denetimden geçti. Her silinen reçete ve emir için denetim günlüğüne "Eğitim verisi
+  yazılan bir kayıt; hiçbir şey uygulanmadı), uygulama denetimden geçti. Her silinen reçete, emir, malzeme ve talep için denetim günlüğüne "Eğitim verisi
   temizliği" kaydı yazıldı (alt satır içerikleriyle). Eski denetim kayıtları ve eski kod
   kaydı (değiştirilemez) yerinde kaldı; silinen kodlar eski kod olarak tanınmaya devam eder. Stok
   defteri, soy ağacı ve belge sayaçları önce ve sonra aynı.
