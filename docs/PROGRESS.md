@@ -2200,3 +2200,10 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Biçimi etkin türde yeni kayıt formunda kod alanı kapalı; kodu kaydederken sistem verir, verilen
   kod bildirimde yazar. API'de yazılan kod `code_automatic` ile reddedilir; Excel içe aktarma ve
   servisler değişmedi. Kararlar DECISIONS "2026-12-07 — Ana veri kodunu sistem verir".
+
+## 2026-12-08 — Pasif reçetelerin silinmesi (canlı veri)
+
+- Sahibin kararıyla 3 pasif reçete (sürüm, satır ve adımlarıyla) canlıdan silindi; iptal dolum
+  emirleri stok hareketli olduğu için yerinde kaldı. Yedek `20261208T162553`; kopyada deneme, kuru
+  çalıştırma, stok defteri önce/sonra tutarlı. Kod değişikliği yok. Kararlar DECISIONS
+  "2026-12-08 — Pasif reçetelerin silinmesi; iptal dolum emirleri kalır".
