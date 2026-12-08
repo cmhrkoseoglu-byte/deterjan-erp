@@ -2204,5 +2204,6 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   OpenAPI şeması uyarısız; ön yüz Vitest 785/785, ESLint, Prettier, tsc, derleme temiz; CI 5/5.
 - **Canlıda (2026-12-08 15:29):** PR #67 birleşti, main = canlı = `e14bc09`; yedek
   `20261208T152647`; göç yok. Sağlık 200 (db, redis ok), SPA 200, güncellemeden sonra nginx'te 5xx
-  ve backend'de hata yok; yeni ön yüz paketi yayında. Kodlama biçimleri canlıda kapalı (sahibin
-  onayı bekleniyor).
+  ve backend'de hata yok; yeni ön yüz paketi yayında.
+- **Biçimler canlıda açıldı (2026-12-08 16:19):** sahibin onayıyla 8 türde (yazıcı hariç); yedek
+  `20261208T161841`; sağlık 200, 5xx yok. Yeni kayıtlarda kodu artık sistem veriyor.
