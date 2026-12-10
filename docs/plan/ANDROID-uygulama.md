@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1 yapıldı, A1b yapılıyor. Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1 ve A1b yapıldı, A2 yapılıyor. Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -70,6 +70,12 @@ yalnız sahibin isteğiyle.
   rol istemiyorsa kapatma, çıkış. Sunucuda değişiklik yok.
 
 ### A2 — Barkod okutma altyapısı
+
+Onaylanan kapsam (CUMHUR, 2026-12-10): menüde "Okut" sekmesi; el terminali **klavye modunda**
+(okuyucu "tuş gönder + Enter"; ek yerel kod yok), kamera `expo-camera` ile (Android'de ML Kit;
+Code 128/GS1-128, QR, DataMatrix, EAN-13, ITF-14); sunucuda çözüm, bulununca kısa, bulunamayınca
+iki uzun titreşim; ilk kullanım lot kartı (durum, SKT, lokasyon bakiyeleri) ve lokasyon/malzeme/
+palet özeti. Zebra/Honeywell "intent" modu klavye modu yetmezse ayrı küçük adım. İlk taslak:
 
 - Donanım okuyucu: klavye kaması (Enter ile biten giriş) ve Zebra DataWedge / Honeywell yayın
   (intent) modu; cihaz ayarı uygulamada.

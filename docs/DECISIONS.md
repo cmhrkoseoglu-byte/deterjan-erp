@@ -3466,3 +3466,15 @@ değiştirme zorunlu, yalnızca admin):
   - Görevler, bildirimler, şifre ve iki aşamalı doğrulama her rolde yerel (A1b).
 - **Sonuç:** her yeni web özelliği uygulamada ayrıca yazılır; plan A10 (yönetici) ve A11+ (diğer
   modüller) ile genişledi, modül sırası adım başında onaylatılır.
+
+## 2026-12-10 — Android uygulamasında barkod okutma (A2)
+
+- **Karar (CUMHUR, A2 planı onayı):** el terminalleri ilk aşamada **klavye modunda** okutur
+  (Zebra DataWedge / Honeywell "tuş gönder + Enter"); okuyucu metni okutma alanına yazar, Enter
+  sorguyu başlatır. Uygulamaya yerel okuyucu modülü eklenmez. Kamera `expo-camera` (Android'de
+  Google ML Kit) ile; kamera izni ilk kullanımda istenir, mikrofon izni engellidir.
+- **Gerekçe:** klavye modu ek yerel kod ve cihaz markasına bağımlılık getirmez; okutulan kod web'deki
+  gibi sunucuda çözüldüğünden (`/api/v1/inventory/scan/`) kurallar tek yerde kalır.
+- **Açık:** GS1-128'de değişken uzunluklu alandan sonra gelen GS ayırıcısı bazı cihazlarda klavye
+  modunda düşebilir; sahada sorun çıkarsa "intent" modu ayrı küçük adım olarak eklenir.
+

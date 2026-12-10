@@ -13,6 +13,7 @@ import { AccountScreen } from "./screens/AccountScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { LoginScreen } from "./screens/LoginScreen";
 import { NotificationsScreen } from "./screens/NotificationsScreen";
+import { ScanScreen } from "./screens/ScanScreen";
 import { TasksScreen } from "./screens/TasksScreen";
 import { t } from "./strings";
 import { colors } from "./theme";
@@ -147,6 +148,8 @@ export default function App() {
             />
           ) : tab === "tasks" ? (
             <TasksScreen onSessionLost={onSessionLost} />
+          ) : tab === "scan" ? (
+            <ScanScreen onSessionLost={onSessionLost} />
           ) : tab === "notifications" ? (
             <NotificationsScreen onSessionLost={onSessionLost} onUnreadChanged={refreshUnread} />
           ) : (

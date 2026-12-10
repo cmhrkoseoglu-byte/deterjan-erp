@@ -166,6 +166,9 @@ it("açık oturumla doğrudan ana ekrana gelir, menüyle gezinir ve çıkış ya
   await render(<App />);
   expect(await screen.findByText("3 okunmamış bildirim")).toBeTruthy();
 
+  await fireEvent.press(screen.getByTestId("nav-scan"));
+  expect(await screen.findByTestId("scan-input")).toBeTruthy();
+
   await fireEvent.press(screen.getByTestId("nav-notifications"));
   expect(await screen.findByText("Bildirim yok.")).toBeTruthy();
 

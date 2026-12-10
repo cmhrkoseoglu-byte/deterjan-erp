@@ -2235,3 +2235,17 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   istemiyorsa kapatma, çıkış. Geçici şifre ya da zorunlu 2FA'da yalnız Hesabım açılır (menü yok).
 - Sunucuda değişiklik yok. Yeni bağımlılık: `react-native-svg` (QR).
 - **Doğrulama:** `mobile` Jest 24/24, ESLint, Prettier, tsc temiz; APK 0.3.0 (versionCode 3).
+
+## 2026-12-10 — Android uygulaması A2: barkod okutma (el terminali ve kamera)
+
+- Menüye "Okut" sekmesi: el terminali klavye modunda okutur (ekran klavyesi açılmaz, istenirse
+  düğmeyle açılır), "Kamerayla okut" `expo-camera` ile (Code 128/GS1-128, QR, DataMatrix, EAN-13,
+  ITF-14; aynı kod bir kez işlenir). Kod `/api/v1/inventory/scan/` ile sunucuda çözülür; bulununca
+  kısa, bulunamayınca iki uzun titreşim ve sunucunun mesajı.
+- Sonuç: tek lotta lot kartı (durum, malzeme türü, SKT, tehlikeli madde, kaynak, tedarikçi,
+  lokasyon bakiyeleri ve toplam); aynı numaralı birden çok lotta seçim; lokasyon, malzeme (koli
+  GTIN'inde koli içi miktar) ve palet özeti; eski kod ve GS1 uyarıları.
+- Sunucuda değişiklik yok. Yeni bağımlılık: `expo-camera`; izin: CAMERA (RECORD_AUDIO engelli).
+  Karar DECISIONS "2026-12-10 — Android uygulamasında barkod okutma (A2)".
+- **Doğrulama:** `mobile` Jest 33/33, ESLint, Prettier, tsc temiz; APK 0.4.0 (versionCode 4).
+

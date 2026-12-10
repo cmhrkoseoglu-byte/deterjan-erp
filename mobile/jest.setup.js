@@ -3,3 +3,15 @@ jest.mock(
   "react-native-safe-area-context",
   () => require("react-native-safe-area-context/jest/mock").default,
 );
+
+// Kamera yerel modülü testte yok: izin verilmiş sayılır, CameraView düz bir görünüm.
+jest.mock("expo-camera", () => {
+  const { View } = require("react-native");
+  return {
+    CameraView: (props) => require("react").createElement(View, props),
+    useCameraPermissions: () => [
+      { granted: true, canAskAgain: true, status: "granted" },
+      jest.fn(),
+    ],
+  };
+});

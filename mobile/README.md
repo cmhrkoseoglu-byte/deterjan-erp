@@ -63,3 +63,16 @@ yoksa güncelleme kurulmaz).
 
 Güncelleme: aynı anahtarla imzalı, daha yüksek `versionCode`'lu APK aynı yolla kurulur; uygulama
 verisi (oturum) korunur. Farklı anahtarla imzalı APK eskisinin üzerine kurulamaz.
+
+## El terminali ayarı (barkod okuyucu)
+
+Uygulama okuyucuyu **klavye modunda** kullanır: okuyucu okuduğu kodu tuş olarak yazar ve sona Enter
+ekler. "Okut" sekmesinde alan odaktayken tetiğe basmak yeterlidir.
+
+- **Zebra (DataWedge):** Inncos ERP (`com.inncos.erp`) için bir profil açın; "Barcode input" açık,
+  "Keystroke output" açık, "Send ENTER key" (Basic data formatting → Send ENTER) açık, "Intent
+  output" kapalı. GS1-128 etiketleri için "Send control characters" açık olmalı (GS ayırıcısı).
+- **Honeywell:** Ayarlar → Scanning → Internal Scanner → Default profile → Data Processing
+  Settings: "Wedge method: Keyboard" (ya da Standard), "Suffix: \n" (Enter).
+- Kamerayla okutmada ilk kullanımda kamera izni istenir; reddedilirse Android ayarlarından
+  Uygulamalar → Inncos ERP → İzinler → Kamera ile açılır.

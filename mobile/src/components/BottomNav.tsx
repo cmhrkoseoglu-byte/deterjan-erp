@@ -5,11 +5,12 @@ import { t } from "../strings";
 import { colors, radius } from "../theme";
 import { IconButton, type IconName } from "./ui";
 
-export type Tab = "home" | "tasks" | "notifications" | "account";
+export type Tab = "home" | "tasks" | "scan" | "notifications" | "account";
 
 const ITEMS: { tab: Tab; icon: IconName; activeIcon: IconName; label: string }[] = [
   { tab: "home", icon: "home-outline", activeIcon: "home", label: t.nav.home },
   { tab: "tasks", icon: "clipboard-outline", activeIcon: "clipboard", label: t.nav.tasks },
+  { tab: "scan", icon: "barcode-outline", activeIcon: "barcode", label: t.nav.scan },
   {
     tab: "notifications",
     icon: "notifications-outline",
