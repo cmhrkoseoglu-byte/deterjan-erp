@@ -1,7 +1,8 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1 yapılıyor. Kararlar: `docs/DECISIONS.md`
-"2026-12-10 — Android uygulaması".
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1 yapıldı, A1b yapılıyor. Kararlar: `docs/DECISIONS.md`
+"2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
+"2026-12-10 — Android uygulamasında web görünümü yok".
 
 ## 1. Amaç ve kapsam
 
@@ -11,7 +12,7 @@ Android uygulaması. Sahibin kararları (2026-12-10):
 | Konu | Karar |
 |---|---|
 | Yol | **Yerel uygulama**, React Native + TypeScript (Expo tabanlı) |
-| Kapsam | **Karma**: saha ekranları ve görev/bildirim yerel; seyrek kullanılan yönetim ekranları uygulama içinde web görünümüyle açılır |
+| Kapsam | **Tümü yerel, zamanla** (karar 2026-12-10, "karma" kararının yerine): uygulamada web görünümü yok; önce saha ve yönetici ekranları, sonra web'deki diğer ekranlar sırayla yerel yazılır. Henüz yazılmamış işler bilgisayardaki tarayıcıdan yapılır |
 | Cihazlar | Saha tabletleri, el terminali, yönetici telefonları |
 | Yerel özellikler | Kamerayla barkod/QR, anlık bildirim, Zebra yazıcı. Çevrimdışı çalışma **yok** |
 | Dağıtım | Doğrudan APK; imzalama anahtarı depo dışında, yedeği sahipte |
@@ -49,12 +50,24 @@ yalnız sahibin isteğiyle.
 - Giriş ekranı: kullanıcı adı + şifre; `otp_required` gelirse kod alanı; hesap kilidi, geçici
   şifre ve 2FA kurulum zorunluluğu için açıklayıcı mesaj (bu ikisi web'den yapılır).
 - Ana ekran: kullanıcı, roller, okunmamış bildirim sayısı, bana/rolüme açık görevler (yalnız
-  okuma), "Web ekranları" (web görünümü, aynı oturumla), çıkış, sürüm bilgisi.
+  okuma), "Web ekranları" (web görünümü, aynı oturumla), çıkış, sürüm bilgisi. (Web görünümü
+  A1b'de kaldırıldı.)
 - Release imzası: anahtar depo dışında (`%USERPROFILE%\.inncos-android\`), şifreler kullanıcı
   `gradle.properties`'inde; config plugin imza ayarını prebuild'de ekler.
 - Testler: API istemcisi (CSRF, başlıklar, hata çözümü), giriş akışı (OTP dahil).
 - CI: `mobile` işi (lint, typecheck, jest). APK derlemesi CI'da yok (anahtar CI'da değil).
 - Teslim: imzalı `inncos-erp-0.1.0.apk`, kurulum anlatımı (`mobile/README.md`).
+
+### A1b — Web görünümü kalkar; görevler, bildirimler ve hesabım yerel
+
+- Uygulamadaki web görünümü (ve `react-native-webview`) kaldırılır; altta yüzen menü: Ana sayfa,
+  Görevlerim, Bildirimler, Hesabım.
+- Görevlerim: bana/rolüme açık görevler (sayfalı), "Üstlen" ve "Tamamla" (isteğe bağlı not);
+  yetki ve durum denetimi sunucuda (`claim`, `complete`).
+- Bildirimler: tümü / okunmamış, dokununca okundu, "Tümünü okundu say".
+- Hesabım: kullanıcı ve roller, şifre değiştirme (geçici şifreyle girişte zorunlu ekran), iki
+  aşamalı doğrulama kurulumu (QR + gizli anahtar + doğrulayıcıda aç bağlantısı, kurtarma kodları),
+  rol istemiyorsa kapatma, çıkış. Sunucuda değişiklik yok.
 
 ### A2 — Barkod okutma altyapısı
 
@@ -103,6 +116,18 @@ ayarlarından. Deneme baskısı fabrikada sahiple yapılır.
   indirme bağlantısı.
 - İmzalı APK sunucudan (giriş yapmış kullanıcıya) indirilebilir.
 - Saha tableti işareti ve el terminali kiosk (sabit uygulama) kurulum anlatımı.
+
+### A10 — Yönetici ekranları
+
+Pano ve özet rakamlar (günlük üretim, dolum, sevkiyat, kritik stok, açık siparişler), bekleyen
+onaylar (QC kararı, reçete, satın alma), stok sorgulama (malzeme/lot bakiyesi, lot geçmişi,
+izlenebilirlik), sipariş ve sevkiyat durumu. Ayrıntılı ekran listesi adım başında onaylatılır.
+
+### A11+ — Web'deki diğer ekranlar
+
+Web'deki ekranların geri kalanı (ana veriler, reçeteler, kalite, satın alma, bakım, İSG, iadeler,
+izlenebilirlik, raporlar, maliyet, cari hesaplar, personel ve bordro, sistem ayarları) modül modül
+yerel yazılır. Sıra ve her modülün ekranları kendi adımının başında onaylatılır.
 
 ## 4. İmzalama anahtarı
 

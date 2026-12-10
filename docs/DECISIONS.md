@@ -3454,3 +3454,15 @@ değiştirme zorunlu, yalnızca admin):
 - **Uygulanmayanlar:** çalışmadaki fotoğraflar, logo ve marka adı (başkasının eseri); ekran içeriği
   ERP'ye göredir (etkinlik yerine görev, sunucu yerine rol). Web görünümünde açılan ekranlar web
   sürümünün kendi (açık) temasıyla görünür.
+
+## 2026-12-10 — Android uygulamasında web görünümü yok
+
+- **İstek (CUMHUR):** "Web ekranı kullanmak istemiyorum, bu uygulamanın kendine ait ekranları olsun."
+- **Kararlar (CUMHUR, 2026-12-10, soruların yanıtları):**
+  - "Karma" kapsamın yerine **tüm ERP zamanla yerel**: uygulamada web görünümü yok; önerilen "yalnız
+    saha + yönetici" seçilmedi. Henüz yerel yazılmamış işler bilgisayardaki tarayıcıdan yapılır.
+  - Yönetici ekranları: pano ve özet rakamlar, onaylar, stok sorgulama, sipariş ve sevkiyat durumu.
+  - Saha ekranlarında sıra depoyla başlar (barkod altyapısından sonra).
+  - Görevler, bildirimler, şifre ve iki aşamalı doğrulama her rolde yerel (A1b).
+- **Sonuç:** her yeni web özelliği uygulamada ayrıca yazılır; plan A10 (yönetici) ve A11+ (diğer
+  modüller) ile genişledi, modül sırası adım başında onaylatılır.

@@ -1,15 +1,19 @@
 import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, BackHandler, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { fetchCsrf, fetchMe, logout } from "./api/auth";
 import { errorMessage, isSessionExpired, isUnauthenticated } from "./api/client";
 import { markActivity } from "./api/idle";
 import type { CurrentUser } from "./api/types";
+import { fetchUnreadCount } from "./api/workflow";
+import { BottomNav, type Tab } from "./components/BottomNav";
 import { Button, Glow, Notice } from "./components/ui";
+import { AccountScreen } from "./screens/AccountScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { LoginScreen } from "./screens/LoginScreen";
-import { WebScreen } from "./screens/WebScreen";
+import { NotificationsScreen } from "./screens/NotificationsScreen";
+import { TasksScreen } from "./screens/TasksScreen";
 import { t } from "./strings";
 import { colors } from "./theme";
 
@@ -17,7 +21,13 @@ type State =
   | { kind: "loading" }
   | { kind: "offline"; message: string }
   | { kind: "signedOut"; notice?: string }
-  | { kind: "signedIn"; user: CurrentUser; webPath: string | null };
+  | { kind: "signedIn"; user: CurrentUser; tab: Tab };
+
+/** Zorunlu kurulumdaki kullanıcı Hesabım'da başlar; kurulum bitince de orada kalır (onay görünür). */
+function signedIn(user: CurrentUser): State {
+  const forced = user.password_change_required || user.otp_setup_required;
+  return { kind: "signedIn", user, tab: forced ? "account" : "home" };
+}
 
 /** Açılışta oturumu sunucudan okur; sonuç ekran durumudur. */
 async function resolveSession(): Promise<State> {
@@ -25,7 +35,7 @@ async function resolveSession(): Promise<State> {
     await fetchCsrf();
     const user = await fetchMe();
     return user.account_type === "staff"
-      ? { kind: "signedIn", user, webPath: null }
+      ? signedIn(user)
       : { kind: "signedOut", notice: t.login.staffOnly };
   } catch (err) {
     if (isUnauthenticated(err)) {
@@ -40,6 +50,7 @@ async function resolveSession(): Promise<State> {
 
 export default function App() {
   const [state, setState] = useState<State>({ kind: "loading" });
+  const [unread, setUnread] = useState(0);
 
   // Oturum var mı? (Açılışta ve web ekranından dönüşte.)
   const boot = useCallback(() => {
@@ -67,10 +78,34 @@ export default function App() {
     setState({ kind: "signedOut" });
   }, []);
 
-  const closeWeb = useCallback(() => {
-    // Web ekranında oturum kapanmış ya da şifre/2FA değişmiş olabilir: kullanıcı yeniden okunur.
-    start();
-  }, [start]);
+  const setTab = useCallback((tab: Tab) => {
+    setState((prev) => (prev.kind === "signedIn" ? { ...prev, tab } : prev));
+  }, []);
+
+  /** Şifre/2FA değişti: kullanıcı sunucudan yeniden okunur (zorunlu kurulum biter mi?). */
+  const refreshUser = useCallback(() => {
+    fetchMe().then(
+      (user) => setState((prev) => (prev.kind === "signedIn" ? { ...prev, user } : prev)),
+      (err: unknown) => {
+        if (isUnauthenticated(err)) onSessionLost(err);
+      },
+    );
+  }, [onSessionLost]);
+
+  const refreshUnread = useCallback(() => {
+    fetchUnreadCount().then(setUnread, () => undefined);
+  }, []);
+
+  // Donanım geri tuşu: ana sayfa dışındaki sekmeden ana sayfaya döner.
+  const signedInTab = state.kind === "signedIn" ? state.tab : null;
+  useEffect(() => {
+    if (!signedInTab || signedInTab === "home") return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setTab("home");
+      return true;
+    });
+    return () => sub.remove();
+  }, [signedInTab, setTab]);
 
   let body;
   switch (state.kind) {
@@ -93,25 +128,41 @@ export default function App() {
       );
       break;
     case "signedOut":
+      body = <LoginScreen notice={state.notice} onSignedIn={(user) => setState(signedIn(user))} />;
+      break;
+    case "signedIn": {
+      const { user } = state;
+      // Geçici şifre ya da zorunlu 2FA kurulumu: yalnız Hesabım, menü yok (sunucu da diğer
+      // uç noktaları 403 ile kapatır).
+      const forced = user.password_change_required || user.otp_setup_required;
+      const tab: Tab = forced ? "account" : state.tab;
       body = (
-        <LoginScreen
-          notice={state.notice}
-          onSignedIn={(user) => setState({ kind: "signedIn", user, webPath: null })}
-        />
+        <View style={styles.flex}>
+          {tab === "home" ? (
+            <HomeScreen
+              user={user}
+              onNavigate={setTab}
+              onUnread={setUnread}
+              onSessionLost={onSessionLost}
+            />
+          ) : tab === "tasks" ? (
+            <TasksScreen onSessionLost={onSessionLost} />
+          ) : tab === "notifications" ? (
+            <NotificationsScreen onSessionLost={onSessionLost} onUnreadChanged={refreshUnread} />
+          ) : (
+            <AccountScreen
+              user={user}
+              forced={forced}
+              onUserChanged={refreshUser}
+              onLogout={onLogout}
+              onSessionLost={onSessionLost}
+            />
+          )}
+          {forced ? null : <BottomNav active={tab} unread={unread} onSelect={setTab} />}
+        </View>
       );
       break;
-    case "signedIn":
-      body = state.webPath ? (
-        <WebScreen path={state.webPath} onClose={closeWeb} />
-      ) : (
-        <HomeScreen
-          user={state.user}
-          onOpenWeb={(path) => setState({ ...state, webPath: path })}
-          onLogout={onLogout}
-          onSessionLost={onSessionLost}
-        />
-      );
-      break;
+    }
   }
 
   return (
@@ -130,6 +181,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   root: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16 },
   padded: { padding: 20 },

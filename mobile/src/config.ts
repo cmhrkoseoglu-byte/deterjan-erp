@@ -10,8 +10,3 @@ export const SERVER_URL = (extra.serverUrl ?? "https://136-144-201-99.sslip.io")
 );
 export const API_BASE = `${SERVER_URL}/api/v1`;
 export const APP_VERSION = Constants.expoConfig?.version ?? "0.0.0";
-
-/** Adres sunucunun kendisinde mi? (web görünümü başka siteye gitmez) */
-export function isServerUrl(url: string): boolean {
-  return url === SERVER_URL || url.startsWith(`${SERVER_URL}/`);
-}

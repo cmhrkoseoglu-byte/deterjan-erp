@@ -4,13 +4,6 @@ import { setCsrfToken } from "../api/client";
 import type { CurrentUser } from "../api/types";
 import { mockServer } from "../test/fetch";
 
-jest.mock("react-native-webview", () => {
-  const { Text } = jest.requireActual("react-native");
-  return {
-    WebView: ({ source }: { source: { uri: string } }) => <Text>webview:{source.uri}</Text>,
-  };
-});
-
 const staff: CurrentUser = {
   id: 7,
   username: "ayse",
@@ -24,6 +17,15 @@ const staff: CurrentUser = {
   otp_enabled: false,
   password_change_required: false,
   otp_setup_required: false,
+};
+
+const security = {
+  otp_enabled: false,
+  otp_required: false,
+  recovery_codes_remaining: 0,
+  field_device: false,
+  idle_timeout_seconds: 1800,
+  password_help: ["En az 10 karakter."],
 };
 
 const notSignedIn = { status: 401, body: { code: "not_authenticated", detail: "Giriş yapın." } };
@@ -149,18 +151,25 @@ it("portal hesabını kabul etmez ve oturumu kapatır", async () => {
   expect(calls.some((c) => c.url.endsWith("/auth/logout/"))).toBe(true);
 });
 
-it("açık oturumla doğrudan ana ekrana gelir, web ekranını ve çıkışı yönetir", async () => {
+it("açık oturumla doğrudan ana ekrana gelir, menüyle gezinir ve çıkış yapar", async () => {
   const { calls } = mockServer({
     "GET /auth/csrf/": csrf,
     "GET /auth/me/": { status: 200, body: staff },
+    "GET /auth/security/": { status: 200, body: security },
     "POST /auth/logout/": { status: 204 },
+    "GET /workflow/notifications/": {
+      status: 200,
+      body: { count: 0, next: null, previous: null, results: [] },
+    },
     ...homeRoutes,
   });
   await render(<App />);
-  await fireEvent.press(await screen.findByTestId("open-web"));
-  expect(await screen.findByText("webview:https://136-144-201-99.sslip.io/")).toBeTruthy();
+  expect(await screen.findByText("3 okunmamış bildirim")).toBeTruthy();
 
-  await fireEvent.press(screen.getByTestId("web-back"));
+  await fireEvent.press(screen.getByTestId("nav-notifications"));
+  expect(await screen.findByText("Bildirim yok.")).toBeTruthy();
+
+  await fireEvent.press(screen.getByTestId("nav-account"));
   await fireEvent.press(await screen.findByTestId("logout"));
   expect(await screen.findByTestId("username")).toBeTruthy();
   expect(calls.some((c) => c.url.endsWith("/auth/logout/"))).toBe(true);
@@ -175,16 +184,33 @@ it("hareketsizlikten kapanan oturumda açıklama gösterir", async () => {
   expect(await screen.findByText(/Uzun süre işlem yapılmadığı için/)).toBeTruthy();
 });
 
-it("geçici şifreyle girende görevleri yüklemez, güvenlik sayfasına yönlendirir", async () => {
+it("geçici şifreyle girende yalnız Hesabım'ı gösterir; şifre değişince ana ekrana geçer", async () => {
   const { calls } = mockServer({
     "GET /auth/csrf/": csrf,
-    "GET /auth/me/": { status: 200, body: { ...staff, password_change_required: true } },
+    "GET /auth/me/": [
+      { status: 200, body: { ...staff, password_change_required: true } },
+      { status: 200, body: staff },
+    ],
+    "GET /auth/security/": { status: 200, body: security },
+    "POST /auth/password/": { status: 204 },
+    ...homeRoutes,
   });
   await render(<App />);
   expect(await screen.findByText(/geçici şifreyle girdiniz/)).toBeTruthy();
-  await fireEvent.press(screen.getByText("Güvenlik sayfasını aç"));
-  expect(await screen.findByText("webview:https://136-144-201-99.sslip.io/guvenlik")).toBeTruthy();
+  expect(screen.queryByTestId("nav-home")).toBeNull();
   expect(calls.some((c) => c.url.includes("/workflow/"))).toBe(false);
+
+  await fireEvent.changeText(screen.getByTestId("old-password"), "gecici");
+  await fireEvent.changeText(screen.getByTestId("new-password"), "Yeni-Sifre-2026");
+  await fireEvent.changeText(screen.getByTestId("new-password2"), "Yeni-Sifre-2026");
+  await fireEvent.press(screen.getByTestId("change-password"));
+
+  expect(await screen.findByText("Şifreniz değiştirildi.")).toBeTruthy();
+  const change = calls.find((c) => c.url.endsWith("/auth/password/"))!;
+  expect(change.body).toEqual({ old_password: "gecici", new_password: "Yeni-Sifre-2026" });
+  // Zorunluluk kalktı: menü görünür, ana ekrana geçilebilir.
+  await fireEvent.press(await screen.findByTestId("nav-home"));
+  expect(await screen.findByText("3 okunmamış bildirim")).toBeTruthy();
 });
 
 it("sunucuya ulaşılamazsa tekrar deneme sunar", async () => {

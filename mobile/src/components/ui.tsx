@@ -179,7 +179,71 @@ export function Glow({ height = 340 }: { height?: number }) {
   );
 }
 
+/** Süzgeç düğmesi (ör. Tümü / Okunmamış). */
+export function Chip({
+  label,
+  selected,
+  onPress,
+  testID,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.chip,
+        selected && styles.chipSelected,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Boş liste ya da bilgi kutusu: ortada simge ve metin. */
+export function Empty({ icon, text }: { icon: IconName; text: string }) {
+  return (
+    <Card style={styles.empty}>
+      <Ionicons name={icon} size={32} color={colors.muted} />
+      <Text style={styles.emptyText}>{text}</Text>
+    </Card>
+  );
+}
+
+/** Başarı bildirimi (yeşil). */
+export function Success({ children }: { children: ReactNode }) {
+  return (
+    <View accessibilityRole="alert" style={[styles.notice, { backgroundColor: colors.accentSoft }]}>
+      <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
+      <Text style={[styles.noticeText, { color: colors.accent }]}>{children}</Text>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  chip: {
+    paddingHorizontal: 18,
+    height: 40,
+    borderRadius: radius.pill,
+    backgroundColor: colors.glass,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  chipSelected: { backgroundColor: "#ffffff", borderColor: "#ffffff" },
+  chipText: { fontSize: 14, fontWeight: "500", color: colors.text },
+  chipTextSelected: { color: colors.onLight },
+  empty: { alignItems: "center", paddingVertical: 28 },
+  emptyText: { fontSize: 15, color: colors.muted, textAlign: "center" },
   button: {
     minHeight: 56,
     borderRadius: radius.pill,

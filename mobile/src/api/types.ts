@@ -41,7 +41,41 @@ export interface Task {
   assigned_role: string | null;
   assigned_user: UserBrief | null;
   claimed_by: UserBrief | null;
-  related: { model: string; id: number; repr: string } | null;
+  related: RelatedRecord | null;
   created_at: string;
   can_act: boolean;
+}
+
+export interface RelatedRecord {
+  model: string;
+  id: number;
+  repr: string;
+}
+
+export interface AppNotification {
+  id: number;
+  title: string;
+  body: string;
+  level: "INFO" | "WARNING" | "CRITICAL";
+  related: RelatedRecord | null;
+  task: number | null;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface SecurityStatus {
+  otp_enabled: boolean;
+  /** Rol 2FA istiyor: kapatılamaz. */
+  otp_required: boolean;
+  recovery_codes_remaining: number;
+  /** Şifre kuralları (Türkçe). */
+  password_help: string[];
+}
+
+export interface OtpSetup {
+  secret: string;
+  /** otpauth:// adresi (QR kodun içeriği). */
+  uri: string;
+  /** QR kod, SVG metni. */
+  qr_svg: string;
 }

@@ -2221,3 +2221,17 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   ekranda rol halkaları ve görev kartları. Kararlar DECISIONS "2026-12-10 — Android uygulamasının
   görsel dili". Yeni bağımlılıklar: `expo-linear-gradient`, `@expo/vector-icons` (+ `expo-font`,
   `expo-asset`).
+
+## 2026-12-10 — Android uygulaması A1b: web görünümü kalktı, yerel görevler/bildirimler/hesabım
+
+- Sahibin kararıyla uygulamada web görünümü yok (`react-native-webview` kaldırıldı); plan "tümü
+  yerel, zamanla" olarak genişledi (A10 yönetici ekranları, A11+ diğer modüller). Kararlar
+  DECISIONS "2026-12-10 — Android uygulamasında web görünümü yok".
+- Altta yüzen menü: Ana sayfa, Görevlerim, Bildirimler (okunmamış rozeti), Hesabım; donanım geri
+  tuşu ana sayfaya döner.
+- Görevlerim: sayfalı liste, "Üstlen", notlu "Tamamla" (yetki ve durum sunucuda). Bildirimler:
+  tümü/okunmamış, dokununca okundu, "Tümünü okundu say". Hesabım: şifre değiştirme, iki aşamalı
+  doğrulama kurulumu (QR, gruplu anahtar, cihazdaki doğrulayıcıda açma, kurtarma kodları), rol
+  istemiyorsa kapatma, çıkış. Geçici şifre ya da zorunlu 2FA'da yalnız Hesabım açılır (menü yok).
+- Sunucuda değişiklik yok. Yeni bağımlılık: `react-native-svg` (QR).
+- **Doğrulama:** `mobile` Jest 24/24, ESLint, Prettier, tsc temiz; APK 0.3.0 (versionCode 3).
