@@ -3417,3 +3417,28 @@ değiştirme zorunlu, yalnızca admin):
 - **Canlıda:** biçimler sahibin onayıyla Sistem > Kodlama sistematiği ekranından etkinleştirilir.
   Mevcut kodlar biçime uyduğundan göç gerekmez; reçetede biçime uymayan 3 kod yalnız ayrı onayla
   göçle değişir.
+
+## 2026-12-10 — Android uygulaması
+
+- **İstek (CUMHUR):** "Inncos ERP için Android APK'sı geliştirelim."
+- **Durum:** ön yüz React + Vite + Mantine; tablet ekranları (depo okutma, tartım, dolum, sevkiyat
+  toplama) tarayıcıda çalışıyor. Depoda manifest ya da service worker yok (PWA kurulumu yapılmamış),
+  kamerayla okutma ve tarayıcı bildirimi yok. Etiketler sunucuda ZPL olarak üretiliyor ve sunucudan
+  yazıcının IP'sine gönderiliyor; bulut sunucu (D-21) fabrika ağındaki yazıcıya erişemez.
+- **Kararlar (CUMHUR, 2026-12-10, soruların yanıtları):**
+  - Yol: **yerel uygulama**, **React Native + TypeScript** (Expo tabanlı). Önerilen Capacitor
+    kabuğu seçilmedi.
+  - Kapsam: **karma**. Saha ekranları (depo okutma/mal kabul/transfer/sayım, tartım, dolum hattı,
+    sevkiyat toplama, etiket) ile görev/bildirim yerel yazılır; seyrek kullanılan yönetim ekranları
+    uygulama içinde web görünümüyle, aynı oturumla açılır.
+  - Cihazlar: saha tabletleri, el terminali (dahili barkod okuyucu), yönetici telefonları.
+  - Yerel özellikler: kamerayla barkod/QR, anlık bildirim, Zebra yazıcı. Çevrimdışı çalışma yok
+    (stok kuralları sunucuda anlık denetlenir).
+  - Dağıtım: doğrudan APK. İmzalama anahtarı depo dışında (bu bilgisayarda
+    `%USERPROFILE%\.inncos-android\`), yedeği şifresiyle sahipte. Play Store ileride ayrı onayla,
+    aynı anahtarla.
+  - Sunucu adresi APK'ya gömülü; adres değişince yeni sürüm dağıtılır (kullanıcı başka sunucuya
+    bağlanamaz).
+  - Plan `docs/plan/ANDROID-uygulama.md` (A1-A9) onaylandı.
+- **Gerekçe:** yetki ve iş kuralları sunucuda kaldığından uygulama yalnız API istemcisidir; aynı
+  dil (TypeScript) ön yüzle tip ve metin paylaşımını kolaylaştırır.

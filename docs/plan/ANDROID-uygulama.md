@@ -1,0 +1,120 @@
+# Android uygulaması (Inncos ERP Saha)
+
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1 yapılıyor. Kararlar: `docs/DECISIONS.md`
+"2026-12-10 — Android uygulaması".
+
+## 1. Amaç ve kapsam
+
+Sahadaki tabletler, el terminalleri (dahili barkod okuyuculu) ve yöneticilerin telefonları için
+Android uygulaması. Sahibin kararları (2026-12-10):
+
+| Konu | Karar |
+|---|---|
+| Yol | **Yerel uygulama**, React Native + TypeScript (Expo tabanlı) |
+| Kapsam | **Karma**: saha ekranları ve görev/bildirim yerel; seyrek kullanılan yönetim ekranları uygulama içinde web görünümüyle açılır |
+| Cihazlar | Saha tabletleri, el terminali, yönetici telefonları |
+| Yerel özellikler | Kamerayla barkod/QR, anlık bildirim, Zebra yazıcı. Çevrimdışı çalışma **yok** |
+| Dağıtım | Doğrudan APK; imzalama anahtarı depo dışında, yedeği sahipte |
+| Sunucu adresi | APK'ya gömülü; adres değişince yeni APK sürümü |
+
+Kapsam dışı: çevrimdışı kayıt kuyruğu (stok kuralları 1-4 sunucuda, anlık denetlenir), Play Store
+(ileride ayrı onayla; aynı anahtarla geçilebilir), iOS.
+
+## 2. Değişmeyen ilkeler
+
+- **İş kuralları ve yetki sunucuda kalır.** Uygulama yalnız mevcut `/api/v1/` uç noktalarını
+  çağırır; buton gizlemek yetki sayılmaz (CLAUDE.md kural 12). Yeni sunucu davranışı gerekirse
+  (ör. bildirim cihaz kaydı) backend'de, servis katmanında ve testli yazılır.
+- **Kimlik doğrulama web ile aynı:** Django oturumu + CSRF. Uygulama `csrftoken` çerezini okuyup
+  `X-CSRFToken` gönderir; HTTPS'te Django'nun köken denetimi için `Origin` ve `Referer` başlıkları
+  sunucu adresine ayarlanır. İki aşamalı doğrulama (OTP / kurtarma kodu), geçici şifre ve
+  hareketsizlik (`X-ERP-Idle-Seconds`) web'deki gibi işler. Şifre cihazda saklanmaz.
+- **Tek dil:** metinler Türkçe, kod İngilizce. Hata mesajı sunucudaki `detail`'dir.
+- **Gizli bilgi depoya girmez** (depo herkese açık): imzalama anahtarı, şifresi, Firebase servis
+  hesabı dosyası `.gitignore`'da ve depo dışında.
+- Uygulama kodu `mobile/` klasöründe; `android/` klasörü `expo prebuild` ile üretilir, depoya
+  girmez (yerel değişiklikler config plugin olarak `mobile/plugins/` altında).
+
+## 3. Adımlar
+
+Her adım ayrı PR, testli (Jest + React Native Testing Library; backend değişikliği varsa pytest),
+sonunda imzalı APK. Canlıya alma (yeni APK'nın cihazlara dağıtımı ya da backend değişikliği)
+yalnız sahibin isteğiyle.
+
+### A1 — İskelet, giriş ve imzalı test APK'sı
+
+- `mobile/`: Expo (React Native, TypeScript), uygulama kimliği `com.inncos.erp`, adı
+  "Inncos ERP", INNCOS simgesi.
+- API istemcisi: oturum çerezi, CSRF, `Origin`/`Referer`, hareketsizlik başlığı, Türkçe hata.
+- Giriş ekranı: kullanıcı adı + şifre; `otp_required` gelirse kod alanı; hesap kilidi, geçici
+  şifre ve 2FA kurulum zorunluluğu için açıklayıcı mesaj (bu ikisi web'den yapılır).
+- Ana ekran: kullanıcı, roller, okunmamış bildirim sayısı, bana/rolüme açık görevler (yalnız
+  okuma), "Web ekranları" (web görünümü, aynı oturumla), çıkış, sürüm bilgisi.
+- Release imzası: anahtar depo dışında (`%USERPROFILE%\.inncos-android\`), şifreler kullanıcı
+  `gradle.properties`'inde; config plugin imza ayarını prebuild'de ekler.
+- Testler: API istemcisi (CSRF, başlıklar, hata çözümü), giriş akışı (OTP dahil).
+- CI: `mobile` işi (lint, typecheck, jest). APK derlemesi CI'da yok (anahtar CI'da değil).
+- Teslim: imzalı `inncos-erp-0.1.0.apk`, kurulum anlatımı (`mobile/README.md`).
+
+### A2 — Barkod okutma altyapısı
+
+- Donanım okuyucu: klavye kaması (Enter ile biten giriş) ve Zebra DataWedge / Honeywell yayın
+  (intent) modu; cihaz ayarı uygulamada.
+- Kamera: ML Kit ile barkod/QR (Code 128, GS1-128, QR, DataMatrix).
+- Okunan kod `/api/v1/inventory/scan/` ile sunucuda çözülür (web'deki `ScanInput` ile aynı); yanlış
+  malzeme uyarısı sesli + titreşimli.
+- Lot sorgulama ekranı (lot kartı özet, bakiye, durum) ilk kullanım örneği.
+
+### A3 — Depo ekranları
+
+Mal kabul (lot girişi), lokasyonlar arası transfer, sayım, lot sorgulama. Web'deki tablet
+akışlarıyla aynı servisleri kullanır.
+
+### A4 — Üretim: hazırlama ve tartım
+
+Üretim emri hazırlama ve şarj tartımı (terazi seçimi cihaz başına, kalibrasyonu geçmiş/arızalı
+terazi engeli web'deki gibi), okutulan lotun reçete kalemiyle eşleşmesi.
+
+### A5 — Dolum hattı
+
+Dolum emri hazırlama, parti başlatma/bitirme, ambalaj lotu okutma, fire.
+
+### A6 — Sevkiyat toplama
+
+Sevkiyat toplama ekranı: lot okutma, rezerv denetimi, eksik/fazla uyarısı.
+
+### A7 — Zebra yazıcı
+
+Bulut sunucu fabrikadaki ağ yazıcısına erişemez; etiketin ZPL'i sunucudan alınır, uygulama aynı
+ağdaki Zebra'ya doğrudan (TCP 9100) gönderir. Yazıcı listesi ve IP'ler mevcut etiket
+ayarlarından. Deneme baskısı fabrikada sahiple yapılır.
+
+### A8 — Anlık bildirim
+
+- Backend: cihaz kaydı (`workflow` modülünde `PushDevice`: kullanıcı, FCM jetonu, son görülme),
+  bildirim oluşunca Celery ile FCM'ye gönderim; çıkışta ve hesap kapatılınca kayıt silinir.
+- Firebase projesi sahibin Google hesabında açılır; servis hesabı dosyası sunucuda `.env`'le.
+- Uygulama kapalıyken bildirim; dokununca ilgili kayıt açılır.
+- KVKK: bildirim metninde kişisel veri en aza indirilir (yalnız başlık).
+
+### A9 — Dağıtım ve güncelleme
+
+- `/api/v1/site/` yanıtına "en düşük ve son uygulama sürümü" eklenir; eski sürümde uyarı ve
+  indirme bağlantısı.
+- İmzalı APK sunucudan (giriş yapmış kullanıcıya) indirilebilir.
+- Saha tableti işareti ve el terminali kiosk (sabit uygulama) kurulum anlatımı.
+
+## 4. İmzalama anahtarı
+
+- Tek anahtar, 2048 bit RSA, 30 yıl geçerli; Play Store'a geçilirse de aynı anahtar kullanılır.
+- Anahtar dosyası ve şifresi **depoya girmez**. Asıl kopya bu bilgisayarda
+  `%USERPROFILE%\.inncos-android\inncos-release.jks`; sahip bir kopyasını şifresiyle birlikte
+  ayrı bir yerde (USB / kasa) saklar. Anahtar kaybolursa kurulu uygulamalar güncellenemez,
+  kaldırılıp yeniden kurulur (cihazda saklı veri yok, kayıp yalnız yeniden giriş).
+
+## 5. Kabul kriterleri (A1)
+
+- İmzalı APK bir Android cihaza (Android 7.0+) kurulur, canlı sunucuya giriş yapılır, 2FA'lı hesap
+  kodla girer, görevler ve okunmamış bildirim sayısı görünür, web ekranları aynı oturumla açılır,
+  çıkış oturumu kapatır.
+- `mobile` testleri, lint ve typecheck yeşil; mevcut backend/frontend testleri etkilenmez.

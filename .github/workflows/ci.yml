@@ -95,6 +95,29 @@ jobs:
       - name: Build
         run: npm run build
 
+  mobile:
+    name: Mobile (lint, test, typecheck)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: Prettier
+        run: npm run format:check
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Jest
+        run: npm test
+
   smoke:
     name: Docker Compose duman testi
     runs-on: ubuntu-latest

@@ -2200,3 +2200,19 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Biçimi etkin türde yeni kayıt formunda kod alanı kapalı; kodu kaydederken sistem verir, verilen
   kod bildirimde yazar. API'de yazılan kod `code_automatic` ile reddedilir; Excel içe aktarma ve
   servisler değişmedi. Kararlar DECISIONS "2026-12-07 — Ana veri kodunu sistem verir".
+
+## 2026-12-10 — Android uygulaması A1: iskelet, giriş ve imzalı test APK'sı
+
+- `mobile/`: React Native + TypeScript (Expo SDK 58), uygulama kimliği `com.inncos.erp`, INNCOS
+  simgesi. Giriş (iki aşamalı doğrulama kodu dahil; portal hesabı reddedilir), ana ekran (roller,
+  okunmamış bildirim sayısı, açık görevlerim), web ekranları (uygulama içinde, aynı oturumla, yalnız
+  sunucunun sayfaları), çıkış. Oturum + CSRF web ile aynı; hareketsizlik başlığı gönderilir.
+- Release imzası depo dışındaki anahtarla (`plugins/withReleaseSigning.js`); ayar yoksa derleme
+  durur. CI'a `mobile` işi (ESLint, Prettier, tsc, Jest) eklendi; APK CI'da derlenmez.
+- Plan `docs/plan/ANDROID-uygulama.md`, kararlar DECISIONS "2026-12-10 — Android uygulaması".
+- **Doğrulama:** `mobile` Jest 18/18, ESLint, Prettier, tsc temiz. İmzalı APK (`scripts/build-apk.ps1`,
+  0.1.0, versionCode 1, Android 7.0+, 4 ABI) apksigner ile doğrulandı; emülatörde (Pixel 7 Pro)
+  kuruldu, açıldı, canlı sunucuya ulaştı (oturum yok → giriş ekranı) ve var olmayan kullanıcıyla
+  denenen girişte sunucunun "Kullanıcı adı veya şifre hatalı." yanıtı geldi (CSRF ve köken denetimi
+  geçiyor). Gerçek hesapla giriş, 2FA ve web ekranları cihazda denenmedi (hesap bilgisi yok).
+  Derleme bu makinede CMake 3.31.6 (SDK) ve `C:\inncos-ndk` NDK kopyası gerektirdi (mobile/README.md).
