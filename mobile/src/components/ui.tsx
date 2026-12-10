@@ -141,8 +141,20 @@ export function Notice({ tone, children }: { tone: "error" | "warning"; children
 }
 
 /** Koyu kart (büyük köşe yuvarlaklığı, ince kenar). */
-export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+export function Card({
+  children,
+  style,
+  testID,
+}: {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}) {
+  return (
+    <View style={[styles.card, style]} testID={testID}>
+      {children}
+    </View>
+  );
 }
 
 /** Bölüm başlığı ve sağda isteğe bağlı "Tümü" bağlantısı. */

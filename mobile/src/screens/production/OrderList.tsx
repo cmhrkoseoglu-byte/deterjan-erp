@@ -1,4 +1,4 @@
-// Üretim emri listesi (hazırlamada onaylı/hazırlanan, şarjda malzemesi hazır/üretimdeki emirler).
+// Emir listesi (üretim ve dolum): hazırlamada onaylı/hazırlanan, hatta hazır/devam eden emirler.
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -10,10 +10,40 @@ import { formatDate, formatQuantity } from "../../format";
 import { t } from "../../strings";
 import { colors, radius } from "../../theme";
 
+/** Listede bir emir kartı: numara, durum, ürün ve ek satırlar. */
+export interface OrderCard {
+  id: number;
+  number: string;
+  status_display: string;
+  title: string;
+  lines: string[];
+}
+
+export function productionCard(order: OrderRow): OrderCard {
+  return {
+    id: order.id,
+    number: order.number,
+    status_display: order.status_display,
+    title: `${order.product_code} · ${order.product_name}`,
+    lines: [
+      t.pr.orderLine(
+        formatQuantity(order.planned_quantity),
+        order.unit_code,
+        formatDate(order.planned_date),
+      ),
+      ...(order.equipment_code ? [t.pr.tank(order.equipment_code)] : []),
+    ],
+  };
+}
+
+export function loadProductionOrders(statuses: OrderStatus[]) {
+  return () => listOrders(statuses).then((page) => page.results.map(productionCard));
+}
+
 export function OrderList({
   title,
   subtitle,
-  statuses,
+  load,
   onOpen,
   onBack,
   onSessionLost,
@@ -21,21 +51,20 @@ export function OrderList({
 }: {
   title: string;
   subtitle: string;
-  statuses: OrderStatus[];
+  /** Kararlı bir başvuru olmalı (her çizimde yeniden yüklememek için). */
+  load: () => Promise<OrderCard[]>;
   onOpen: (id: number) => void;
   onBack: () => void;
   onSessionLost: (error: unknown) => void;
   testID: string;
 }) {
-  const [rows, setRows] = useState<OrderRow[]>([]);
+  const [rows, setRows] = useState<OrderCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const key = statuses.join(",");
-
   const fetchRows = useCallback(() => {
-    listOrders(key.split(",") as OrderStatus[])
+    load()
       .then((data) => {
-        setRows(data.results);
+        setRows(data);
         setError("");
       })
       .catch((err: unknown) => {
@@ -43,7 +72,7 @@ export function OrderList({
         else setError(errorMessage(err));
       })
       .finally(() => setLoading(false));
-  }, [key, onSessionLost]);
+  }, [load, onSessionLost]);
 
   useEffect(() => {
     fetchRows();
@@ -79,19 +108,12 @@ export function OrderList({
                   <Text style={styles.chipText}>{order.status_display}</Text>
                 </View>
               </View>
-              <Text style={styles.title}>
-                {order.product_code} · {order.product_name}
-              </Text>
-              <Text style={styles.muted}>
-                {t.pr.orderLine(
-                  formatQuantity(order.planned_quantity),
-                  order.unit_code,
-                  formatDate(order.planned_date),
-                )}
-              </Text>
-              {order.equipment_code ? (
-                <Text style={styles.muted}>{t.pr.tank(order.equipment_code)}</Text>
-              ) : null}
+              <Text style={styles.title}>{order.title}</Text>
+              {order.lines.map((line) => (
+                <Text key={line} style={styles.muted}>
+                  {line}
+                </Text>
+              ))}
             </View>
             <Ionicons name="chevron-forward" size={20} color={colors.muted} />
           </Card>

@@ -7,7 +7,8 @@ import { t } from "../strings";
 import { colors, radius } from "../theme";
 import { SectionHeader, type IconName } from "./ui";
 
-export type WarehousePage = "receipts" | "transfer" | "counts" | "lookup" | "prep" | "production";
+export type WarehousePage =
+  "receipts" | "transfer" | "counts" | "lookup" | "prep" | "production" | "fillPrep" | "filling";
 
 interface Tile {
   page: WarehousePage;
@@ -53,6 +54,17 @@ export function warehouseTiles(user: CurrentUser): Tile[] {
   return tiles;
 }
 
+export function fillingTiles(user: CurrentUser): Tile[] {
+  const tiles: Tile[] = [];
+  if (can(user, "filling.prep", "change")) {
+    tiles.push({ page: "fillPrep", icon: "cube-outline", title: t.fl.prep, hint: t.fl.prepHint });
+  }
+  if (can(user, "filling.runs", "change")) {
+    tiles.push({ page: "filling", icon: "water-outline", title: t.fl.runs, hint: t.fl.runsHint });
+  }
+  return tiles;
+}
+
 export function productionTiles(user: CurrentUser): Tile[] {
   const tiles: Tile[] = [];
   if (can(user, "production.prep", "change")) {
@@ -80,6 +92,7 @@ export function WarehouseTiles({
     <>
       <TileGroup title={t.wh.title} tiles={warehouseTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.pr.title} tiles={productionTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.fl.title} tiles={fillingTiles(user)} onOpen={onOpen} />
     </>
   );
 }

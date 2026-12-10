@@ -1,7 +1,7 @@
 // Malzeme hazırlama: emrin ihtiyaçları; lot okutarak (ya da FEFO önerisinden seçerek) üretim yerine
 // hazırlama, "Malzeme hazır". Serbest/SKT, iki kat sınırı ve kaynak lokasyon kuralı sunucuda.
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, Vibration, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { errorMessage, isUnauthenticated } from "../../api/client";
 import {
   getOrder,
@@ -9,18 +9,15 @@ import {
   pickLot,
   pickSuggestions,
   type OrderDetail,
-  type PickSuggestion,
   type RequirementRow,
 } from "../../api/production";
-import { ScanBox, Sheet } from "../../components/forms";
 import { Screen } from "../../components/Screen";
-import { Button, Card, Field, Notice, Success } from "../../components/ui";
-import { editableQuantity, formatDate, formatQuantity, parseQuantity } from "../../format";
+import { Button, Card, Notice, Success } from "../../components/ui";
+import { formatDate, formatQuantity } from "../../format";
 import { t } from "../../strings";
 import { colors, radius } from "../../theme";
-import { VIBRATE_ERROR, VIBRATE_OK } from "../ScanScreen";
 import { ConfirmSheet } from "../warehouse/DocActions";
-import { Option } from "../warehouse/TransferScreen";
+import { PickSheet } from "./PickSheet";
 
 export function PrepOrderScreen({
   id,
@@ -37,6 +34,10 @@ export function PrepOrderScreen({
   const [picking, setPicking] = useState<RequirementRow | null>(null);
   const [confirmReady, setConfirmReady] = useState(false);
   const [busy, setBusy] = useState(false);
+  const loadSuggestions = useCallback(
+    (requirement: number) => pickSuggestions(id, requirement),
+    [id],
+  );
 
   const fail = useCallback(
     (err: unknown) => {
@@ -193,8 +194,9 @@ export function PrepOrderScreen({
 
       <PickSheet
         key={picking?.id ?? "none"}
-        order={order}
         requirement={picking}
+        loadSuggestions={loadSuggestions}
+        pick={(body) => pickLot(order.id, body)}
         onClose={() => setPicking(null)}
         onPicked={(text) => {
           setPicking(null);
@@ -214,122 +216,6 @@ export function PrepOrderScreen({
         testID="mark-ready-confirm"
       />
     </Screen>
-  );
-}
-
-function PickSheet({
-  order,
-  requirement,
-  onClose,
-  onPicked,
-  onSessionLost,
-}: {
-  order: OrderDetail;
-  requirement: RequirementRow | null;
-  onClose: () => void;
-  onPicked: (message: string) => void;
-  onSessionLost: (error: unknown) => void;
-}) {
-  const [suggestions, setSuggestions] = useState<PickSuggestion[] | null>(null);
-  const [lot, setLot] = useState<{ id?: number; scanned?: string; label: string } | null>(null);
-  const [quantity, setQuantity] = useState(editableQuantity(requirement?.to_pick));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const requirementId = requirement?.id;
-
-  useEffect(() => {
-    if (requirementId === undefined) return;
-    pickSuggestions(order.id, requirementId)
-      .then(setSuggestions)
-      .catch((err: unknown) => {
-        if (isUnauthenticated(err)) onSessionLost(err);
-        else setError(errorMessage(err));
-      });
-  }, [order.id, requirementId, onSessionLost]);
-
-  if (!requirement) return null;
-
-  async function submit() {
-    if (!requirement) return;
-    if (!lot) return setError(t.pr.lotRequired);
-    const qty = parseQuantity(quantity);
-    if (!qty || Number(qty) <= 0) return setError(t.common.invalidQuantity);
-    setBusy(true);
-    setError("");
-    try {
-      const pick = await pickLot(order.id, {
-        requirement: requirement.id,
-        ...(lot.id ? { lot: lot.id } : { lot_no: lot.scanned }),
-        quantity: qty,
-      });
-      Vibration.vibrate(VIBRATE_OK);
-      onPicked(
-        t.pr.pickedMsg(
-          pick.lot_no,
-          formatQuantity(pick.quantity),
-          pick.unit,
-          pick.from_location_code,
-          pick.to_location_code,
-        ),
-      );
-    } catch (err) {
-      if (isUnauthenticated(err)) return onSessionLost(err);
-      setError(errorMessage(err));
-      Vibration.vibrate(VIBRATE_ERROR);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Sheet
-      visible
-      title={t.pr.pickTitle(requirement.material_code)}
-      onClose={onClose}
-      testID="pick-sheet"
-    >
-      {error ? <Notice tone="error">{error}</Notice> : null}
-      <Text style={styles.muted}>
-        {t.pr.toPick(formatQuantity(requirement.to_pick), requirement.unit)}
-      </Text>
-      <ScanBox
-        label={t.pr.scanLot}
-        onCode={(code) => setLot({ scanned: code, label: code })}
-        busy={busy}
-        autoFocus
-        testID="pick-scan"
-      />
-      <Text style={styles.label}>{t.pr.suggestions}</Text>
-      {suggestions === null ? <ActivityIndicator color={colors.accent} /> : null}
-      {suggestions?.length === 0 ? <Text style={styles.muted}>{t.pr.noSuggestions}</Text> : null}
-      {suggestions?.slice(0, 5).map((row) => (
-        <Option
-          key={row.id}
-          title={`${row.lot_no} · ${row.location_code}`}
-          subtitle={`${formatQuantity(row.available_quantity ?? row.quantity)} ${row.unit}${
-            row.expiry_date ? ` · ${t.scan.expiry(formatDate(row.expiry_date))}` : ""
-          }`}
-          selected={lot?.id === row.lot}
-          onPress={() => setLot({ id: row.lot, label: row.lot_no })}
-          testID={`suggest-${row.lot}`}
-        />
-      ))}
-      {lot ? <Text style={styles.lot}>{t.pr.selectedLot(lot.label)}</Text> : null}
-      <Field
-        label={t.pr.quantity(requirement.unit)}
-        value={quantity}
-        onChangeText={setQuantity}
-        keyboardType="decimal-pad"
-        testID="pick-quantity"
-      />
-      <Button
-        title={t.pr.doPick}
-        icon="arrow-forward"
-        onPress={() => void submit()}
-        loading={busy}
-        testID="pick-submit"
-      />
-    </Sheet>
   );
 }
 

@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A3 yapıldı, A4 yapılıyor. Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A4 yapıldı, A5 yapılıyor. Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -115,7 +115,15 @@ terazi engeli web'deki gibi), okutulan lotun reçete kalemiyle eşleşmesi.
 
 ### A5 — Dolum hattı
 
-Dolum emri hazırlama, parti başlatma/bitirme, ambalaj lotu okutma, fire.
+Onaylanan kapsam (CUMHUR, 2026-12-10): ana sayfada yetkiye göre "Dolum" kutucukları (Ambalaj
+hazırlama: filling.prep Değiştirir; Dolum hattı: filling.runs Değiştirir). Ambalaj hazırlama:
+onaylı, hazırlanan ve ambalajı hazır emirler; ambalaj satırları (gereken, hazırlanan, kalan), FEFO
+önerisi, lot okutma, miktar (varsayılan kalan), "Ambalaj hazır". Dolum hattı: ambalajı hazır ve
+dolumdaki emirler; partiler, "Partiyi başlat" (dolum lotu karantinada açılır); partide bulk
+tüketimi (tank lotu okut ya da seç, miktar), ambalaj lotu okutma (yanlış malzeme sunucuda
+reddedilir), fire (bulk/ambalaj/mamul, neden listeden, "Diğer"de not zorunlu), "Partiyi bitir"
+(sağlam adet), kayıtsız partiyi gerekçeyle iptal; emirde "Dolumu bitir" (analiz bekler). Emir
+oluşturma, onay ve dolum emrini geri alma web'de; etiket basımı A7'de. Sunucuda değişiklik yok.
 
 ### A6 — Sevkiyat toplama
 

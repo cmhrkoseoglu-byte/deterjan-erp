@@ -2284,3 +2284,18 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Sunucuda değişiklik yok. Yeni bağımlılık: `@react-native-async-storage/async-storage`.
 - **Doğrulama:** `mobile` Jest 54/54, ESLint, Prettier, tsc temiz; APK 0.6.0 (versionCode 6).
 
+## 2026-12-10 — Android uygulaması A5: dolum (ambalaj hazırlama, dolum hattı)
+
+- Ana sayfada yetkiye göre "Dolum" kutucukları: Ambalaj hazırlama (filling.prep Değiştirir), Dolum
+  hattı (filling.runs Değiştirir).
+- Ambalaj hazırlama: onaylı, hazırlanan ve ambalajı hazır emirler; ambalaj satırları (gereken,
+  hazırlanan, kalan, hazır/eksik), FEFO önerisinden seçme ya da okutma, "Ambalaj hazır". Hazırlama
+  penceresi üretimle ortak (`PickSheet`), emir listesi ortak (`OrderList`, kart dönüştürücüyle).
+- Dolum hattı: ambalajı hazır ve dolumdaki emirler; partiler, "Partiyi başlat", "Dolumu bitir"
+  (açık parti yok, en az bir parti bitmiş). Partide bulk tüketimi (tank lotu okut ya da seç,
+  miktar), ambalaj lotu okutma (okuyucu ya da hattaki stoktan dokunarak; malzeme başına okutuldu
+  işareti), fire (mamul adet, ambalaj ya da bulk lotlu; neden listeden, "Diğer"de not zorunlu),
+  "Partiyi bitir" (sağlam adet, tam sayı), kaydı olmayan partiyi gerekçeyle iptal.
+- Sunucuda değişiklik yok.
+- **Doğrulama:** `mobile` Jest 64/64, ESLint, Prettier, tsc temiz; APK 0.7.0 (versionCode 7).
+

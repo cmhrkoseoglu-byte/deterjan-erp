@@ -7,7 +7,7 @@ import type { BatchDetail, BatchLine, OrderDetail, RequirementRow } from "../api
 import type { CurrentUser } from "../api/types";
 import { productionTiles } from "../components/WarehouseTiles";
 import { BatchScreen, exceedsTolerance } from "../screens/production/BatchScreen";
-import { OrderList } from "../screens/production/OrderList";
+import { loadProductionOrders, OrderList } from "../screens/production/OrderList";
 import { PrepOrderScreen } from "../screens/production/PrepOrderScreen";
 import { ProductionOrderScreen } from "../screens/production/ProductionOrderScreen";
 import { mockServer } from "../test/fetch";
@@ -216,7 +216,7 @@ describe("Emir listesi", () => {
         <OrderList
           title="Şarj"
           subtitle=""
-          statuses={["MATERIAL_READY", "IN_PRODUCTION"]}
+          load={loadProductionOrders(["MATERIAL_READY", "IN_PRODUCTION"])}
           onOpen={onOpen}
           onBack={jest.fn()}
           onSessionLost={jest.fn()}

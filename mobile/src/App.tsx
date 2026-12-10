@@ -17,8 +17,13 @@ import { NotificationsScreen } from "./screens/NotificationsScreen";
 import { ScanScreen } from "./screens/ScanScreen";
 import { TasksScreen } from "./screens/TasksScreen";
 import { BATCH_STATUSES, PREP_STATUSES } from "./api/production";
+import { FILL_PREP_STATUSES, FILL_RUN_STATUSES } from "./api/filling";
+import { FillOrderScreen } from "./screens/filling/FillOrderScreen";
+import { FillPrepOrderScreen } from "./screens/filling/FillPrepOrderScreen";
+import { FillRunScreen } from "./screens/filling/FillRunScreen";
+import { loadFillingOrders } from "./screens/filling/orders";
 import { BatchScreen } from "./screens/production/BatchScreen";
-import { OrderList } from "./screens/production/OrderList";
+import { loadProductionOrders, OrderList } from "./screens/production/OrderList";
 import { PrepOrderScreen } from "./screens/production/PrepOrderScreen";
 import { ProductionOrderScreen } from "./screens/production/ProductionOrderScreen";
 import { CountScreen } from "./screens/warehouse/CountScreen";
@@ -27,6 +32,11 @@ import { ReceiptScreen } from "./screens/warehouse/ReceiptScreen";
 import { TransferScreen } from "./screens/warehouse/TransferScreen";
 import { t } from "./strings";
 import { colors } from "./theme";
+
+const LOAD_PREP = loadProductionOrders(PREP_STATUSES);
+const LOAD_BATCH = loadProductionOrders(BATCH_STATUSES);
+const LOAD_FILL_PREP = loadFillingOrders(FILL_PREP_STATUSES);
+const LOAD_FILL_RUN = loadFillingOrders(FILL_RUN_STATUSES);
 
 type State =
   | { kind: "loading" }
@@ -45,7 +55,12 @@ type Page =
   | { name: "prepOrder"; id: number }
   | { name: "production" }
   | { name: "productionOrder"; id: number }
-  | { name: "batch"; id: number; orderId: number };
+  | { name: "batch"; id: number; orderId: number }
+  | { name: "fillPrep" }
+  | { name: "fillPrepOrder"; id: number }
+  | { name: "filling" }
+  | { name: "fillingOrder"; id: number }
+  | { name: "fillRun"; id: number; orderId: number };
 
 /** Alt sayfadan geri: belgeden listesine, listeden sekmeye. */
 function parentPage(page: Page): Page | null {
@@ -54,6 +69,9 @@ function parentPage(page: Page): Page | null {
   if (page.name === "prepOrder") return { name: "prep" };
   if (page.name === "productionOrder") return { name: "production" };
   if (page.name === "batch") return { name: "productionOrder", id: page.orderId };
+  if (page.name === "fillPrepOrder") return { name: "fillPrep" };
+  if (page.name === "fillingOrder") return { name: "filling" };
+  if (page.name === "fillRun") return { name: "fillingOrder", id: page.orderId };
   return null;
 }
 
@@ -289,7 +307,7 @@ function WarehouseScreen({
         <OrderList
           title={t.pr.prep}
           subtitle={t.pr.prepHint}
-          statuses={PREP_STATUSES}
+          load={LOAD_PREP}
           onOpen={(id) => onPage({ name: "prepOrder", id })}
           onBack={back}
           onSessionLost={onSessionLost}
@@ -303,7 +321,7 @@ function WarehouseScreen({
         <OrderList
           title={t.pr.batches}
           subtitle={t.pr.batchesHint}
-          statuses={BATCH_STATUSES}
+          load={LOAD_BATCH}
           onOpen={(id) => onPage({ name: "productionOrder", id })}
           onBack={back}
           onSessionLost={onSessionLost}
@@ -321,5 +339,42 @@ function WarehouseScreen({
       );
     case "batch":
       return <BatchScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
+    case "fillPrep":
+      return (
+        <OrderList
+          title={t.fl.prep}
+          subtitle={t.fl.prepHint}
+          load={LOAD_FILL_PREP}
+          onOpen={(id) => onPage({ name: "fillPrepOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+          testID="fill-prep-order"
+        />
+      );
+    case "fillPrepOrder":
+      return <FillPrepOrderScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
+    case "filling":
+      return (
+        <OrderList
+          title={t.fl.runs}
+          subtitle={t.fl.runsHint}
+          load={LOAD_FILL_RUN}
+          onOpen={(id) => onPage({ name: "fillingOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+          testID="filling-order"
+        />
+      );
+    case "fillingOrder":
+      return (
+        <FillOrderScreen
+          id={page.id}
+          onBack={back}
+          onOpenRun={(id) => onPage({ name: "fillRun", id, orderId: page.id })}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "fillRun":
+      return <FillRunScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
   }
 }
