@@ -6,6 +6,7 @@ import type { CurrentUser, Task } from "../api/types";
 import { fetchMyOpenTasks, fetchUnreadCount } from "../api/workflow";
 import type { Tab } from "../components/BottomNav";
 import { Screen } from "../components/Screen";
+import { WarehouseTiles, type WarehousePage } from "../components/WarehouseTiles";
 import { Card, Empty, IconButton, Notice, SectionHeader, type IconName } from "../components/ui";
 import { APP_VERSION } from "../config";
 import { roleLabel, t } from "../strings";
@@ -33,9 +34,12 @@ export function HomeScreen({
   onNavigate,
   onUnread,
   onSessionLost,
+  onOpenWarehouse,
 }: {
   user: CurrentUser;
   onNavigate: (tab: Tab) => void;
+  /** Depo işlemi kutucuğu (mal kabul, transfer, sayım, lot sorgula). */
+  onOpenWarehouse: (page: WarehousePage) => void;
   /** Okunmamış bildirim sayısı (alttaki menünün rozeti için). */
   onUnread: (count: number) => void;
   /** Sunucu oturumu kapattı (401): giriş ekranına dönülür. */
@@ -116,6 +120,8 @@ export function HomeScreen({
         </View>
       </Pressable>
       {error ? <Notice tone="error">{error}</Notice> : null}
+
+      <WarehouseTiles user={user} onOpen={onOpenWarehouse} />
 
       <SectionHeader title={t.home.rolesTitle} />
       {user.roles.length ? (

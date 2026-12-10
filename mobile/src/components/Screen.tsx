@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { colors } from "../theme";
-import { Glow } from "./ui";
+import { t } from "../strings";
+import { Glow, IconButton } from "./ui";
 
 export function Screen({
   title,
@@ -12,6 +13,7 @@ export function Screen({
   refreshing,
   onRefresh,
   withNav = true,
+  onBack,
   children,
 }: {
   title?: string;
@@ -22,6 +24,8 @@ export function Screen({
   onRefresh?: () => void;
   /** Altta yüzen menü var mı (içerik altına boşluk bırakılır)? */
   withNav?: boolean;
+  /** Alt sayfa: başlığın solunda geri düğmesi. */
+  onBack?: () => void;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -47,6 +51,9 @@ export function Screen({
       >
         {title ? (
           <View style={styles.header}>
+            {onBack ? (
+              <IconButton icon="arrow-back" label={t.common.back} onPress={onBack} testID="back" />
+            ) : null}
             <View style={styles.flex}>
               {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
               <Text style={styles.title} accessibilityRole="header">

@@ -222,3 +222,38 @@ it("sunucuya ulaşılamazsa tekrar deneme sunar", async () => {
   expect(await screen.findByText(/Sunucuya ulaşılamadı/)).toBeTruthy();
   await waitFor(() => expect(screen.getByText("Tekrar dene")).toBeTruthy());
 });
+
+it("depo kutucuğundan mal kabul listesine gider, geri döner", async () => {
+  mockServer({
+    "GET /auth/csrf/": csrf,
+    "GET /auth/me/": {
+      status: 200,
+      body: { ...staff, access: { "inventory.receipts": "vc" } },
+    },
+    "GET /inventory/goods-receipts/": {
+      status: 200,
+      body: {
+        count: 1,
+        next: null,
+        previous: null,
+        results: [
+          {
+            id: 5,
+            number: "MK-2026-00012",
+            supplier_name: "Kimya A.Ş.",
+            receipt_date: "2026-12-10",
+            line_count: 2,
+          },
+        ],
+      },
+    },
+    ...homeRoutes,
+  });
+  await render(<App />);
+  await fireEvent.press(await screen.findByTestId("tile-receipts"));
+  expect(await screen.findByText("MK-2026-00012")).toBeTruthy();
+  expect(screen.getByText("10.12.2026 · 2 satır")).toBeTruthy();
+  expect(screen.queryByTestId("tile-transfer")).toBeNull();
+  await fireEvent.press(screen.getByTestId("back"));
+  expect(await screen.findByTestId("tile-receipts")).toBeTruthy();
+});

@@ -56,7 +56,7 @@ interface RequestOptions {
 }
 
 async function request<T>(
-  method: "GET" | "POST",
+  method: "GET" | "POST" | "PATCH",
   path: string,
   options: RequestOptions = {},
   retried = false,
@@ -110,6 +110,7 @@ async function request<T>(
 export const api = {
   get: <T>(path: string, params?: Params) => request<T>("GET", path, { params }),
   post: <T>(path: string, body?: unknown) => request<T>("POST", path, { body }),
+  patch: <T>(path: string, body?: unknown) => request<T>("PATCH", path, { body }),
 };
 
 /** Kullanıcıya gösterilecek Türkçe hata metni. */

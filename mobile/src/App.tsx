@@ -8,6 +8,7 @@ import { markActivity } from "./api/idle";
 import type { CurrentUser } from "./api/types";
 import { fetchUnreadCount } from "./api/workflow";
 import { BottomNav, type Tab } from "./components/BottomNav";
+import type { WarehousePage } from "./components/WarehouseTiles";
 import { Button, Glow, Notice } from "./components/ui";
 import { AccountScreen } from "./screens/AccountScreen";
 import { HomeScreen } from "./screens/HomeScreen";
@@ -15,6 +16,10 @@ import { LoginScreen } from "./screens/LoginScreen";
 import { NotificationsScreen } from "./screens/NotificationsScreen";
 import { ScanScreen } from "./screens/ScanScreen";
 import { TasksScreen } from "./screens/TasksScreen";
+import { CountScreen } from "./screens/warehouse/CountScreen";
+import { CountsScreen, ReceiptsScreen } from "./screens/warehouse/lists";
+import { ReceiptScreen } from "./screens/warehouse/ReceiptScreen";
+import { TransferScreen } from "./screens/warehouse/TransferScreen";
 import { t } from "./strings";
 import { colors } from "./theme";
 
@@ -22,12 +27,27 @@ type State =
   | { kind: "loading" }
   | { kind: "offline"; message: string }
   | { kind: "signedOut"; notice?: string }
-  | { kind: "signedIn"; user: CurrentUser; tab: Tab };
+  | { kind: "signedIn"; user: CurrentUser; tab: Tab; page: Page | null };
+
+/** Sekmenin üstünde açılan alt sayfa (depo işlemleri). */
+type Page =
+  | { name: "receipts" }
+  | { name: "receipt"; id: number | null }
+  | { name: "transfer" }
+  | { name: "counts" }
+  | { name: "count"; id: number | null };
+
+/** Alt sayfadan geri: belgeden listesine, listeden sekmeye. */
+function parentPage(page: Page): Page | null {
+  if (page.name === "receipt") return { name: "receipts" };
+  if (page.name === "count") return { name: "counts" };
+  return null;
+}
 
 /** Zorunlu kurulumdaki kullanıcı Hesabım'da başlar; kurulum bitince de orada kalır (onay görünür). */
 function signedIn(user: CurrentUser): State {
   const forced = user.password_change_required || user.otp_setup_required;
-  return { kind: "signedIn", user, tab: forced ? "account" : "home" };
+  return { kind: "signedIn", user, tab: forced ? "account" : "home", page: null };
 }
 
 /** Açılışta oturumu sunucudan okur; sonuç ekran durumudur. */
@@ -80,8 +100,20 @@ export default function App() {
   }, []);
 
   const setTab = useCallback((tab: Tab) => {
-    setState((prev) => (prev.kind === "signedIn" ? { ...prev, tab } : prev));
+    setState((prev) => (prev.kind === "signedIn" ? { ...prev, tab, page: null } : prev));
   }, []);
+
+  const setPage = useCallback((page: Page | null) => {
+    setState((prev) => (prev.kind === "signedIn" ? { ...prev, page } : prev));
+  }, []);
+
+  const openWarehouse = useCallback(
+    (name: WarehousePage) => {
+      if (name === "lookup") setTab("scan");
+      else setPage({ name });
+    },
+    [setTab, setPage],
+  );
 
   /** Şifre/2FA değişti: kullanıcı sunucudan yeniden okunur (zorunlu kurulum biter mi?). */
   const refreshUser = useCallback(() => {
@@ -97,16 +129,18 @@ export default function App() {
     fetchUnreadCount().then(setUnread, () => undefined);
   }, []);
 
-  // Donanım geri tuşu: ana sayfa dışındaki sekmeden ana sayfaya döner.
+  // Donanım geri tuşu: alt sayfadan bir üstüne, ana sayfa dışındaki sekmeden ana sayfaya döner.
   const signedInTab = state.kind === "signedIn" ? state.tab : null;
+  const currentPage = state.kind === "signedIn" ? state.page : null;
   useEffect(() => {
-    if (!signedInTab || signedInTab === "home") return;
+    if (!signedInTab || (signedInTab === "home" && !currentPage)) return;
     const sub = BackHandler.addEventListener("hardwareBackPress", () => {
-      setTab("home");
+      if (currentPage) setPage(parentPage(currentPage));
+      else setTab("home");
       return true;
     });
     return () => sub.remove();
-  }, [signedInTab, setTab]);
+  }, [signedInTab, currentPage, setTab, setPage]);
 
   let body;
   switch (state.kind) {
@@ -137,12 +171,21 @@ export default function App() {
       // uç noktaları 403 ile kapatır).
       const forced = user.password_change_required || user.otp_setup_required;
       const tab: Tab = forced ? "account" : state.tab;
+      const page = state.page;
       body = (
         <View style={styles.flex}>
-          {tab === "home" ? (
+          {page && !forced ? (
+            <WarehouseScreen
+              page={page}
+              user={user}
+              onPage={setPage}
+              onSessionLost={onSessionLost}
+            />
+          ) : tab === "home" ? (
             <HomeScreen
               user={user}
               onNavigate={setTab}
+              onOpenWarehouse={openWarehouse}
               onUnread={setUnread}
               onSessionLost={onSessionLost}
             />
@@ -190,3 +233,43 @@ const styles = StyleSheet.create({
   padded: { padding: 20 },
   muted: { fontSize: 15, color: colors.muted },
 });
+
+function WarehouseScreen({
+  page,
+  user,
+  onPage,
+  onSessionLost,
+}: {
+  page: Page;
+  user: CurrentUser;
+  onPage: (page: Page | null) => void;
+  onSessionLost: (error: unknown) => void;
+}) {
+  const back = () => onPage(parentPage(page));
+  switch (page.name) {
+    case "receipts":
+      return (
+        <ReceiptsScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "receipt", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "receipt":
+      return <ReceiptScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
+    case "transfer":
+      return <TransferScreen onBack={back} onSessionLost={onSessionLost} />;
+    case "counts":
+      return (
+        <CountsScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "count", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "count":
+      return <CountScreen id={page.id} user={user} onBack={back} onSessionLost={onSessionLost} />;
+  }
+}

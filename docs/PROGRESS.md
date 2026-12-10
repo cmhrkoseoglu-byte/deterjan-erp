@@ -2249,3 +2249,21 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   Karar DECISIONS "2026-12-10 — Android uygulamasında barkod okutma (A2)".
 - **Doğrulama:** `mobile` Jest 33/33, ESLint, Prettier, tsc temiz; APK 0.4.0 (versionCode 4).
 
+## 2026-12-10 — Android uygulaması A3: depo ekranları (mal kabul, transfer, sayım)
+
+- Ana sayfada yetkiye göre "Depo işlemleri" kutucukları (`me.access`: inventory.receipts,
+  inventory.stock Değiştirir, inventory.adjustments); "Lot sorgula" Okut sekmesini açar. Alt
+  sayfalarda geri düğmesi ve donanım geri tuşu bir üst sayfaya döner.
+- Mal kabul: açık taslak listesi; yeni/taslak kabulde tedarikçi, tarih, irsaliye no, karantina ve
+  depo lokasyonu (sunucuda aramalı seçim), satırlar (malzeme seçimi ya da okutma; yalnız hammadde
+  ve ambalaj, temel birim varsayılan), taslak kaydı (POST/PATCH), onaylı "Kabulü kaydet" (açılan
+  lotlar ve durumları gösterilir), gerekçeli iptal. Fiyat alanları gönderilmez (web'de).
+- Transfer: lot okutma (aynı numarada birden çok lotta seçim), kaynak bakiyeden seçim, hedef
+  lokasyon okutma ya da seçim, miktar varsayılanı tüm bakiye; `/inventory/transfers/`.
+- Sayım: lokasyon ve lot okutma, lokasyondaki sistem miktarı, sayılan miktar ve neden, fark
+  gösterimi; aynı lot+lokasyon iki kez eklenmez; taslak; "Sayımı kaydet" yalnız Onaylar yetkisinde
+  görünür (Karar D-3); iptal.
+- Türkçe miktar girişi ("1.250,5") ve GG.AA.YYYY tarih çözümü; API istemcisine PATCH eklendi.
+- Sunucuda değişiklik yok.
+- **Doğrulama:** `mobile` Jest 46/46, ESLint, Prettier, tsc temiz; APK 0.5.0 (versionCode 5).
+

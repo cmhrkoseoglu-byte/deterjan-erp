@@ -26,3 +26,38 @@ export function formatQuantity(value: string | null | undefined): string {
   const frac = rawFrac.replace(/0+$/, "");
   return `${negative ? "-" : ""}${grouped}${frac ? `,${frac}` : ""}`;
 }
+
+/** Bugün, cihaz saatine göre ISO tarih ("2026-12-10"). */
+export function todayIso(now: Date = new Date()): string {
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** "31.03.2027" (ya da 31/03/2027, 31-03-2027) → "2027-03-31"; geçersizse null. */
+export function parseDate(text: string): string | null {
+  const match = /^\s*(\d{1,2})[./-](\d{1,2})[./-](\d{4})\s*$/.exec(text);
+  if (!match) return null;
+  const [day, month, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const date = new Date(year, month - 1, day);
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    return null;
+  }
+  return `${year}-${pad(month)}-${pad(day)}`;
+}
+
+/** Kullanıcının yazdığı miktar ("1.250,5" ya da "1250.5") → sunucu metni "1250.5"; geçersizse
+ * null. Virgül ondalık ayracıdır; virgül varken noktalar binlik ayracı sayılır. */
+export function parseQuantity(text: string): string | null {
+  let value = text.trim().replace(/\s/g, "");
+  if (!value) return null;
+  if (value.includes(",")) value = value.replace(/\./g, "").replace(",", ".");
+  if (!/^\d+(\.\d+)?$/.test(value)) return null;
+  return value.replace(/^0+(?=\d)/, "");
+}
+
+/** Sunucu miktarı ("12.5000") → düzenleme alanı metni ("12,5"), binlik ayracı yok. */
+export function editableQuantity(value: string | null | undefined): string {
+  if (!value) return "";
+  const [whole, frac = ""] = value.split(".");
+  const trimmed = frac.replace(/0+$/, "");
+  return trimmed ? `${whole},${trimmed}` : whole;
+}

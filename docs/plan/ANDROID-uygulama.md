@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1 ve A1b yapıldı, A2 yapılıyor. Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1, A1b ve A2 yapıldı, A3 yapılıyor. Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -85,6 +85,15 @@ palet özeti. Zebra/Honeywell "intent" modu klavye modu yetmezse ayrı küçük 
 - Lot sorgulama ekranı (lot kartı özet, bakiye, durum) ilk kullanım örneği.
 
 ### A3 — Depo ekranları
+
+Onaylanan kapsam (CUMHUR, 2026-12-10): ana sayfada yetkiye göre "Depo işlemleri" kutucukları
+(Mal kabul, Transfer, Sayım, Lot sorgula → Okut). Mal kabul: açık taslaklar, yeni kabul
+(tedarikçi, tarih, irsaliye, karantina/depo lokasyonu, satırlar: malzeme seç ya da okut, miktar,
+birim, tedarikçi lot no, üretim tarihi, SKT), taslak kaydı, "Kabulü kaydet" (lotlar açılır),
+gerekçeli iptal; fiyat ve ek masraf web'de. Transfer: lot okut → kaynak bakiye → hedef lokasyon
+okut ya da seç → miktar (varsayılan tüm bakiye). Sayım: lokasyon ve lot okut, sistem miktarı,
+sayılan miktar ve neden; taslak; Onaylar yetkisiyle "Sayımı kaydet"; iptal. Sunucuda değişiklik
+yok; etiket basımı A7. İlk taslak:
 
 Mal kabul (lot girişi), lokasyonlar arası transfer, sayım, lot sorgulama. Web'deki tablet
 akışlarıyla aynı servisleri kullanır.
