@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1, A1b ve A2 yapıldı, A3 yapılıyor. Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A3 yapıldı, A4 yapılıyor. Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -99,6 +99,16 @@ Mal kabul (lot girişi), lokasyonlar arası transfer, sayım, lot sorgulama. Web
 akışlarıyla aynı servisleri kullanır.
 
 ### A4 — Üretim: hazırlama ve tartım
+
+Onaylanan kapsam (CUMHUR, 2026-12-10): ana sayfada yetkiye göre "Üretim" kutucukları (Malzeme
+hazırlama: production.prep Değiştirir; Şarj ve tartım: production.batches Değiştirir). Hazırlama:
+onaylı/hazırlanan emirler, ihtiyaç satırları (gereken, hazırlanan, kalan), FEFO önerisi, lot
+okutma, miktar (varsayılan kalan), "Malzeme hazır"; su ve yeniden işlenen lot hazırlanmaz.
+Şarj: malzemesi hazır/üretimdeki emirler, "Şarjı başlat" (tank emrinki, miktar önerilen),
+satırlar (plan, tartılan, tolerans durumu), terazi seçimi (cihazda hatırlanır; süresi geçmiş ya da
+arızalı terazi seçilemez; su terazisiz), lot okut ya da seç, tolerans aşılırsa not, "Şarjı bitir",
+tartımsız şarjı iptal. Emir oluşturma ve onay web'de (onaylar A10). Sunucuda değişiklik yok.
+İlk taslak:
 
 Üretim emri hazırlama ve şarj tartımı (terazi seçimi cihaz başına, kalibrasyonu geçmiş/arızalı
 terazi engeli web'deki gibi), okutulan lotun reçete kalemiyle eşleşmesi.

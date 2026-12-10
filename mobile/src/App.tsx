@@ -16,6 +16,11 @@ import { LoginScreen } from "./screens/LoginScreen";
 import { NotificationsScreen } from "./screens/NotificationsScreen";
 import { ScanScreen } from "./screens/ScanScreen";
 import { TasksScreen } from "./screens/TasksScreen";
+import { BATCH_STATUSES, PREP_STATUSES } from "./api/production";
+import { BatchScreen } from "./screens/production/BatchScreen";
+import { OrderList } from "./screens/production/OrderList";
+import { PrepOrderScreen } from "./screens/production/PrepOrderScreen";
+import { ProductionOrderScreen } from "./screens/production/ProductionOrderScreen";
 import { CountScreen } from "./screens/warehouse/CountScreen";
 import { CountsScreen, ReceiptsScreen } from "./screens/warehouse/lists";
 import { ReceiptScreen } from "./screens/warehouse/ReceiptScreen";
@@ -29,18 +34,26 @@ type State =
   | { kind: "signedOut"; notice?: string }
   | { kind: "signedIn"; user: CurrentUser; tab: Tab; page: Page | null };
 
-/** Sekmenin üstünde açılan alt sayfa (depo işlemleri). */
+/** Sekmenin üstünde açılan alt sayfa (depo ve üretim işlemleri). */
 type Page =
   | { name: "receipts" }
   | { name: "receipt"; id: number | null }
   | { name: "transfer" }
   | { name: "counts" }
-  | { name: "count"; id: number | null };
+  | { name: "count"; id: number | null }
+  | { name: "prep" }
+  | { name: "prepOrder"; id: number }
+  | { name: "production" }
+  | { name: "productionOrder"; id: number }
+  | { name: "batch"; id: number; orderId: number };
 
 /** Alt sayfadan geri: belgeden listesine, listeden sekmeye. */
 function parentPage(page: Page): Page | null {
   if (page.name === "receipt") return { name: "receipts" };
   if (page.name === "count") return { name: "counts" };
+  if (page.name === "prepOrder") return { name: "prep" };
+  if (page.name === "productionOrder") return { name: "production" };
+  if (page.name === "batch") return { name: "productionOrder", id: page.orderId };
   return null;
 }
 
@@ -271,5 +284,42 @@ function WarehouseScreen({
       );
     case "count":
       return <CountScreen id={page.id} user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "prep":
+      return (
+        <OrderList
+          title={t.pr.prep}
+          subtitle={t.pr.prepHint}
+          statuses={PREP_STATUSES}
+          onOpen={(id) => onPage({ name: "prepOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+          testID="prep-order"
+        />
+      );
+    case "prepOrder":
+      return <PrepOrderScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
+    case "production":
+      return (
+        <OrderList
+          title={t.pr.batches}
+          subtitle={t.pr.batchesHint}
+          statuses={BATCH_STATUSES}
+          onOpen={(id) => onPage({ name: "productionOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+          testID="production-order"
+        />
+      );
+    case "productionOrder":
+      return (
+        <ProductionOrderScreen
+          id={page.id}
+          onBack={back}
+          onOpenBatch={(id) => onPage({ name: "batch", id, orderId: page.id })}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "batch":
+      return <BatchScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
   }
 }

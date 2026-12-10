@@ -1,0 +1,122 @@
+// Üretim emri listesi (hazırlamada onaylı/hazırlanan, şarjda malzemesi hazır/üretimdeki emirler).
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useCallback, useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { errorMessage, isUnauthenticated } from "../../api/client";
+import { listOrders, type OrderRow, type OrderStatus } from "../../api/production";
+import { Screen } from "../../components/Screen";
+import { Card, Empty, Notice } from "../../components/ui";
+import { formatDate, formatQuantity } from "../../format";
+import { t } from "../../strings";
+import { colors, radius } from "../../theme";
+
+export function OrderList({
+  title,
+  subtitle,
+  statuses,
+  onOpen,
+  onBack,
+  onSessionLost,
+  testID,
+}: {
+  title: string;
+  subtitle: string;
+  statuses: OrderStatus[];
+  onOpen: (id: number) => void;
+  onBack: () => void;
+  onSessionLost: (error: unknown) => void;
+  testID: string;
+}) {
+  const [rows, setRows] = useState<OrderRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const key = statuses.join(",");
+
+  const fetchRows = useCallback(() => {
+    listOrders(key.split(",") as OrderStatus[])
+      .then((data) => {
+        setRows(data.results);
+        setError("");
+      })
+      .catch((err: unknown) => {
+        if (isUnauthenticated(err)) onSessionLost(err);
+        else setError(errorMessage(err));
+      })
+      .finally(() => setLoading(false));
+  }, [key, onSessionLost]);
+
+  useEffect(() => {
+    fetchRows();
+  }, [fetchRows]);
+
+  return (
+    <Screen
+      title={title}
+      subtitle={subtitle}
+      onBack={onBack}
+      refreshing={loading}
+      onRefresh={() => {
+        setLoading(true);
+        fetchRows();
+      }}
+    >
+      {error ? <Notice tone="error">{error}</Notice> : null}
+      {!loading && !error && rows.length === 0 ? (
+        <Empty icon="file-tray-outline" text={t.pr.noOrders} />
+      ) : null}
+      {rows.map((order) => (
+        <Pressable
+          key={order.id}
+          accessibilityRole="button"
+          onPress={() => onOpen(order.id)}
+          testID={`${testID}-${order.id}`}
+        >
+          <Card style={styles.row}>
+            <View style={styles.flex}>
+              <View style={styles.top}>
+                <Text style={styles.number}>{order.number}</Text>
+                <View style={styles.chip}>
+                  <Text style={styles.chipText}>{order.status_display}</Text>
+                </View>
+              </View>
+              <Text style={styles.title}>
+                {order.product_code} · {order.product_name}
+              </Text>
+              <Text style={styles.muted}>
+                {t.pr.orderLine(
+                  formatQuantity(order.planned_quantity),
+                  order.unit_code,
+                  formatDate(order.planned_date),
+                )}
+              </Text>
+              {order.equipment_code ? (
+                <Text style={styles.muted}>{t.pr.tank(order.equipment_code)}</Text>
+              ) : null}
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+          </Card>
+        </Pressable>
+      ))}
+    </Screen>
+  );
+}
+
+export const orderStyles = StyleSheet.create({
+  chip: {
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: radius.pill,
+    backgroundColor: colors.glass,
+  },
+  chipText: { color: colors.text, fontSize: 12, fontWeight: "600" },
+});
+
+const styles = StyleSheet.create({
+  ...orderStyles,
+  flex: { flex: 1, gap: 4 },
+  row: { flexDirection: "row", alignItems: "center" },
+  top: { flexDirection: "row", alignItems: "center", gap: 8 },
+  number: { color: colors.accent, fontSize: 14, fontWeight: "700" },
+  title: { color: colors.text, fontSize: 17, fontWeight: "600" },
+  muted: { color: colors.muted, fontSize: 14 },
+});

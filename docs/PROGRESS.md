@@ -2267,3 +2267,20 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Sunucuda değişiklik yok.
 - **Doğrulama:** `mobile` Jest 46/46, ESLint, Prettier, tsc temiz; APK 0.5.0 (versionCode 5).
 
+## 2026-12-10 — Android uygulaması A4: üretim (malzeme hazırlama, şarj ve tartım)
+
+- Ana sayfada yetkiye göre "Üretim" kutucukları: Malzeme hazırlama (production.prep Değiştirir),
+  Şarj ve tartım (production.batches Değiştirir).
+- Malzeme hazırlama: onaylı ve hazırlanan emirler; emirde ihtiyaç satırları (gereken, hazırlanan,
+  kalan, hazır/eksik), FEFO önerisinden seçme ya da lot okutma (ham metin, GS1 dahil), miktar
+  varsayılanı kalan; hazırlanan lotlar; "Malzeme hazır". Su ve yeniden işlenen lot satırları
+  hazırlanmaz.
+- Şarj ve tartım: malzemesi hazır ve üretimdeki emirler; emirde şarjlar, kalan üretim, "Şarjı
+  başlat" (önerilen miktar). Şarjda terazi seçimi (cihazda AsyncStorage ile hatırlanır; süresi
+  geçmiş ya da arızalı terazi seçilemez), satır durumları (bekliyor/eksik/tamam/fazla), tartım
+  (kullanılabilir lottan seçme ya da okutma, gerçek miktar; birikimli miktar toleransı aşarsa not
+  zorunlu, su terazisiz), tartım geçmişi, "Şarjı bitir" (çıkan miktar), tartımsız şarjı iptal.
+- API istemcisi dizi parametreyi tekrarlanan anahtarla gönderir (`status=A&status=B`).
+- Sunucuda değişiklik yok. Yeni bağımlılık: `@react-native-async-storage/async-storage`.
+- **Doğrulama:** `mobile` Jest 54/54, ESLint, Prettier, tsc temiz; APK 0.6.0 (versionCode 6).
+

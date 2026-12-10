@@ -40,12 +40,18 @@ export function readCsrfCookie(header: string | null | undefined): string | null
   return match ? match[1] : null;
 }
 
-type Params = Record<string, string | number | boolean | undefined>;
+type Scalar = string | number | boolean;
+/** Dizi değer anahtarı tekrarlar (`status=A&status=B`, django-filter çoklu seçim). */
+type Params = Record<string, Scalar | Scalar[] | undefined>;
 
 function buildUrl(path: string, params?: Params): string {
   const query = Object.entries(params ?? {})
-    .filter(([, value]) => value !== undefined)
-    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
+    .flatMap(([key, value]) =>
+      value === undefined ? [] : (Array.isArray(value) ? value : [value]).map((v) => [key, v]),
+    )
+    .map(
+      ([key, value]) => `${encodeURIComponent(String(key))}=${encodeURIComponent(String(value))}`,
+    )
     .join("&");
   return `${API_BASE}${path}${query ? `?${query}` : ""}`;
 }
