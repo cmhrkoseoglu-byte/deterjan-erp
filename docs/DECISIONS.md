@@ -3442,3 +3442,15 @@ değiştirme zorunlu, yalnızca admin):
   - Plan `docs/plan/ANDROID-uygulama.md` (A1-A9) onaylandı.
 - **Gerekçe:** yetki ve iş kuralları sunucuda kaldığından uygulama yalnız API istemcisidir; aynı
   dil (TypeScript) ön yüzle tip ve metin paylaşımını kolaylaştırır.
+
+## 2026-12-10 — Android uygulamasının görsel dili
+
+- **İstek (CUMHUR):** uygulama tasarımı, Behance'te paylaştığı "VIP Event Discovery App UI/UX
+  Design" çalışmasıyla aynı olsun.
+- **Karar:** o çalışmanın görsel dili uygulandı: siyaha yakın koyu zemin, ekranın üstünde parlak
+  yeşilden koyuya inen ışıma, büyük köşe yuvarlaklığı olan koyu kartlar, yarı saydam "cam" yüzeyler,
+  beyaz hap biçimli ana düğme, yuvarlak simge düğmeleri, altta yüzen hap menü, "Tümü" bağlantılı
+  bölüm başlıkları. Vurgu yeşili INNCOS logosunun yeşilidir.
+- **Uygulanmayanlar:** çalışmadaki fotoğraflar, logo ve marka adı (başkasının eseri); ekran içeriği
+  ERP'ye göredir (etkinlik yerine görev, sunucu yerine rol). Web görünümünde açılan ekranlar web
+  sürümünün kendi (açık) temasıyla görünür.

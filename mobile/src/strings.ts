@@ -9,6 +9,7 @@ export const t = {
   },
   login: {
     title: "Giriş",
+    subtitle: "Hammaddeden sevkiyata üretim takibi",
     username: "Kullanıcı adı",
     password: "Şifre",
     otp: "Doğrulama kodu",
@@ -22,18 +23,23 @@ export const t = {
       "Bu uygulama yalnız çalışan hesaplarıyla kullanılır. Müşteri ve tedarikçi portalı tarayıcıdan açılır.",
   },
   home: {
-    greeting: (name: string) => `Merhaba, ${name}`,
+    welcome: "Tekrar hoş geldiniz",
+    summaryTitle: "Bildirimler",
+    open: "Aç",
+    seeAll: "Tümü",
+    details: "Ayrıntılar",
     roles: "Roller",
     noRole: "Rol atanmamış",
     unread: (count: number) =>
       count === 0 ? "Okunmamış bildirim yok" : `${count} okunmamış bildirim`,
     tasks: "Açık görevlerim",
+    rolesTitle: "Rollerim",
     noTasks: "Size ya da rolünüze açık görev yok.",
     moreTasks: (count: number) => `ve ${count} görev daha (web ekranlarından görülür)`,
     web: "Web ekranları",
     notifications: "Bildirimler",
-    refresh: "Yenile",
     logout: "Çıkış",
+    home: "Ana sayfa",
     version: (version: string) => `Sürüm ${version}`,
     blockedPassword:
       "Yöneticinin verdiği geçici şifreyle girdiniz. Devam etmeden önce web ekranlarından kendi şifrenizi belirleyin.",
@@ -43,6 +49,7 @@ export const t = {
   },
   web: {
     back: "Uygulamaya dön",
+    title: "Web ekranları",
     external: "Bu bağlantı uygulama dışında, tarayıcıda açılır.",
     error: "Sayfa açılamadı.",
   },

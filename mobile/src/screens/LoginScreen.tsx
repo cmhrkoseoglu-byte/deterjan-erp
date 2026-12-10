@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Image, KeyboardAvoidingView, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { login, logout } from "../api/auth";
 import { ApiError, errorMessage } from "../api/client";
 import type { CurrentUser } from "../api/types";
-import { Button, Field, Notice } from "../components/ui";
+import { Button, Field, Glow, Notice } from "../components/ui";
 import { APP_VERSION } from "../config";
 import { t } from "../strings";
-import { colors } from "../theme";
+import { colors, radius } from "../theme";
 
 export function LoginScreen({
   notice,
@@ -16,6 +17,7 @@ export function LoginScreen({
   notice?: string;
   onSignedIn: (user: CurrentUser) => void;
 }) {
+  const insets = useSafeAreaInsets();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
@@ -63,14 +65,23 @@ export function LoginScreen({
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior="height">
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.card}>
-          <Image
-            source={require("../../assets/icon.png")}
-            style={styles.logo}
-            accessibilityIgnoresInvertColors
-          />
-          <Text style={styles.title}>{t.appName}</Text>
+      <Glow height={420} />
+      <ScrollView
+        contentContainerStyle={[styles.container, { paddingTop: insets.top + 20 }]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <View style={styles.content}>
+          <View style={styles.hero}>
+            <View style={styles.logoTile}>
+              <Image
+                source={require("../../assets/icon.png")}
+                style={styles.logo}
+                accessibilityIgnoresInvertColors
+              />
+            </View>
+            <Text style={styles.title}>{t.appName}</Text>
+            <Text style={styles.subtitle}>{t.login.subtitle}</Text>
+          </View>
           {notice ? <Notice tone="warning">{notice}</Notice> : null}
           <Field
             label={t.login.username}
@@ -101,6 +112,7 @@ export function LoginScreen({
                 autoCapitalize="none"
                 autoCorrect={false}
                 autoComplete="one-time-code"
+                keyboardType="number-pad"
                 autoFocus
                 editable={!busy}
                 onSubmitEditing={submit}
@@ -110,12 +122,14 @@ export function LoginScreen({
             </>
           ) : null}
           {error ? <Notice tone="error">{error}</Notice> : null}
-          <Button
-            title={busy ? t.login.submitting : t.login.submit}
-            onPress={submit}
-            loading={busy}
-            testID="submit"
-          />
+          <View style={styles.actions}>
+            <Button
+              title={busy ? t.login.submitting : t.login.submit}
+              onPress={submit}
+              loading={busy}
+              testID="submit"
+            />
+          </View>
           <Text style={styles.version}>{t.home.version(APP_VERSION)}</Text>
         </View>
       </ScrollView>
@@ -124,26 +138,23 @@ export function LoginScreen({
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  container: {
-    flexGrow: 1,
+  flex: { flex: 1, backgroundColor: colors.background },
+  container: { flexGrow: 1, justifyContent: "center", padding: 24 },
+  content: { width: "100%", maxWidth: 460, alignSelf: "center", gap: 16 },
+  hero: { alignItems: "center", gap: 10, marginBottom: 12 },
+  logoTile: {
+    width: 96,
+    height: 96,
+    borderRadius: 26,
+    backgroundColor: "#ffffff",
+    alignItems: "center",
     justifyContent: "center",
-    padding: 20,
-    backgroundColor: colors.background,
+    marginBottom: 8,
   },
-  card: {
-    width: "100%",
-    maxWidth: 460,
-    alignSelf: "center",
-    gap: 16,
-    padding: 24,
-    borderRadius: 16,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  logo: { width: 96, height: 96, alignSelf: "center" },
-  title: { fontSize: 24, fontWeight: "700", color: colors.brand, textAlign: "center" },
-  help: { fontSize: 14, color: colors.muted },
+  logo: { width: 76, height: 76, borderRadius: radius.card },
+  title: { fontSize: 34, fontWeight: "600", color: colors.text, textAlign: "center" },
+  subtitle: { fontSize: 16, color: "rgba(255,255,255,0.75)", textAlign: "center" },
+  help: { fontSize: 14, color: colors.muted, marginHorizontal: 16 },
+  actions: { marginTop: 8 },
   version: { fontSize: 13, color: colors.muted, textAlign: "center" },
 });

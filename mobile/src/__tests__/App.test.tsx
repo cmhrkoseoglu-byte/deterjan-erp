@@ -80,8 +80,9 @@ it("oturum yoksa giriş ekranını, giriş sonrası görevleri gösterir", async
   await render(<App />);
   await fillLogin();
 
-  expect(await screen.findByText("Merhaba, Ayşe Yılmaz")).toBeTruthy();
-  expect(screen.getByText("Roller: Depo, Dolum")).toBeTruthy();
+  expect(await screen.findByText("Ayşe Yılmaz")).toBeTruthy();
+  expect(screen.getByText("Depo")).toBeTruthy();
+  expect(screen.getByText("Dolum")).toBeTruthy();
   expect(await screen.findByText("3 okunmamış bildirim")).toBeTruthy();
   expect(screen.getByText("Mal kabul lotunu yerleştir")).toBeTruthy();
 
@@ -112,7 +113,7 @@ it("iki aşamalı doğrulamada kod alanını açar ve kodla yeniden gönderir", 
 
   await fireEvent.changeText(screen.getByTestId("otp"), "123456");
   await fireEvent.press(screen.getByTestId("submit"));
-  expect(await screen.findByText("Merhaba, Ayşe Yılmaz")).toBeTruthy();
+  expect(await screen.findByText("Ayşe Yılmaz")).toBeTruthy();
   const logins = calls.filter((c) => c.url.endsWith("/auth/login/"));
   expect(logins.map((c) => (c.body as { otp_code?: string }).otp_code)).toEqual([
     undefined,

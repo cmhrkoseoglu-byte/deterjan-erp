@@ -6,7 +6,7 @@ import { fetchCsrf, fetchMe, logout } from "./api/auth";
 import { errorMessage, isSessionExpired, isUnauthenticated } from "./api/client";
 import { markActivity } from "./api/idle";
 import type { CurrentUser } from "./api/types";
-import { Button, Notice } from "./components/ui";
+import { Button, Glow, Notice } from "./components/ui";
 import { HomeScreen } from "./screens/HomeScreen";
 import { LoginScreen } from "./screens/LoginScreen";
 import { WebScreen } from "./screens/WebScreen";
@@ -77,7 +77,8 @@ export default function App() {
     case "loading":
       body = (
         <View style={styles.center}>
-          <ActivityIndicator size="large" color={colors.brand} />
+          <Glow />
+          <ActivityIndicator size="large" color={colors.accent} />
           <Text style={styles.muted}>{t.common.loading}</Text>
         </View>
       );
@@ -85,6 +86,7 @@ export default function App() {
     case "offline":
       body = (
         <View style={[styles.center, styles.padded]}>
+          <Glow />
           <Notice tone="error">{state.message}</Notice>
           <Button title={t.common.retry} onPress={start} />
         </View>
@@ -114,8 +116,13 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={styles.root} onTouchStart={() => markActivity()}>
-        <StatusBar style="dark" />
+      <SafeAreaView
+        // Üst boşluğu ekranlar kendisi bırakır: yeşil ışıma durum çubuğunun altına da uzanır.
+        edges={["left", "right", "bottom"]}
+        style={styles.root}
+        onTouchStart={() => markActivity()}
+      >
+        <StatusBar style="light" />
         {body}
       </SafeAreaView>
     </SafeAreaProvider>

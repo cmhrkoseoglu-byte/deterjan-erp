@@ -2216,3 +2216,8 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   denenen girişte sunucunun "Kullanıcı adı veya şifre hatalı." yanıtı geldi (CSRF ve köken denetimi
   geçiyor). Gerçek hesapla giriş, 2FA ve web ekranları cihazda denenmedi (hesap bilgisi yok).
   Derleme bu makinede CMake 3.31.6 (SDK) ve `C:\inncos-ndk` NDK kopyası gerektirdi (mobile/README.md).
+- **Görsel dil (0.2.0, versionCode 2):** sahibin seçtiği tasarıma göre koyu tema, yeşil ışıma, cam
+  kartlar, beyaz hap düğme ve altta yüzen menü (ana sayfa, görevlerim, web ekranları, çıkış); ana
+  ekranda rol halkaları ve görev kartları. Kararlar DECISIONS "2026-12-10 — Android uygulamasının
+  görsel dili". Yeni bağımlılıklar: `expo-linear-gradient`, `@expo/vector-icons` (+ `expo-font`,
+  `expo-asset`).

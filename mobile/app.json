@@ -2,18 +2,18 @@
   "expo": {
     "name": "Inncos ERP",
     "slug": "inncos-erp",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#050505"
     },
     "android": {
       "package": "com.inncos.erp",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/android-icon-foreground.png"
@@ -27,7 +27,7 @@
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ]
     },
-    "plugins": ["./plugins/withReleaseSigning"],
+    "plugins": ["./plugins/withReleaseSigning", "expo-font", "expo-asset"],
     "extra": {
       "serverUrl": "https://136-144-201-99.sslip.io"
     }

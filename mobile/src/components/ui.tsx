@@ -1,5 +1,8 @@
-// Ortak, büyük dokunma alanlı bileşenler (saha tabletleri ve eldivenli kullanım için).
-import type { ReactNode } from "react";
+// Ortak bileşenler: hap biçimli büyük düğmeler, cam yüzeyler, yuvarlak simge düğmeleri.
+// Dokunma alanları saha tabletleri ve eldivenli kullanım için en az 48 dp.
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
+import type { ComponentProps, ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -7,9 +10,13 @@ import {
   Text,
   TextInput,
   View,
+  type StyleProp,
   type TextInputProps,
+  type ViewStyle,
 } from "react-native";
-import { colors } from "../theme";
+import { colors, glow, radius } from "../theme";
+
+export type IconName = ComponentProps<typeof Ionicons>["name"];
 
 export function Button({
   title,
@@ -17,6 +24,7 @@ export function Button({
   disabled,
   loading,
   variant = "primary",
+  icon,
   testID,
 }: {
   title: string;
@@ -24,9 +32,11 @@ export function Button({
   disabled?: boolean;
   loading?: boolean;
   variant?: "primary" | "secondary";
+  icon?: IconName;
   testID?: string;
 }) {
   const primary = variant === "primary";
+  const fg = primary ? colors.onLight : colors.text;
   return (
     <Pressable
       testID={testID}
@@ -42,10 +52,56 @@ export function Button({
       ]}
     >
       {loading ? (
-        <ActivityIndicator color={primary ? "#fff" : colors.brand} />
+        <ActivityIndicator color={fg} />
       ) : (
-        <Text style={[styles.buttonText, !primary && styles.secondaryText]}>{title}</Text>
+        <View style={styles.buttonRow}>
+          {icon ? <Ionicons name={icon} size={20} color={fg} /> : null}
+          <Text style={[styles.buttonText, { color: fg }]}>{title}</Text>
+        </View>
       )}
+    </Pressable>
+  );
+}
+
+/** Yuvarlak, cam zeminli simge düğmesi (isteğe bağlı sayı rozetiyle). */
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  badge,
+  active,
+  size = 52,
+  testID,
+}: {
+  icon: IconName;
+  /** Ekran okuyucu için ad (görünmez). */
+  label: string;
+  onPress: () => void;
+  badge?: number;
+  active?: boolean;
+  size?: number;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={4}
+      style={({ pressed }) => [
+        styles.iconButton,
+        { width: size, height: size },
+        active && styles.iconButtonActive,
+        pressed && styles.pressed,
+      ]}
+    >
+      <Ionicons name={icon} size={22} color={active ? colors.onLight : colors.text} />
+      {badge ? (
+        <View style={styles.badge}>
+          <Text style={styles.badgeText}>{badge > 99 ? "99+" : badge}</Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -57,6 +113,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
       <TextInput
         accessibilityLabel={label}
         placeholderTextColor={colors.muted}
+        selectionColor={colors.accent}
         style={styles.input}
         {...props}
       />
@@ -65,47 +122,134 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
 }
 
 export function Notice({ tone, children }: { tone: "error" | "warning"; children: ReactNode }) {
+  const error = tone === "error";
   return (
     <View
       accessibilityRole="alert"
-      style={[styles.notice, tone === "error" ? styles.noticeError : styles.noticeWarning]}
+      style={[styles.notice, { backgroundColor: error ? colors.dangerBg : colors.warningBg }]}
     >
-      <Text style={tone === "error" ? styles.noticeErrorText : styles.noticeWarningText}>
+      <Ionicons
+        name={error ? "alert-circle" : "information-circle"}
+        size={20}
+        color={error ? colors.danger : colors.warning}
+      />
+      <Text style={[styles.noticeText, { color: error ? colors.danger : colors.warning }]}>
         {children}
       </Text>
     </View>
   );
 }
 
+/** Koyu kart (büyük köşe yuvarlaklığı, ince kenar). */
+export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.card, style]}>{children}</View>;
+}
+
+/** Bölüm başlığı ve sağda isteğe bağlı "Tümü" bağlantısı. */
+export function SectionHeader({
+  title,
+  action,
+  onAction,
+}: {
+  title: string;
+  action?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      {action && onAction ? (
+        <Pressable accessibilityRole="button" onPress={onAction} hitSlop={12}>
+          <Text style={styles.sectionAction}>{action}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+/** Ekranın üstündeki yeşil ışıma; içerik bunun üstüne çizilir. */
+export function Glow({ height = 340 }: { height?: number }) {
+  return (
+    <LinearGradient
+      pointerEvents="none"
+      colors={glow}
+      locations={[0, 0.35, 0.7, 1]}
+      style={[styles.glow, { height }]}
+    />
+  );
+}
+
 const styles = StyleSheet.create({
   button: {
-    minHeight: 52,
-    borderRadius: 10,
-    paddingHorizontal: 20,
+    minHeight: 56,
+    borderRadius: radius.pill,
+    paddingHorizontal: 24,
     alignItems: "center",
     justifyContent: "center",
   },
-  primary: { backgroundColor: colors.brand },
-  secondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  disabled: { opacity: 0.6 },
-  pressed: { opacity: 0.8 },
-  buttonText: { color: "#fff", fontSize: 17, fontWeight: "600" },
-  secondaryText: { color: colors.brand },
-  field: { gap: 6 },
-  label: { fontSize: 15, fontWeight: "600", color: colors.text },
-  input: {
-    minHeight: 52,
+  buttonRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  primary: { backgroundColor: "#ffffff" },
+  secondary: { backgroundColor: colors.glass, borderWidth: 1, borderColor: colors.border },
+  disabled: { opacity: 0.5 },
+  pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
+  buttonText: { fontSize: 17, fontWeight: "600" },
+  iconButton: {
+    borderRadius: radius.pill,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.glass,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 14,
-    fontSize: 18,
-    color: colors.text,
-    backgroundColor: colors.surface,
   },
-  notice: { borderRadius: 10, padding: 14 },
-  noticeError: { backgroundColor: colors.dangerBg },
-  noticeWarning: { backgroundColor: colors.warningBg },
-  noticeErrorText: { color: colors.danger, fontSize: 15 },
-  noticeWarningText: { color: colors.warning, fontSize: 15 },
+  iconButtonActive: { backgroundColor: "#ffffff", borderColor: "#ffffff" },
+  badge: {
+    position: "absolute",
+    top: -2,
+    right: -2,
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: 5,
+    borderRadius: 10,
+    backgroundColor: colors.accent,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badgeText: { color: colors.onLight, fontSize: 11, fontWeight: "700" },
+  field: { gap: 8 },
+  label: { fontSize: 14, fontWeight: "500", color: colors.muted, marginLeft: 16 },
+  input: {
+    minHeight: 56,
+    borderRadius: radius.field,
+    borderWidth: 1,
+    borderColor: colors.border,
+    paddingHorizontal: 20,
+    fontSize: 17,
+    color: colors.text,
+    backgroundColor: colors.glass,
+  },
+  notice: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    borderRadius: 20,
+    padding: 14,
+  },
+  noticeText: { flex: 1, fontSize: 15, lineHeight: 21 },
+  card: {
+    gap: 12,
+    padding: 18,
+    borderRadius: radius.card,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  section: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 4,
+  },
+  sectionTitle: { fontSize: 18, fontWeight: "600", color: colors.text },
+  sectionAction: { fontSize: 14, color: colors.muted },
+  glow: { position: "absolute", top: 0, left: 0, right: 0 },
 });

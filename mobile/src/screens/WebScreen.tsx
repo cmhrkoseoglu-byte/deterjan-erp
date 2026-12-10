@@ -3,13 +3,14 @@
 // Yalnız sunucunun kendi sayfaları açılır; başka adresler sistem tarayıcısına gider.
 import { useEffect, useRef, useState, type ComponentType, type RefAttributes } from "react";
 import { BackHandler, Linking, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView as SharedWebView } from "react-native-webview";
 import type {
   AndroidWebViewProps,
   WebViewErrorEvent,
   WebViewNavigation,
 } from "react-native-webview/lib/WebViewTypes";
-import { Button, Notice } from "../components/ui";
+import { IconButton, Notice } from "../components/ui";
 import { isServerUrl, SERVER_URL } from "../config";
 import { t } from "../strings";
 import { colors } from "../theme";
@@ -26,6 +27,7 @@ const WebView = SharedWebView as unknown as ComponentType<
 >;
 
 export function WebScreen({ path, onClose }: { path: string; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
   const webRef = useRef<WebViewHandle>(null);
   const canGoBack = useRef(false);
   const [error, setError] = useState("");
@@ -47,8 +49,16 @@ export function WebScreen({ path, onClose }: { path: string; onClose: () => void
 
   return (
     <View style={styles.flex}>
-      <View style={styles.bar}>
-        <Button title={t.web.back} variant="secondary" onPress={onClose} testID="web-back" />
+      <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>
+        <IconButton
+          icon="chevron-back"
+          label={t.web.back}
+          onPress={onClose}
+          size={44}
+          testID="web-back"
+        />
+        <Text style={styles.title}>{t.web.title}</Text>
+        <View style={styles.spacer} />
       </View>
       {error ? (
         <View style={styles.error}>
@@ -83,11 +93,23 @@ export function WebScreen({ path, onClose }: { path: string; onClose: () => void
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   bar: {
-    padding: 8,
-    backgroundColor: colors.surface,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    backgroundColor: colors.background,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
   },
+  title: { fontSize: 17, fontWeight: "600", color: colors.text },
+  spacer: { width: 44 },
   error: { padding: 8 },
-  loading: { padding: 20, fontSize: 16, color: colors.muted, textAlign: "center" },
+  loading: {
+    padding: 20,
+    fontSize: 16,
+    color: colors.muted,
+    textAlign: "center",
+    backgroundColor: colors.background,
+  },
 });
