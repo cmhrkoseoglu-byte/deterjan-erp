@@ -69,6 +69,48 @@ def test_lot_label_pdf_a4_zpl(client_for, invariants) -> None:
     assert too_many.status_code == 400
 
 
+def test_zpl_for_device_print_uses_printer_dpi_and_audits(client_for) -> None:
+    """Mobil uygulama: `printer` verilince ZPL o yazıcının dpi'ı ile çizilir, baskı denetime
+    yazılır (gönderim cihazdan)."""
+    from apps.core.models import AuditLog
+
+    lot = finished_lot()
+    printer = PrinterFactory.create(dpi=300)
+    client = client_for(DOLUM)
+    plain = client.get(f"{LOTS}{lot.pk}/label/", {"output": "zpl"}).content.decode()
+    assert "^PW799" in plain
+    assert not AuditLog.objects.filter(note__startswith="Etiket cihazdan").exists()
+    zpl = client.get(
+        f"{LOTS}{lot.pk}/label/", {"output": "zpl", "copies": 2, "printer": printer.pk}
+    ).content.decode()
+    assert zpl.count("^XA") == 2 and "^PW799" not in zpl and "^PW1181" in zpl
+    case = client.get(f"{LOTS}{lot.pk}/case-label/", {"output": "zpl", "printer": printer.pk})
+    assert case.status_code == 200
+    notes = list(
+        AuditLog.objects.filter(object_id=lot.pk, action=AuditLog.Action.CUSTOM)
+        .order_by("id")
+        .values_list("note", flat=True)
+    )
+    assert notes == [
+        f"Etiket cihazdan yazdırıldı: {printer.code} — lot etiketi × 2",
+        f"Etiket cihazdan yazdırıldı: {printer.code} — koli etiketi × 1",
+    ]
+
+
+def test_device_print_rules(client_for) -> None:
+    lot = stocked_lot()
+    client = client_for(DEPO)
+    printer = PrinterFactory.create()
+    pdf = client.get(f"{LOTS}{lot.pk}/label/", {"printer": printer.pk})
+    assert pdf.status_code == 400 and "printer" in pdf.json()["errors"]
+    missing = client.get(f"{LOTS}{lot.pk}/label/", {"output": "zpl", "printer": 99999})
+    assert missing.status_code == 400 and missing.json()["code"] == "printer_not_found"
+    printer.is_active = False
+    printer.save(update_fields=["is_active"])
+    inactive = client.get(f"{LOTS}{lot.pk}/label/", {"output": "zpl", "printer": printer.pk})
+    assert inactive.status_code == 400 and inactive.json()["code"] == "inactive"
+
+
 def test_lot_label_prints_company_name(client_for) -> None:
     masterdata.update_label_settings(None, {"company_name": "Inncos Kimya"})  # type: ignore[arg-type]
     lot = stocked_lot()
@@ -155,6 +197,8 @@ def test_goods_receipt_labels_zpl_and_print(
     printed = client.post(f"{url}print-labels/", {"printer": printer.pk, "copies": 2})
     assert printed.status_code == 200 and printed.json()["printed"] == 4
     assert fake_printer.text().count("^XA") == 4
+    device = client.get(f"{url}labels/", {"output": "zpl", "printer": printer.pk})
+    assert device.status_code == 200 and device.content.decode().count("^XA") == 2
 
 
 # --- koli etiketi (D-6) ---------------------------------------------------------------------

@@ -2314,3 +2314,19 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Sunucuda değişiklik yok.
 - **Doğrulama:** `mobile` Jest 70/70, ESLint, Prettier, tsc temiz; APK 0.8.0 (versionCode 8).
 
+## 2026-12-11 — Android uygulaması A7: Zebra etiket basımı (cihazdan)
+
+- Backend: etiket uç noktalarına (lot, koli, mal kabul, palet) `printer` parametresi (yalnız ZPL):
+  yazıcının dpi'ı ile çizim ve "Etiket cihazdan yazdırıldı" denetim kaydı
+  (`masterdata.services.record_device_print`; pasif/ZPL olmayan yazıcı reddedilir). Yeni uç nokta
+  yok, göç yok.
+- Uygulama: `react-native-tcp-socket` ile ZPL'in yazıcıya cihazdan gönderimi (8 sn zaman aşımı,
+  ulaşılamazsa Türkçe uyarı); yazıcı seçimi (Ana veriler > Yazıcılar, aktif ZPL) cihazda
+  hatırlanır. Hesabım'da "Etiket yazıcısı" ve cihazda üretilen "Deneme etiketi". Basım düğmeleri:
+  Okut'taki lot kartında lot ve (mamulde) koli etiketi, kaydedilen mal kabulde lot etiketleri, biten
+  dolum partisinde koli etiketi; kopya 1-100.
+- Canlıya alınana kadar canlı sunucu `printer` parametresini yok sayar (203 dpi, denetim kaydı yok).
+- **Doğrulama:** `mobile` Jest 78/78, ESLint, Prettier, tsc temiz; backend pytest 3079 yeşil
+  (geri çağırma performans testi APK derlenirken süre aştı, tek başına yeşil), ruff ve mypy temiz;
+  APK 0.9.0 (versionCode 9). Gerçek yazıcıyla deneme fabrikada.
+

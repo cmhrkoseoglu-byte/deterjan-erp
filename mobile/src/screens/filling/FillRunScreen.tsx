@@ -17,6 +17,7 @@ import {
   type ScrapReason,
 } from "../../api/filling";
 import { ScanBox, Sheet } from "../../components/forms";
+import { PrintAction } from "../../components/PrintAction";
 import { Screen } from "../../components/Screen";
 import { Button, Card, Field, Notice, Success } from "../../components/ui";
 import { formatDateTime, formatQuantity, parseQuantity } from "../../format";
@@ -153,6 +154,16 @@ export function FillRunScreen({
           <Text style={styles.muted}>{t.fl.variance(formatQuantity(run.bulk_variance_pct))}</Text>
         ) : null}
       </Card>
+
+      {run.status === "COMPLETED" && run.output_lot ? (
+        <PrintAction
+          title={t.print.caseLabel}
+          variant="primary"
+          label={{ path: `/inventory/lots/${run.output_lot}/case-label/` }}
+          onSessionLost={onSessionLost}
+          testID="print-case"
+        />
+      ) : null}
 
       <Text style={styles.section}>{t.fl.bulk}</Text>
       {bulkRows.length === 0 ? <Text style={styles.muted}>{t.fl.noBulk}</Text> : null}

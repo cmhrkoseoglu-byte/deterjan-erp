@@ -1,7 +1,7 @@
 // Hesabım: kullanıcı bilgisi, şifre değiştirme, iki aşamalı doğrulama, çıkış.
 // Geçici şifreyle girişte ya da rol 2FA isterken uygulama yalnız bu ekranı gösterir (zorunlu kurulum).
 import { useCallback, useEffect, useState } from "react";
-import { Linking, StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Text, Vibration, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import {
   changePassword,
@@ -12,11 +12,14 @@ import {
 } from "../api/auth";
 import { ApiError, errorMessage, isUnauthenticated } from "../api/client";
 import type { CurrentUser, OtpSetup, SecurityStatus } from "../api/types";
+import { PrinterField, useRememberedPrinter } from "../components/PrintAction";
 import { Screen } from "../components/Screen";
 import { Button, Card, Field, Notice, SectionHeader, Success } from "../components/ui";
 import { APP_VERSION } from "../config";
+import { printTest } from "../printing/printers";
 import { roleLabel, t } from "../strings";
 import { colors, radius } from "../theme";
+import { VIBRATE_ERROR, VIBRATE_OK } from "../vibrate";
 
 /** Gizli anahtarı elle yazmayı kolaylaştırmak için 4'lü gruplar. */
 export function groupSecret(secret: string): string {
@@ -103,6 +106,8 @@ export function AccountScreen({
           onSessionLost={onSessionLost}
         />
       ) : null}
+
+      {!forced ? <PrinterSection /> : null}
 
       <Button
         title={t.account.logout}
@@ -405,4 +410,66 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceHigh,
   },
   code: { width: "45%", fontSize: 16, fontFamily: "monospace", color: colors.text },
+});
+
+/** Bu cihazın etiket yazıcısı ve deneme etiketi (cihazdan, sunucuya gitmez). */
+function PrinterSection() {
+  const [printer, setPrinter] = useRememberedPrinter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  async function test() {
+    if (!printer) return setError(t.print.printerRequired);
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      await printTest(printer);
+      Vibration.vibrate(VIBRATE_OK);
+      setMessage(t.print.testSent(printer.code));
+    } catch (err) {
+      setError(errorMessage(err));
+      Vibration.vibrate(VIBRATE_ERROR);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={printerStyles.wrap}>
+      <SectionHeader title={t.print.printer} />
+      <Card style={printerStyles.card}>
+        {message ? <Success>{message}</Success> : null}
+        {error ? <Notice tone="error">{error}</Notice> : null}
+        <PrinterField
+          printer={printer}
+          onChange={(row) => {
+            setError("");
+            setPrinter(row);
+          }}
+          testID="account-printer"
+        />
+        {printer ? (
+          <Text style={styles.muted}>
+            {t.print.printerHost(printer.host, printer.port, printer.dpi)}
+          </Text>
+        ) : null}
+        <Text style={styles.muted}>{t.print.help}</Text>
+        <Button
+          title={t.print.test}
+          icon="print-outline"
+          variant="secondary"
+          onPress={() => void test()}
+          loading={busy}
+          testID="printer-test"
+        />
+      </Card>
+    </View>
+  );
+}
+
+const printerStyles = StyleSheet.create({
+  wrap: { gap: 12 },
+  card: { gap: 12 },
 });

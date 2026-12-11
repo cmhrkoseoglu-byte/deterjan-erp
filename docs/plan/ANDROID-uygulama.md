@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A5 yapıldı, A6 yapılıyor. Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A6 yapıldı, A7 yapılıyor. Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -141,6 +141,17 @@ PDF'i, sevkiyat planlama ve iptal web'de. Sunucuda değişiklik yok.
 Bulut sunucu fabrikadaki ağ yazıcısına erişemez; etiketin ZPL'i sunucudan alınır, uygulama aynı
 ağdaki Zebra'ya doğrudan (TCP 9100) gönderir. Yazıcı listesi ve IP'ler mevcut etiket
 ayarlarından. Deneme baskısı fabrikada sahiple yapılır.
+
+Onaylanan kapsam (CUMHUR, 2026-12-11, "Sunucu değişikliğiyle"): etiket uç noktalarına (lot, koli,
+mal kabul, palet) `printer` parametresi; verilince ZPL o yazıcının dpi'ı ile çizilir ve baskı
+"Etiket cihazdan yazdırıldı" notuyla denetim günlüğüne yazılır (yalnız `output=zpl`; pasif ya da
+ZPL olmayan yazıcı reddedilir). Yeni uç nokta yok (yetki sözleşmesi değişmez); deneme etiketi
+cihazda üretilir. Uygulamada `react-native-tcp-socket` ile TCP gönderimi; yazıcı listesi Ana
+veriler > Yazıcılar (aktif, ZPL), seçim cihazda hatırlanır; Hesabım'da "Etiket yazıcısı" ve
+"Deneme etiketi"; Okut'taki lot kartında lot ve (mamulde) koli etiketi, kaydedilen mal kabulde lot
+etiketleri, biten dolum partisinde koli etiketi (kopya sayısıyla). Sunucu değişikliği canlıya
+alınana kadar canlı sunucu `printer` parametresini yok sayar: etiket 203 dpi çizilir, baskı
+denetime yazılmaz.
 
 ### A8 — Anlık bildirim
 

@@ -19,6 +19,7 @@ function toResponse({ status, body, setCookie }: FakeResponse) {
     headers: {
       get: (name: string) => (name.toLowerCase() === "set-cookie" ? (setCookie ?? null) : null),
     },
+    text: async () => (typeof body === "string" ? body : JSON.stringify(body ?? "")),
     json: async () => {
       if (body === undefined) throw new Error("gövde yok");
       return body;

@@ -21,6 +21,7 @@ import {
   type UnitOption,
 } from "../../api/warehouse";
 import { PickerField, ScanBox, SearchPicker, Sheet } from "../../components/forms";
+import { PrintAction } from "../../components/PrintAction";
 import { Screen } from "../../components/Screen";
 import { Button, Card, Field, Notice, Success } from "../../components/ui";
 import {
@@ -348,6 +349,17 @@ export function ReceiptScreen({
         </Pressable>
       ))}
 
+      {doc?.status === "POSTED" ? (
+        <PrintAction
+          title={t.print.receiptLabels}
+          sheetTitle={t.print.receiptLabelsTitle}
+          copiesLabel={t.print.perLot}
+          variant="primary"
+          label={{ path: `/inventory/goods-receipts/${doc.id}/labels/` }}
+          onSessionLost={onSessionLost}
+          testID="print-receipt"
+        />
+      ) : null}
       {editable ? (
         <View style={styles.actions}>
           <Button

@@ -26,10 +26,10 @@ import { Button, Card, IconButton, Notice, type IconName } from "../components/u
 import { formatDate, formatQuantity } from "../format";
 import { t } from "../strings";
 import { colors, radius } from "../theme";
+import { VIBRATE_ERROR, VIBRATE_OK } from "../vibrate";
+import { PrintAction } from "../components/PrintAction";
 
-/** Okutma bulundu: kısa titreşim. Bulunamadı ya da hata: iki uzun titreşim. */
-export const VIBRATE_OK = 60;
-export const VIBRATE_ERROR = [0, 250, 120, 250];
+export { VIBRATE_ERROR, VIBRATE_OK } from "../vibrate";
 
 /** El terminalleri sona Enter (bazen CR/LF) ekler; baştaki ve sondaki boşluklar atılır. GS1'in GS
  * ayırıcısı (\u001d) korunur: sunucu onunla çözer. */
@@ -200,6 +200,7 @@ export function ScanScreen({ onSessionLost }: { onSessionLost: (error: unknown) 
           lot={lot}
           lotLoading={lotLoading}
           onOpenLot={(id) => void openLot(id, seq.current)}
+          onSessionLost={onSessionLost}
         />
       ) : null}
 
@@ -223,11 +224,13 @@ function ResultView({
   lot,
   lotLoading,
   onOpenLot,
+  onSessionLost,
 }: {
   result: ScanResult;
   lot: LotDetail | null;
   lotLoading: boolean;
   onOpenLot: (id: number) => void;
+  onSessionLost: (error: unknown) => void;
 }) {
   return (
     <View style={styles.result} testID={`scan-result-${result.kind}`}>
@@ -241,7 +244,23 @@ function ResultView({
       ))}
       {result.kind === "lot" ? (
         lot ? (
-          <LotCard lot={lot} />
+          <>
+            <LotCard lot={lot} />
+            <PrintAction
+              title={t.print.lotLabel}
+              label={{ path: `/inventory/lots/${lot.id}/label/` }}
+              onSessionLost={onSessionLost}
+              testID="print-lot"
+            />
+            {lot.material_type === "FINISHED" ? (
+              <PrintAction
+                title={t.print.caseLabel}
+                label={{ path: `/inventory/lots/${lot.id}/case-label/` }}
+                onSessionLost={onSessionLost}
+                testID="print-case"
+              />
+            ) : null}
+          </>
         ) : result.lots.length > 1 ? (
           <>
             <Text style={styles.muted}>{t.scan.manyLots(result.lots.length)}</Text>

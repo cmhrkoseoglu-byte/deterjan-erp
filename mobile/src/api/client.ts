@@ -59,6 +59,8 @@ function buildUrl(path: string, params?: Params): string {
 interface RequestOptions {
   params?: Params;
   body?: unknown;
+  /** Başarılı yanıt düz metin (ZPL etiket); hata yanıtı yine JSON okunur. */
+  text?: boolean;
 }
 
 async function request<T>(
@@ -68,7 +70,7 @@ async function request<T>(
   retried = false,
 ): Promise<T> {
   const headers: Record<string, string> = {
-    Accept: "application/json",
+    Accept: options.text ? "text/plain, application/json" : "application/json",
     Origin: SERVER_URL,
     Referer: `${SERVER_URL}/`,
     [IDLE_HEADER]: String(idleSeconds()),
@@ -95,6 +97,7 @@ async function request<T>(
   if (token) csrfToken = token;
 
   if (response.status === 204) return undefined as T;
+  if (options.text && response.ok) return (await response.text()) as T;
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const body = (data && typeof data === "object" ? data : {}) as {
@@ -117,6 +120,7 @@ export const api = {
   get: <T>(path: string, params?: Params) => request<T>("GET", path, { params }),
   post: <T>(path: string, body?: unknown) => request<T>("POST", path, { body }),
   patch: <T>(path: string, body?: unknown) => request<T>("PATCH", path, { body }),
+  text: (path: string, params?: Params) => request<string>("GET", path, { params, text: true }),
 };
 
 /** Kullanıcıya gösterilecek Türkçe hata metni. */

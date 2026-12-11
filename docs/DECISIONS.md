@@ -3478,3 +3478,16 @@ değiştirme zorunlu, yalnızca admin):
 - **Açık:** GS1-128'de değişken uzunluklu alandan sonra gelen GS ayırıcısı bazı cihazlarda klavye
   modunda düşebilir; sahada sorun çıkarsa "intent" modu ayrı küçük adım olarak eklenir.
 
+## 2026-12-11 — Android uygulamasında etiket basımı (A7)
+
+- **Karar (CUMHUR, A7 planı onayı, "Sunucu değişikliğiyle"):** bulut sunucu fabrika ağındaki
+  Zebra'ya erişemediğinden uygulama etiketin ZPL'ini sunucudan alır ve yazıcıya cihazdan (TCP,
+  genelde 9100) gönderir. Etiket uç noktaları (`/inventory/lots/{id}/label/`, `case-label/`,
+  `/inventory/goods-receipts/{id}/labels/`, `/inventory/pallet-labels/{id}/label/`) isteğe bağlı
+  `printer` parametresi alır (yalnız `output=zpl`): ZPL o yazıcının dpi'ı ile çizilir, baskı
+  `masterdata.services.record_device_print` ile "Etiket cihazdan yazdırıldı: <kod> — …" notuyla
+  denetim günlüğüne yazılır; pasif ya da ZPL olmayan yazıcı reddedilir. Mevcut sunucudan basım
+  (`print-label`) değişmez.
+- **Yeni uç nokta yok:** deneme etiketi cihazda üretilir (sunucuya gitmez, denetime yazılmaz);
+  böylece yetki sözleşmesi (`access_contract`) değişmez.
+- **Gerekçe:** gönderim cihazdan olsa da dpi ve iz web'deki sunucu basımıyla aynı kalır.
