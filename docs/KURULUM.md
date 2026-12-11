@@ -533,3 +533,33 @@ Betiğin yapmadıkları, canlıya geçmeden önce tamamlanır (`docs/CANLI-KONTR
 - **SSH:** yalnızca anahtarla giriş (`PasswordAuthentication no`), mümkünse yalnızca firma IP'sinden.
 - **KVKK** (madde 29): aydınlatma metni ve VERBİS kaydında sunucu yeri (Turhost, Türkiye).
 - **Açılış stoku:** sayım günü (`docs/GECIS-PLANI.md`).
+
+## 15. Mobil uygulamaya anlık bildirim (Firebase)
+
+Android uygulaması (A8) bildirimleri uygulama kapalıyken de alır. Gönderimi Google Firebase Cloud
+Messaging yapar; bildirimde yalnız başlık gider (metin ve kişisel veri gönderilmez).
+
+1. **Firebase projesi** (firmanın Google hesabıyla, bir kez): console.firebase.google.com → proje
+   "Inncos ERP" → Android uygulaması ekle, paket adı `com.inncos.erp` → `google-services.json`'u
+   indirin. Proje ayarları → Hizmet hesapları → "Yeni özel anahtar oluştur" ile hizmet hesabı JSON'unu
+   indirin. **İki dosya da depoya girmez.**
+2. **APK:** `google-services.json`, derleme bilgisayarında `%USERPROFILE%\.inncos-android\` altına
+   konur; `mobile\scripts\build-apk.ps1` onu kendisi kullanır. Dosya yoksa APK bildirimsiz derlenir
+   (uygulamada "Anlık bildirim bu sürümde kullanılamıyor").
+3. **Sunucu:** hizmet hesabı dosyası `/srv/deterjan-erp/secrets/fcm.json` olarak konur, worker
+   konteynerine salt okunur bağlanır (`docker-compose.prod.yml`). Konteyner kullanıcısı (uid 10001)
+   okuyabilmeli:
+
+   ```bash
+   install -d -m 755 /srv/deterjan-erp/secrets
+   install -m 400 -o 10001 -g 10001 fcm.json /srv/deterjan-erp/secrets/fcm.json
+   ```
+
+   `.env.prod`'a `FCM_SERVICE_ACCOUNT_FILE=/run/secrets/inncos/fcm.json` yazılıp
+   `scripts/prod-compose.sh up -d --wait` çalıştırılır. Değişken boşsa anlık bildirim kapalıdır.
+4. **Kontrol:** uygulamada giriş yapıp bildirim iznini verin; Hesabım'da "Anlık bildirimler: Açık"
+   görünmeli. Size bir görev ya da bildirim düştüğünde telefon uygulama kapalıyken de bildirir.
+   Worker günlüğünde `Anlık bildirim gönderilemedi` satırı aranır.
+
+Hizmet hesabı anahtarı değiştirilirse (bölüm 10) Firebase'de eskisi silinir, yenisi aynı yere konup
+worker yeniden başlatılır.

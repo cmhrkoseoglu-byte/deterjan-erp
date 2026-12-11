@@ -26,6 +26,8 @@ dependencies = [
     "reportlab>=4.2",
     # Hata takibi (SENTRY_DSN tanımlıysa; Faz 5).
     "sentry-sdk>=2.0,<3",  # 3.x init() imzası değişti (send_default_pii)
+    # Mobil uygulamaya anlık bildirim (Firebase Cloud Messaging, hizmet hesabı jetonu).
+    "google-auth>=2.30,<3",
 ]
 
 [project.optional-dependencies]

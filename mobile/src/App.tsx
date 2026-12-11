@@ -7,6 +7,7 @@ import { errorMessage, isSessionExpired, isUnauthenticated } from "./api/client"
 import { markActivity } from "./api/idle";
 import type { CurrentUser } from "./api/types";
 import { fetchUnreadCount } from "./api/workflow";
+import { registerAfterSignIn, unregisterDevice, watchTaps, watchTokenChanges } from "./push/push";
 import { BottomNav, type Tab } from "./components/BottomNav";
 import type { WarehousePage } from "./components/WarehouseTiles";
 import { Button, Glow, Notice } from "./components/ui";
@@ -133,6 +134,8 @@ export default function App() {
   }, []);
 
   const onLogout = useCallback(async () => {
+    // Cihaz kaydı oturum kapanmadan silinir: ortak tablette sonraki kişiye bildirim gitmez.
+    await unregisterDevice().catch(() => undefined);
     await logout().catch(() => undefined);
     setState({ kind: "signedOut" });
   }, []);
@@ -166,6 +169,24 @@ export default function App() {
   const refreshUnread = useCallback(() => {
     fetchUnreadCount().then(setUnread, () => undefined);
   }, []);
+
+  // Anlık bildirim: giriş yapılınca (zorunlu kurulum yoksa) cihaz kaydedilir; bildirime dokununca
+  // görev ya da bildirim listesi açılır.
+  const userId = state.kind === "signedIn" ? state.user.id : null;
+  const ready =
+    state.kind === "signedIn" &&
+    !state.user.password_change_required &&
+    !state.user.otp_setup_required;
+  useEffect(() => {
+    if (!ready || userId === null) return;
+    void registerAfterSignIn();
+    const stopToken = watchTokenChanges();
+    const stopTaps = watchTaps((target) => setTab(target));
+    return () => {
+      stopToken();
+      stopTaps();
+    };
+  }, [ready, userId, setTab]);
 
   // Donanım geri tuşu: alt sayfadan bir üstüne, ana sayfa dışındaki sekmeden ana sayfaya döner.
   const signedInTab = state.kind === "signedIn" ? state.tab : null;

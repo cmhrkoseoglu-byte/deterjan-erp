@@ -71,6 +71,8 @@ PLANNED_ITEMS: dict[str, frozenset[int]] = {
     "yeni uç nokta: portal sipariş talebi (DECISIONS 2026-11-20)": frozenset({9}),
     "yeni model: portal sipariş talebi (DECISIONS 2026-11-20)": frozenset({9}),
     "yeni model ve bildirim: portal e-postası (DECISIONS 2026-11-20)": frozenset({9}),
+    "yeni uç nokta: anlık bildirim cihazı (DECISIONS 2026-12-11)": frozenset({9}),
+    "yeni model: anlık bildirim cihazı (DECISIONS 2026-12-11)": frozenset({9}),
 }
 _ITEM = re.compile(r"^§8 madde (\d+)\b")
 PIN = "adımı açıldı; yeni değer gözlenen değere sabitlenmeli (daraltmak onay istemez)."

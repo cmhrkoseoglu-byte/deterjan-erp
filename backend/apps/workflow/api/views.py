@@ -36,6 +36,10 @@ from apps.workflow.api.serializers import (
     MarkReadResultSerializer,
     MarkReadSerializer,
     NotificationSerializer,
+    PushDeviceDeletedSerializer,
+    PushDeviceResultSerializer,
+    PushDeviceSerializer,
+    PushDeviceTokenSerializer,
     RecordHistorySerializer,
     RecordQuerySerializer,
     TaskCompleteSerializer,
@@ -201,6 +205,39 @@ class NotificationViewSet(viewsets.ReadOnlyModelViewSet):
         ids = None if body.validated_data.get("all") else body.validated_data["ids"]
         updated = services.mark_notifications_read(_user(request), ids)
         return Response({"updated": updated})
+
+
+class PushDeviceView(generics.GenericAPIView):
+    """Bu cihazın anlık bildirim jetonunu bana bağlar (mobil uygulama girişte çağırır)."""
+
+    permission_classes = [SignedIn("kişinin kendi cihazı")]
+    serializer_class = PushDeviceSerializer
+
+    @extend_schema(request=PushDeviceSerializer, responses=PushDeviceResultSerializer)
+    def post(self, request: Request) -> Response:
+        body = PushDeviceSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        services.register_push_device(
+            _user(request),
+            body.validated_data["token"],
+            platform=body.validated_data["platform"],
+            app_version=body.validated_data["app_version"],
+        )
+        return Response({"registered": True}, status=status.HTTP_201_CREATED)
+
+
+class PushDeviceUnregisterView(generics.GenericAPIView):
+    """Bu cihazın kaydını siler (çıkışta ya da bildirimler kapatılınca)."""
+
+    permission_classes = [SignedIn("kişinin kendi cihazı")]
+    serializer_class = PushDeviceTokenSerializer
+
+    @extend_schema(request=PushDeviceTokenSerializer, responses=PushDeviceDeletedSerializer)
+    def post(self, request: Request) -> Response:
+        body = PushDeviceTokenSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        deleted = services.unregister_push_device(_user(request), body.validated_data["token"])
+        return Response({"deleted": deleted})
 
 
 _RECORD_PARAMS = [

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Inncos ERP",
     "slug": "inncos-erp",
-    "version": "0.9.0",
+    "version": "0.10.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -13,7 +13,7 @@
     },
     "android": {
       "package": "com.inncos.erp",
-      "versionCode": 9,
+      "versionCode": 10,
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/android-icon-foreground.png"
@@ -22,7 +22,8 @@
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.VIBRATE",
-        "android.permission.CAMERA"
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
@@ -42,6 +43,13 @@
           "cameraPermission": "Barkod ve QR kod okutmak için kamera kullanılır.",
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#3dbe29",
+          "defaultChannel": "bildirimler"
         }
       ]
     ],

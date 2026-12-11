@@ -8,7 +8,7 @@ from apps.core.api.serializers import AttachmentSerializer, AuditLogSerializer, 
 from apps.core.models import User
 from apps.core.permissions import has_access
 from apps.workflow.access import PURCHASE_ORDER_APPROVAL
-from apps.workflow.models import Comment, Notification, Task
+from apps.workflow.models import Comment, Notification, PushDevice, Task
 from apps.workflow.selectors import user_can_act_on_task
 
 
@@ -148,6 +148,28 @@ class MarkReadSerializer(serializers.Serializer):
         if not attrs.get("all") and not attrs.get("ids"):
             raise serializers.ValidationError({"ids": ["`ids` ya da `all: true` gönderilmeli."]})
         return attrs
+
+
+class PushDeviceSerializer(serializers.Serializer):
+    """Mobil uygulamanın anlık bildirim jetonu (Firebase Cloud Messaging)."""
+
+    token = serializers.CharField(max_length=512, trim_whitespace=True)
+    platform = serializers.ChoiceField(
+        choices=PushDevice.Platform.choices, default=PushDevice.Platform.ANDROID
+    )
+    app_version = serializers.CharField(max_length=32, required=False, allow_blank=True, default="")
+
+
+class PushDeviceTokenSerializer(serializers.Serializer):
+    token = serializers.CharField(max_length=512, trim_whitespace=True)
+
+
+class PushDeviceResultSerializer(serializers.Serializer):
+    registered = serializers.BooleanField()
+
+
+class PushDeviceDeletedSerializer(serializers.Serializer):
+    deleted = serializers.IntegerField()
 
 
 class MarkReadResultSerializer(serializers.Serializer):

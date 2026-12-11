@@ -92,6 +92,8 @@ services:
     volumes: !override
       - media:/app/media
       - ${BACKUP_DIR:-./backups}:/backups:ro
+      # Anlık bildirim için Firebase hizmet hesabı (depoya girmez; docs/KURULUM.md §15).
+      - ${SECRETS_DIR:-./secrets}:/run/secrets/inncos:ro
     depends_on:
       migrate:
         condition: service_completed_successfully

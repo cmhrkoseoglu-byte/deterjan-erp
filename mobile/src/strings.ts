@@ -277,6 +277,17 @@ export const t = {
     readOnly: (status: string) => `Parti ${status.toLocaleLowerCase("tr")}; değiştirilemez.`,
     variance: (pct: string) => `Bulk sapması %${pct}`,
   },
+  push: {
+    title: "Anlık bildirimler",
+    on: "Açık: görev ve bildirimler uygulama kapalıyken de bu cihaza gelir. Bildirimde yalnız başlık görünür.",
+    off: "Kapalı: bildirimleri uygulamayı açınca görürsünüz.",
+    denied:
+      "Android bildirim izni verilmedi. Açmak için cihaz ayarlarından Inncos ERP'ye bildirim izni verin.",
+    unavailable: "Anlık bildirim bu sürümde kullanılamıyor.",
+    turnOn: "Bildirimleri aç",
+    turnOff: "Bildirimleri kapat",
+    openSettings: "Cihaz ayarlarını aç",
+  },
   print: {
     printer: "Etiket yazıcısı",
     choose: "Yazıcı seçin",

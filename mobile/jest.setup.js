@@ -50,3 +50,61 @@ jest.mock("react-native-tcp-socket", () => {
   }
   return { __esModule: true, default: { createConnection } };
 });
+
+// Anlık bildirim (yerel modül) testte yok. `globalThis.__push` testin denetimindedir; varsayılanda
+// izin verilmemiş ve sorulamaz (bildirim testi olmayan akışlar sunucuya cihaz kaydı göndermez).
+jest.mock("expo-notifications", () => {
+  const state = {};
+  const reset = () =>
+    Object.assign(state, {
+      granted: false,
+      canAskAgain: false,
+      askAnswer: true,
+      token: "fcm-jeton",
+      tokenError: null,
+      lastResponse: null,
+      tapListeners: [],
+      tokenListeners: [],
+      asked: 0,
+    });
+  reset();
+  state.reset = reset;
+  globalThis.__push = state;
+  const permission = () => ({
+    granted: state.granted,
+    canAskAgain: state.canAskAgain,
+    status: state.granted ? "granted" : "denied",
+  });
+  return {
+    AndroidImportance: { HIGH: 4 },
+    setNotificationHandler: jest.fn(),
+    setNotificationChannelAsync: jest.fn(async () => null),
+    getPermissionsAsync: jest.fn(async () => permission()),
+    requestPermissionsAsync: jest.fn(async () => {
+      state.asked += 1;
+      state.granted = state.askAnswer;
+      state.canAskAgain = state.askAnswer;
+      return permission();
+    }),
+    getDevicePushTokenAsync: jest.fn(async () => {
+      if (state.tokenError) throw new Error(state.tokenError);
+      return { type: "android", data: state.token };
+    }),
+    addPushTokenListener: jest.fn((listener) => {
+      state.tokenListeners.push(listener);
+      return { remove: () => undefined };
+    }),
+    getLastNotificationResponseAsync: jest.fn(async () => state.lastResponse),
+    clearLastNotificationResponseAsync: jest.fn(async () => {
+      state.lastResponse = null;
+    }),
+    addNotificationResponseReceivedListener: jest.fn((listener) => {
+      state.tapListeners.push(listener);
+      return {
+        remove: () => {
+          state.tapListeners = state.tapListeners.filter((item) => item !== listener);
+        },
+      };
+    }),
+  };
+});
