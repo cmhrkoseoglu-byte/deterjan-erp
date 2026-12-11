@@ -207,3 +207,31 @@ class Comment(BaseModel):
 
     def delete(self, *args: Any, **kwargs: Any) -> tuple[int, dict[str, int]]:
         raise ValueError("Yorumlar silinemez.")
+
+
+class PushDevice(models.Model):
+    """Anlık bildirim alan cihaz (mobil uygulama, Firebase Cloud Messaging jetonu). Uygulama girişte
+    kaydeder, çıkışta siler; Firebase'in geçersiz saydığı jeton ve pasif kullanıcının cihazı
+    gönderimde silinir. Bildirim gibi denetim günlüğüne yazılmaz (yalnız cihaz adresi)."""
+
+    class Platform(models.TextChoices):
+        ANDROID = "android", "Android"
+
+    user = models.ForeignKey(
+        User, verbose_name="kullanıcı", on_delete=models.CASCADE, related_name="push_devices"
+    )
+    token = models.CharField("FCM jetonu", max_length=512, unique=True)
+    platform = models.CharField(
+        "platform", max_length=16, choices=Platform.choices, default=Platform.ANDROID
+    )
+    app_version = models.CharField("uygulama sürümü", max_length=32, blank=True)
+    created_at = models.DateTimeField("kayıt zamanı", auto_now_add=True)
+    last_seen_at = models.DateTimeField("son görülme", auto_now=True)
+
+    class Meta:
+        verbose_name = "bildirim cihazı"
+        verbose_name_plural = "bildirim cihazları"
+        ordering = ["-last_seen_at", "-id"]
+
+    def __str__(self) -> str:
+        return f"{self.user} · {self.platform} · {self.token[:12]}…"

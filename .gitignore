@@ -21,6 +21,7 @@ dist/
 .env.*
 !.env.example
 !.env.prod.example
+secrets/
 
 # Medya ve statik çıktılar
 media/
@@ -41,3 +42,7 @@ nginx/internal-ca/
 backup/rclone/rclone.conf
 backup/rclone/*.key
 backup/rclone/id_*
+
+# Firebase yapılandırması depoya girmez (anlık bildirim, A8)
+google-services.json
+fcm*.json

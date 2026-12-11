@@ -250,6 +250,10 @@ LOGIN_LOCKOUT_WINDOW_MINUTES = env.int("LOGIN_LOCKOUT_WINDOW_MINUTES", default=1
 LOGIN_LOCKOUT_MINUTES = env.int("LOGIN_LOCKOUT_MINUTES", default=15)
 # İki aşamalı doğrulamanın (TOTP) zorunlu olduğu roller; boş liste = herkes için isteğe bağlı.
 OTP_REQUIRED_ROLES = env.list("OTP_REQUIRED_ROLES", default=["admin", "yonetim"])
+# Anlık bildirim (mobil uygulama, Firebase Cloud Messaging HTTP v1). Hizmet hesabı JSON dosyasının
+# konteyner içindeki yolu; boşsa anlık bildirim kapalıdır. Proje kimliği boşsa dosyadan okunur.
+FCM_SERVICE_ACCOUNT_FILE = env("FCM_SERVICE_ACCOUNT_FILE", default="")
+FCM_PROJECT_ID = env("FCM_PROJECT_ID", default="")
 OTP_ISSUER = env("OTP_ISSUER", default="Deterjan ERP")
 SESSION_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_SAMESITE = "Lax"

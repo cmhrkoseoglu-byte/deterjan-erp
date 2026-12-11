@@ -251,6 +251,12 @@ _STAFF_NON_ADMIN = (
     "depo+sevkiyat",
 )
 _OVERDUE = "yeni bildirim: geciken teslim (DECISIONS 2026-11-19)"
+# Plan dışı yeni uç noktalar ve model: mobil uygulamanın anlık bildirim cihazı (docs/plan/
+# ANDROID-uygulama.md A8; DECISIONS 2026-12-11). Bildirimler gibi giriş yapan herkese açıktır
+# (kişinin kendi cihazı); kayıt denetim günlüğünde öteki modeller gibi görünür.
+_PUSH_DEVICE = "yeni uç nokta: anlık bildirim cihazı (DECISIONS 2026-12-11)"
+_PUSH_DEVICE_MODEL = "yeni model: anlık bildirim cihazı (DECISIONS 2026-12-11)"
+_PUSH_DEVICE_PATH = "* /api/v1/workflow/push-devices/*"
 _OVERDUE_NOTIFIED = "notify sales_orders_overdue: notified"
 _OVERDUE_ACTOR = "notify sales_orders_overdue: notified as actor"
 _OVERDUE_RECIPIENTS = ("yonetim", "sevkiyat", "depo+sevkiyat")
@@ -611,6 +617,30 @@ ALLOWED: tuple[Allowed, ...] = (
     ),
     # Portal e-postası günlüğü: denetim günlüğünü okuyanlar görür; gönderilemeyince yalnız
     # admin'e bildirim (B5).
+    *_cells(
+        _PUSH_DEVICE,
+        "endpoints",
+        {_PUSH_DEVICE_PATH: _SIGNED_OUT},
+        step=9,
+        old=MISSING,
+        new="401",
+    ),
+    *_cells(
+        _PUSH_DEVICE,
+        "endpoints",
+        {_PUSH_DEVICE_PATH: _SIGNED_IN_PERSONAS},
+        step=9,
+        old=MISSING,
+        new="allow",
+    ),
+    *_cells(
+        _PUSH_DEVICE_MODEL,
+        "probe_audit",
+        {"model: workflow.pushdevice": _AUDIT_READERS},
+        step=9,
+        old=MISSING,
+        new="full",
+    ),
     *_cells(
         _PORTAL_EMAIL,
         "probe_audit",

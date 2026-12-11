@@ -76,3 +76,9 @@ ekler. "Okut" sekmesinde alan odaktayken tetiğe basmak yeterlidir.
   Settings: "Wedge method: Keyboard" (ya da Standard), "Suffix: \n" (Enter).
 - Kamerayla okutmada ilk kullanımda kamera izni istenir; reddedilirse Android ayarlarından
   Uygulamalar → Inncos ERP → İzinler → Kamera ile açılır.
+
+## Anlık bildirim (A8)
+
+Firebase'in `google-services.json` dosyası `%USERPROFILE%\.inncos-android\` altına konur; derleme
+betiği onu `INNCOS_GOOGLE_SERVICES` ile `app.config.js`'e verir. Dosya yoksa APK bildirimsiz derlenir.
+Sunucu tarafı ve Firebase projesinin açılışı: `docs/KURULUM.md` §15.

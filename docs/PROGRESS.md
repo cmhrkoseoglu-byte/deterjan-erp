@@ -2330,3 +2330,18 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   (geri çağırma performans testi APK derlenirken süre aştı, tek başına yeşil), ruff ve mypy temiz;
   APK 0.9.0 (versionCode 9). Gerçek yazıcıyla deneme fabrikada.
 
+
+## 2026-12-11 — Android uygulaması A8: anlık bildirim (Firebase)
+
+- Backend: `workflow.PushDevice` (göç workflow 0002), `POST /api/v1/workflow/push-devices/` (kaydet)
+  ve `.../unregister/` (sil), `workflow.push` (FCM HTTP v1, `google-auth` hizmet hesabı jetonu),
+  `notify` commit sonrası `workflow.send_push` Celery işini kuyruğa alır; yalnız başlık gider,
+  geçersiz jeton ve pasif kullanıcının cihazı silinir. `FCM_SERVICE_ACCOUNT_FILE` boşsa kapalı.
+  Yetki sözleşmesi: iki uç nokta ve model izin listesine (DECISIONS 2026-12-11), model sayısı 131.
+- Uygulama: `expo-notifications`; girişte izin ve cihaz kaydı, çıkışta kaydı silme (oturum
+  kapanmadan), Hesabım'da "Anlık bildirimler" (aç/kapat, izin yoksa cihaz ayarları), bildirime
+  dokununca Görevlerim ya da Bildirimler. `google-services.json` derleme bilgisayarında
+  (`app.config.js`, `build-apk.ps1`); yoksa APK bildirimsiz derlenir.
+- Kurulum: KURULUM §15 (Firebase projesi, sunucuda `secrets/fcm.json`, `.env.prod`).
+- **Doğrulama:** `mobile` Jest 84/84, ESLint, Prettier, tsc temiz; backend workflow + yetki
+  sözleşmesi 319 yeşil, ruff ve mypy temiz. Firebase dosyaları gelmeden gerçek bildirim denenmedi.

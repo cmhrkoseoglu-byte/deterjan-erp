@@ -157,9 +157,13 @@ denetime yazılmaz.
 
 - Backend: cihaz kaydı (`workflow` modülünde `PushDevice`: kullanıcı, FCM jetonu, son görülme),
   bildirim oluşunca Celery ile FCM'ye gönderim; çıkışta ve hesap kapatılınca kayıt silinir.
-- Firebase projesi sahibin Google hesabında açılır; servis hesabı dosyası sunucuda `.env`'le.
-- Uygulama kapalıyken bildirim; dokununca ilgili kayıt açılır.
-- KVKK: bildirim metninde kişisel veri en aza indirilir (yalnız başlık).
+  Uç noktalar `POST /api/v1/workflow/push-devices/` ve `.../unregister/` (giriş yapan herkes);
+  yetki sözleşmesine sahibin onayıyla eklenir (DECISIONS 2026-12-11).
+- Firebase projesi sahibin Google hesabında açılır; `google-services.json` derleme bilgisayarında,
+  hizmet hesabı anahtarı sunucuda `secrets/fcm.json` (KURULUM §15); ikisi de depoya girmez.
+- Uygulama kapalıyken bildirim; dokununca görev varsa Görevlerim, yoksa Bildirimler açılır.
+  İlk girişte izin istenir, Hesabım'dan açılıp kapatılır.
+- KVKK: bildirimde yalnız başlık gider (metin gönderilmez).
 
 ### A9 — Dağıtım ve güncelleme
 

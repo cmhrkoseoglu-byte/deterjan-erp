@@ -168,7 +168,8 @@ UNTRACKED = frozenset(
 # Cari hesaplar (docs/plan/cari-hesaplar.md): ledger.ledgerentry ve ledger.shipmentlineprice.
 # Portal (docs/plan/musteri-siparis-takibi.md §4.2): portal.portalaccount; §4.4 sipariş talebi
 # (portal.orderrequest, portal.orderrequestline).
-EXPECTED_MODELS = 130
+# Mobil uygulamanın anlık bildirimi (docs/plan/ANDROID-uygulama.md A8): workflow.pushdevice.
+EXPECTED_MODELS = 131
 
 
 # --- kayıt izi ---------------------------------------------------------------------------------

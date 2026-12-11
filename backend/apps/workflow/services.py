@@ -21,8 +21,8 @@ from apps.core.exceptions import BusinessRuleError
 from apps.core.models import AuditLog, User
 from apps.core.permissions import has_access
 from apps.core.services import save_with_audit
-from apps.workflow import realtime, rules
-from apps.workflow.models import Comment, Notification, Task
+from apps.workflow import push, realtime, rules
+from apps.workflow.models import Comment, Notification, PushDevice, Task
 from apps.workflow.selectors import (
     commentable_content_type,
     task_requirement,
@@ -145,7 +145,91 @@ def notify(
                 "task_id": notification.task_id,
             },
         )
+    if push.enabled():
+        ids = [notification.pk for notification in created]
+        transaction.on_commit(lambda: _queue_push(ids))
     return created
+
+
+def _queue_push(ids: list[int]) -> None:
+    from apps.workflow import tasks  # döngüsel içe aktarma: tasks bu modülü kullanır
+
+    try:
+        tasks.send_push.delay(ids)
+    except Exception:
+        logger.exception("Anlık bildirim kuyruğa alınamadı")
+
+
+def register_push_device(
+    actor: User, token: str, *, platform: str = PushDevice.Platform.ANDROID, app_version: str = ""
+) -> PushDevice:
+    """Cihazın anlık bildirim jetonunu kişiye bağlar. Aynı jeton başka kişideyse (ortak tablette
+    kullanıcı değişti) yeni kişiye geçer; bildirimler yalnız son giriş yapana gider."""
+    token = token.strip()
+    if not token:
+        raise BusinessRuleError("push_token_required", "Bildirim jetonu gerekli.")
+    if platform not in PushDevice.Platform.values:
+        raise BusinessRuleError("push_platform", "Desteklenmeyen platform.")
+    device, _ = PushDevice.objects.update_or_create(
+        token=token,
+        defaults={"user": actor, "platform": platform, "app_version": app_version[:32]},
+    )
+    return device
+
+
+def unregister_push_device(actor: User, token: str) -> int:
+    """Kişinin cihaz kaydını siler (çıkışta ya da bildirim kapatılınca); silinen kayıt sayısı.
+    Başka kişinin jetonu sessizce yok sayılır."""
+    deleted, _ = PushDevice.objects.filter(user=actor, token=token.strip()).delete()
+    return deleted
+
+
+def deliver_push(notification_ids: Iterable[int]) -> int:
+    """Okunmamış bildirimleri alıcının kayıtlı cihazlarına gönderir (yalnız başlık); gönderilen
+    mesaj sayısı. Pasif kullanıcının cihazları ve Firebase'in geçersiz saydığı jetonlar silinir;
+    öteki hatalar günlüğe yazılır, bildirim kaydı etkilenmez."""
+    if not push.enabled():
+        return 0
+    notifications = list(
+        Notification.objects.filter(pk__in=list(notification_ids), read_at__isnull=True)
+        .select_related("recipient")
+        .order_by("id")
+    )
+    devices: dict[int, list[PushDevice]] = {}
+    for device in PushDevice.objects.filter(
+        user_id__in={n.recipient_id for n in notifications}
+    ).order_by("id"):
+        devices.setdefault(device.user_id, []).append(device)
+    sent = 0
+    for notification in notifications:
+        targets = devices.get(notification.recipient_id, [])
+        if not targets:
+            continue
+        if not notification.recipient.is_active:
+            PushDevice.objects.filter(user_id=notification.recipient_id).delete()
+            devices[notification.recipient_id] = []
+            continue
+        message_data = {
+            "notification_id": str(notification.pk),
+            "task_id": str(notification.task_id or ""),
+        }
+        for device in list(targets):
+            try:
+                push.send(
+                    push.Message(
+                        token=device.token,
+                        title=notification.title,
+                        data=message_data,
+                        urgent=notification.level != Notification.Level.INFO,
+                    )
+                )
+                sent += 1
+            except push.StaleToken:
+                device.delete()
+                targets.remove(device)
+            except Exception:
+                logger.exception("Anlık bildirim gönderilemedi (bildirim %s)", notification.pk)
+    return sent
 
 
 def notify_roles(roles: Iterable[str], **kwargs: Any) -> list[Notification]:

@@ -3491,3 +3491,22 @@ değiştirme zorunlu, yalnızca admin):
 - **Yeni uç nokta yok:** deneme etiketi cihazda üretilir (sunucuya gitmez, denetime yazılmaz);
   böylece yetki sözleşmesi (`access_contract`) değişmez.
 - **Gerekçe:** gönderim cihazdan olsa da dpi ve iz web'deki sunucu basımıyla aynı kalır.
+
+## 2026-12-11 — Android uygulamasında anlık bildirim (A8)
+
+- **Karar (CUMHUR, A8 planı onayı):** bildirimler uygulama kapalıyken de Firebase Cloud Messaging
+  (HTTP v1) ile telefona gider. Uygulama girişte izin ister ve cihazın jetonunu
+  `POST /api/v1/workflow/push-devices/` ile kaydeder; çıkışta ve Hesabım'dan kapatılınca
+  `POST /api/v1/workflow/push-devices/unregister/` ile siler. İkisi de giriş yapan herkese açıktır
+  (kişinin kendi cihazı, bildirimlerle aynı); yeni model `workflow.PushDevice`. Yetki sözleşmesine
+  "yeni uç nokta / yeni model: anlık bildirim cihazı" kayıtları bu onayla eklendi.
+- **KVKK:** bildirimde yalnız başlık gider; metin ve ilgili kaydın adı gönderilmez. Dokununca
+  uygulama görev varsa Görevlerim'i, yoksa Bildirimler'i açar.
+- **Ortak cihaz:** aynı jeton yeni kişi girince ona geçer; bildirim yalnız cihaza son giriş yapana
+  gider. Pasif kullanıcının ve Firebase'in geçersiz saydığı cihazlar gönderimde silinir.
+- **Gizli bilgi:** Firebase projesi sahibin Google hesabında açılır. `google-services.json`
+  derleme bilgisayarında (`%USERPROFILE%\.inncos-android\`), hizmet hesabı anahtarı sunucuda
+  (`secrets/fcm.json`, worker'a salt okunur) durur; ikisi de depoya girmez (KURULUM §15).
+  `FCM_SERVICE_ACCOUNT_FILE` boşsa anlık bildirim kapalıdır, uygulama bildirimleri açılınca görür.
+- **Gönderim:** bildirim kaydı commit edildikten sonra Celery işi (`workflow.send_push`) gönderir;
+  Firebase'e ulaşılamaması bildirimi ya da ana işlemi etkilemez (günlüğe yazılır).

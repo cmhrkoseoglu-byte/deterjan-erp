@@ -6,6 +6,8 @@
 #   klasörüne kopyalanıp orada derlenir (varsayılan %USERPROFILE%\.inncos-android\b).
 # - İmza ayarları %USERPROFILE%\.gradle\gradle.properties içindedir (mobile/README.md); yoksa
 #   derleme durur.
+# - Anlık bildirim için %USERPROFILE%\.inncos-android\google-services.json (Firebase; depoya
+#   girmez). Yoksa APK bildirimsiz derlenir.
 # - Çıktı: mobile\dist\inncos-erp-<sürüm>.apk (depoya girmez).
 param(
     [string]$BuildDir = (Join-Path $env:USERPROFILE ".inncos-android\b"),
@@ -37,6 +39,16 @@ $env:JAVA_TOOL_OPTIONS = "-Djdk.net.unixdomain.tmpdir=$($udsShort -replace '\\',
 $env:JAVA_HOME = $JavaHome
 $env:ANDROID_HOME = $AndroidHome
 $env:NODE_ENV = "production"
+# Anlık bildirim (A8): Firebase'in google-services.json'u depo dışında durur; yoksa APK anlık
+# bildirimsiz derlenir (app.config.js).
+$googleServices = Join-Path $env:USERPROFILE ".inncos-android\google-services.json"
+if (Test-Path $googleServices) {
+    $env:INNCOS_GOOGLE_SERVICES = $googleServices
+    Write-Host "Anlık bildirim: google-services.json kullanılıyor"
+} else {
+    Remove-Item Env:INNCOS_GOOGLE_SERVICES -ErrorAction SilentlyContinue
+    Write-Warning "google-services.json yok ($googleServices): APK anlık bildirimsiz derlenir"
+}
 
 Push-Location $BuildDir
 try {

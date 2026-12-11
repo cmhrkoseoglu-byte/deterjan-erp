@@ -17,6 +17,7 @@ import { Screen } from "../components/Screen";
 import { Button, Card, Field, Notice, SectionHeader, Success } from "../components/ui";
 import { APP_VERSION } from "../config";
 import { printTest } from "../printing/printers";
+import { disablePush, enablePush, pushStatus, type PushState } from "../push/push";
 import { roleLabel, t } from "../strings";
 import { colors, radius } from "../theme";
 import { VIBRATE_ERROR, VIBRATE_OK } from "../vibrate";
@@ -107,6 +108,7 @@ export function AccountScreen({
         />
       ) : null}
 
+      {!forced ? <PushSection /> : null}
       {!forced ? <PrinterSection /> : null}
 
       <Button
@@ -411,6 +413,74 @@ const styles = StyleSheet.create({
   },
   code: { width: "45%", fontSize: 16, fontFamily: "monospace", color: colors.text },
 });
+
+/** Anlık bildirimleri bu cihazda açma ve kapama. */
+function PushSection() {
+  const [state, setState] = useState<PushState | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    void pushStatus().then(setState, () => setState("unavailable"));
+  }, []);
+
+  async function toggle() {
+    setBusy(true);
+    setError("");
+    try {
+      if (state === "on") {
+        await disablePush();
+        setState("off");
+      } else {
+        setState(await enablePush());
+      }
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!state) return null;
+  const text =
+    state === "on"
+      ? t.push.on
+      : state === "denied"
+        ? t.push.denied
+        : state === "unavailable"
+          ? t.push.unavailable
+          : t.push.off;
+  return (
+    <View style={printerStyles.wrap}>
+      <SectionHeader title={t.push.title} />
+      <Card style={printerStyles.card}>
+        {error ? <Notice tone="error">{error}</Notice> : null}
+        <Text style={styles.muted} testID="push-state">
+          {text}
+        </Text>
+        {state === "on" || state === "off" ? (
+          <Button
+            title={state === "on" ? t.push.turnOff : t.push.turnOn}
+            icon={state === "on" ? "notifications-off-outline" : "notifications-outline"}
+            variant="secondary"
+            onPress={() => void toggle()}
+            loading={busy}
+            testID="push-toggle"
+          />
+        ) : null}
+        {state === "denied" ? (
+          <Button
+            title={t.push.openSettings}
+            icon="settings-outline"
+            variant="secondary"
+            onPress={() => void Linking.openSettings()}
+            testID="push-settings"
+          />
+        ) : null}
+      </Card>
+    </View>
+  );
+}
 
 /** Bu cihazın etiket yazıcısı ve deneme etiketi (cihazdan, sunucuya gitmez). */
 function PrinterSection() {
