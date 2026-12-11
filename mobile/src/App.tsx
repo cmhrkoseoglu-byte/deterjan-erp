@@ -1,0 +1,404 @@
+import { StatusBar } from "expo-status-bar";
+import { useCallback, useEffect, useState } from "react";
+import { ActivityIndicator, BackHandler, StyleSheet, Text, View } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { fetchCsrf, fetchMe, logout } from "./api/auth";
+import { errorMessage, isSessionExpired, isUnauthenticated } from "./api/client";
+import { markActivity } from "./api/idle";
+import type { CurrentUser } from "./api/types";
+import { fetchUnreadCount } from "./api/workflow";
+import { BottomNav, type Tab } from "./components/BottomNav";
+import type { WarehousePage } from "./components/WarehouseTiles";
+import { Button, Glow, Notice } from "./components/ui";
+import { AccountScreen } from "./screens/AccountScreen";
+import { HomeScreen } from "./screens/HomeScreen";
+import { LoginScreen } from "./screens/LoginScreen";
+import { NotificationsScreen } from "./screens/NotificationsScreen";
+import { ScanScreen } from "./screens/ScanScreen";
+import { TasksScreen } from "./screens/TasksScreen";
+import { BATCH_STATUSES, PREP_STATUSES } from "./api/production";
+import { FILL_PREP_STATUSES, FILL_RUN_STATUSES } from "./api/filling";
+import { SHIPMENT_STATUSES } from "./api/sales";
+import { FillOrderScreen } from "./screens/filling/FillOrderScreen";
+import { FillPrepOrderScreen } from "./screens/filling/FillPrepOrderScreen";
+import { FillRunScreen } from "./screens/filling/FillRunScreen";
+import { loadFillingOrders } from "./screens/filling/orders";
+import { ShipmentScreen } from "./screens/sales/ShipmentScreen";
+import { loadShipmentCards } from "./screens/sales/shipments";
+import { BatchScreen } from "./screens/production/BatchScreen";
+import { loadProductionOrders, OrderList } from "./screens/production/OrderList";
+import { PrepOrderScreen } from "./screens/production/PrepOrderScreen";
+import { ProductionOrderScreen } from "./screens/production/ProductionOrderScreen";
+import { CountScreen } from "./screens/warehouse/CountScreen";
+import { CountsScreen, ReceiptsScreen } from "./screens/warehouse/lists";
+import { ReceiptScreen } from "./screens/warehouse/ReceiptScreen";
+import { TransferScreen } from "./screens/warehouse/TransferScreen";
+import { t } from "./strings";
+import { colors } from "./theme";
+
+const LOAD_PREP = loadProductionOrders(PREP_STATUSES);
+const LOAD_BATCH = loadProductionOrders(BATCH_STATUSES);
+const LOAD_FILL_PREP = loadFillingOrders(FILL_PREP_STATUSES);
+const LOAD_FILL_RUN = loadFillingOrders(FILL_RUN_STATUSES);
+const LOAD_SHIPMENTS = loadShipmentCards(SHIPMENT_STATUSES);
+
+type State =
+  | { kind: "loading" }
+  | { kind: "offline"; message: string }
+  | { kind: "signedOut"; notice?: string }
+  | { kind: "signedIn"; user: CurrentUser; tab: Tab; page: Page | null };
+
+/** Sekmenin üstünde açılan alt sayfa (depo ve üretim işlemleri). */
+type Page =
+  | { name: "receipts" }
+  | { name: "receipt"; id: number | null }
+  | { name: "transfer" }
+  | { name: "counts" }
+  | { name: "count"; id: number | null }
+  | { name: "prep" }
+  | { name: "prepOrder"; id: number }
+  | { name: "production" }
+  | { name: "productionOrder"; id: number }
+  | { name: "batch"; id: number; orderId: number }
+  | { name: "fillPrep" }
+  | { name: "fillPrepOrder"; id: number }
+  | { name: "filling" }
+  | { name: "fillingOrder"; id: number }
+  | { name: "fillRun"; id: number; orderId: number }
+  | { name: "shipping" }
+  | { name: "shipment"; id: number };
+
+/** Alt sayfadan geri: belgeden listesine, listeden sekmeye. */
+function parentPage(page: Page): Page | null {
+  if (page.name === "receipt") return { name: "receipts" };
+  if (page.name === "count") return { name: "counts" };
+  if (page.name === "prepOrder") return { name: "prep" };
+  if (page.name === "productionOrder") return { name: "production" };
+  if (page.name === "batch") return { name: "productionOrder", id: page.orderId };
+  if (page.name === "fillPrepOrder") return { name: "fillPrep" };
+  if (page.name === "fillingOrder") return { name: "filling" };
+  if (page.name === "fillRun") return { name: "fillingOrder", id: page.orderId };
+  if (page.name === "shipment") return { name: "shipping" };
+  return null;
+}
+
+/** Zorunlu kurulumdaki kullanıcı Hesabım'da başlar; kurulum bitince de orada kalır (onay görünür). */
+function signedIn(user: CurrentUser): State {
+  const forced = user.password_change_required || user.otp_setup_required;
+  return { kind: "signedIn", user, tab: forced ? "account" : "home", page: null };
+}
+
+/** Açılışta oturumu sunucudan okur; sonuç ekran durumudur. */
+async function resolveSession(): Promise<State> {
+  try {
+    await fetchCsrf();
+    const user = await fetchMe();
+    return user.account_type === "staff"
+      ? signedIn(user)
+      : { kind: "signedOut", notice: t.login.staffOnly };
+  } catch (err) {
+    if (isUnauthenticated(err)) {
+      return {
+        kind: "signedOut",
+        notice: isSessionExpired(err) ? t.login.sessionExpired : undefined,
+      };
+    }
+    return { kind: "offline", message: errorMessage(err) };
+  }
+}
+
+export default function App() {
+  const [state, setState] = useState<State>({ kind: "loading" });
+  const [unread, setUnread] = useState(0);
+
+  // Oturum var mı? (Açılışta ve web ekranından dönüşte.)
+  const boot = useCallback(() => {
+    void resolveSession().then(setState);
+  }, []);
+
+  useEffect(() => {
+    boot();
+  }, [boot]);
+
+  const start = useCallback(() => {
+    setState({ kind: "loading" });
+    boot();
+  }, [boot]);
+
+  const onSessionLost = useCallback((err: unknown) => {
+    setState({
+      kind: "signedOut",
+      notice: isSessionExpired(err) ? t.login.sessionExpired : undefined,
+    });
+  }, []);
+
+  const onLogout = useCallback(async () => {
+    await logout().catch(() => undefined);
+    setState({ kind: "signedOut" });
+  }, []);
+
+  const setTab = useCallback((tab: Tab) => {
+    setState((prev) => (prev.kind === "signedIn" ? { ...prev, tab, page: null } : prev));
+  }, []);
+
+  const setPage = useCallback((page: Page | null) => {
+    setState((prev) => (prev.kind === "signedIn" ? { ...prev, page } : prev));
+  }, []);
+
+  const openWarehouse = useCallback(
+    (name: WarehousePage) => {
+      if (name === "lookup") setTab("scan");
+      else setPage({ name });
+    },
+    [setTab, setPage],
+  );
+
+  /** Şifre/2FA değişti: kullanıcı sunucudan yeniden okunur (zorunlu kurulum biter mi?). */
+  const refreshUser = useCallback(() => {
+    fetchMe().then(
+      (user) => setState((prev) => (prev.kind === "signedIn" ? { ...prev, user } : prev)),
+      (err: unknown) => {
+        if (isUnauthenticated(err)) onSessionLost(err);
+      },
+    );
+  }, [onSessionLost]);
+
+  const refreshUnread = useCallback(() => {
+    fetchUnreadCount().then(setUnread, () => undefined);
+  }, []);
+
+  // Donanım geri tuşu: alt sayfadan bir üstüne, ana sayfa dışındaki sekmeden ana sayfaya döner.
+  const signedInTab = state.kind === "signedIn" ? state.tab : null;
+  const currentPage = state.kind === "signedIn" ? state.page : null;
+  useEffect(() => {
+    if (!signedInTab || (signedInTab === "home" && !currentPage)) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (currentPage) setPage(parentPage(currentPage));
+      else setTab("home");
+      return true;
+    });
+    return () => sub.remove();
+  }, [signedInTab, currentPage, setTab, setPage]);
+
+  let body;
+  switch (state.kind) {
+    case "loading":
+      body = (
+        <View style={styles.center}>
+          <Glow />
+          <ActivityIndicator size="large" color={colors.accent} />
+          <Text style={styles.muted}>{t.common.loading}</Text>
+        </View>
+      );
+      break;
+    case "offline":
+      body = (
+        <View style={[styles.center, styles.padded]}>
+          <Glow />
+          <Notice tone="error">{state.message}</Notice>
+          <Button title={t.common.retry} onPress={start} />
+        </View>
+      );
+      break;
+    case "signedOut":
+      body = <LoginScreen notice={state.notice} onSignedIn={(user) => setState(signedIn(user))} />;
+      break;
+    case "signedIn": {
+      const { user } = state;
+      // Geçici şifre ya da zorunlu 2FA kurulumu: yalnız Hesabım, menü yok (sunucu da diğer
+      // uç noktaları 403 ile kapatır).
+      const forced = user.password_change_required || user.otp_setup_required;
+      const tab: Tab = forced ? "account" : state.tab;
+      const page = state.page;
+      body = (
+        <View style={styles.flex}>
+          {page && !forced ? (
+            <WarehouseScreen
+              page={page}
+              user={user}
+              onPage={setPage}
+              onSessionLost={onSessionLost}
+            />
+          ) : tab === "home" ? (
+            <HomeScreen
+              user={user}
+              onNavigate={setTab}
+              onOpenWarehouse={openWarehouse}
+              onUnread={setUnread}
+              onSessionLost={onSessionLost}
+            />
+          ) : tab === "tasks" ? (
+            <TasksScreen onSessionLost={onSessionLost} />
+          ) : tab === "scan" ? (
+            <ScanScreen onSessionLost={onSessionLost} />
+          ) : tab === "notifications" ? (
+            <NotificationsScreen onSessionLost={onSessionLost} onUnreadChanged={refreshUnread} />
+          ) : (
+            <AccountScreen
+              user={user}
+              forced={forced}
+              onUserChanged={refreshUser}
+              onLogout={onLogout}
+              onSessionLost={onSessionLost}
+            />
+          )}
+          {forced ? null : <BottomNav active={tab} unread={unread} onSelect={setTab} />}
+        </View>
+      );
+      break;
+    }
+  }
+
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView
+        // Üst boşluğu ekranlar kendisi bırakır: yeşil ışıma durum çubuğunun altına da uzanır.
+        edges={["left", "right", "bottom"]}
+        style={styles.root}
+        onTouchStart={() => markActivity()}
+      >
+        <StatusBar style="light" />
+        {body}
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  root: { flex: 1, backgroundColor: colors.background },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", gap: 16 },
+  padded: { padding: 20 },
+  muted: { fontSize: 15, color: colors.muted },
+});
+
+function WarehouseScreen({
+  page,
+  user,
+  onPage,
+  onSessionLost,
+}: {
+  page: Page;
+  user: CurrentUser;
+  onPage: (page: Page | null) => void;
+  onSessionLost: (error: unknown) => void;
+}) {
+  const back = () => onPage(parentPage(page));
+  switch (page.name) {
+    case "receipts":
+      return (
+        <ReceiptsScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "receipt", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "receipt":
+      return <ReceiptScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
+    case "transfer":
+      return <TransferScreen onBack={back} onSessionLost={onSessionLost} />;
+    case "counts":
+      return (
+        <CountsScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "count", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "count":
+      return <CountScreen id={page.id} user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "prep":
+      return (
+        <OrderList
+          title={t.pr.prep}
+          subtitle={t.pr.prepHint}
+          load={LOAD_PREP}
+          onOpen={(id) => onPage({ name: "prepOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+          testID="prep-order"
+        />
+      );
+    case "prepOrder":
+      return <PrepOrderScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
+    case "production":
+      return (
+        <OrderList
+          title={t.pr.batches}
+          subtitle={t.pr.batchesHint}
+          load={LOAD_BATCH}
+          onOpen={(id) => onPage({ name: "productionOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+          testID="production-order"
+        />
+      );
+    case "productionOrder":
+      return (
+        <ProductionOrderScreen
+          id={page.id}
+          onBack={back}
+          onOpenBatch={(id) => onPage({ name: "batch", id, orderId: page.id })}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "batch":
+      return <BatchScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
+    case "fillPrep":
+      return (
+        <OrderList
+          title={t.fl.prep}
+          subtitle={t.fl.prepHint}
+          load={LOAD_FILL_PREP}
+          onOpen={(id) => onPage({ name: "fillPrepOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+          testID="fill-prep-order"
+        />
+      );
+    case "fillPrepOrder":
+      return <FillPrepOrderScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
+    case "filling":
+      return (
+        <OrderList
+          title={t.fl.runs}
+          subtitle={t.fl.runsHint}
+          load={LOAD_FILL_RUN}
+          onOpen={(id) => onPage({ name: "fillingOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+          testID="filling-order"
+        />
+      );
+    case "fillingOrder":
+      return (
+        <FillOrderScreen
+          id={page.id}
+          onBack={back}
+          onOpenRun={(id) => onPage({ name: "fillRun", id, orderId: page.id })}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "fillRun":
+      return <FillRunScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
+    case "shipping":
+      return (
+        <OrderList
+          title={t.sh.picking}
+          subtitle={t.sh.pickingHint}
+          load={LOAD_SHIPMENTS}
+          onOpen={(id) => onPage({ name: "shipment", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+          testID="shipment"
+          emptyText={t.sh.noShipments}
+        />
+      );
+    case "shipment":
+      return (
+        <ShipmentScreen id={page.id} user={user} onBack={back} onSessionLost={onSessionLost} />
+      );
+  }
+}

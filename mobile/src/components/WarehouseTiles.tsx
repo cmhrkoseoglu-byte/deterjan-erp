@@ -1,0 +1,176 @@
+// Ana sayfadaki "Depo işlemleri" kutucukları; yalnız yetkisi olana görünür (denetim sunucuda).
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { can } from "../access";
+import type { CurrentUser } from "../api/types";
+import { t } from "../strings";
+import { colors, radius } from "../theme";
+import { SectionHeader, type IconName } from "./ui";
+
+export type WarehousePage =
+  | "receipts"
+  | "transfer"
+  | "counts"
+  | "lookup"
+  | "prep"
+  | "production"
+  | "fillPrep"
+  | "filling"
+  | "shipping";
+
+interface Tile {
+  page: WarehousePage;
+  icon: IconName;
+  title: string;
+  hint: string;
+}
+
+export function warehouseTiles(user: CurrentUser): Tile[] {
+  const tiles: Tile[] = [];
+  if (can(user, "inventory.receipts")) {
+    tiles.push({
+      page: "receipts",
+      icon: "download-outline",
+      title: t.wh.receipts,
+      hint: t.wh.receiptsHint,
+    });
+  }
+  if (can(user, "inventory.stock", "change")) {
+    tiles.push({
+      page: "transfer",
+      icon: "swap-horizontal",
+      title: t.wh.transfer,
+      hint: t.wh.transferHint,
+    });
+  }
+  if (can(user, "inventory.adjustments")) {
+    tiles.push({
+      page: "counts",
+      icon: "calculator-outline",
+      title: t.wh.counts,
+      hint: t.wh.countsHint,
+    });
+  }
+  if (tiles.length) {
+    tiles.push({
+      page: "lookup",
+      icon: "barcode-outline",
+      title: t.wh.lookup,
+      hint: t.wh.lookupHint,
+    });
+  }
+  return tiles;
+}
+
+export function fillingTiles(user: CurrentUser): Tile[] {
+  const tiles: Tile[] = [];
+  if (can(user, "filling.prep", "change")) {
+    tiles.push({ page: "fillPrep", icon: "cube-outline", title: t.fl.prep, hint: t.fl.prepHint });
+  }
+  if (can(user, "filling.runs", "change")) {
+    tiles.push({ page: "filling", icon: "water-outline", title: t.fl.runs, hint: t.fl.runsHint });
+  }
+  return tiles;
+}
+
+export function salesTiles(user: CurrentUser): Tile[] {
+  if (!can(user, "sales.picking", "change") && !can(user, "sales.shipments", "approve")) return [];
+  return [{ page: "shipping", icon: "car-outline", title: t.sh.picking, hint: t.sh.pickingHint }];
+}
+
+export function productionTiles(user: CurrentUser): Tile[] {
+  const tiles: Tile[] = [];
+  if (can(user, "production.prep", "change")) {
+    tiles.push({ page: "prep", icon: "cube-outline", title: t.pr.prep, hint: t.pr.prepHint });
+  }
+  if (can(user, "production.batches", "change")) {
+    tiles.push({
+      page: "production",
+      icon: "flask-outline",
+      title: t.pr.batches,
+      hint: t.pr.batchesHint,
+    });
+  }
+  return tiles;
+}
+
+export function WarehouseTiles({
+  user,
+  onOpen,
+}: {
+  user: CurrentUser;
+  onOpen: (page: WarehousePage) => void;
+}) {
+  return (
+    <>
+      <TileGroup title={t.wh.title} tiles={warehouseTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.pr.title} tiles={productionTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.fl.title} tiles={fillingTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.sh.title} tiles={salesTiles(user)} onOpen={onOpen} />
+    </>
+  );
+}
+
+function TileGroup({
+  title,
+  tiles,
+  onOpen,
+}: {
+  title: string;
+  tiles: Tile[];
+  onOpen: (page: WarehousePage) => void;
+}) {
+  if (!tiles.length) return null;
+  return (
+    <View style={styles.wrap}>
+      <SectionHeader title={title} />
+      <View style={styles.grid}>
+        {tiles.map((tile) => (
+          <Pressable
+            key={tile.page}
+            accessibilityRole="button"
+            accessibilityLabel={tile.title}
+            onPress={() => onOpen(tile.page)}
+            testID={`tile-${tile.page}`}
+            style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+          >
+            <View style={styles.icon}>
+              <Ionicons name={tile.icon} size={22} color={colors.accent} />
+            </View>
+            <Text style={styles.title}>{tile.title}</Text>
+            <Text style={styles.hint} numberOfLines={2}>
+              {tile.hint}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { gap: 12 },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: 12 },
+  tile: {
+    flexGrow: 1,
+    flexBasis: "45%",
+    minHeight: 120,
+    gap: 6,
+    padding: 16,
+    borderRadius: radius.card,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  icon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.accentSoft,
+  },
+  title: { color: colors.text, fontSize: 16, fontWeight: "600" },
+  hint: { color: colors.muted, fontSize: 13, lineHeight: 18 },
+  pressed: { opacity: 0.75 },
+});

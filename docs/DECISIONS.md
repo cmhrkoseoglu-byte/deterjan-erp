@@ -3417,3 +3417,77 @@ değiştirme zorunlu, yalnızca admin):
 - **Canlıda:** biçimler sahibin onayıyla Sistem > Kodlama sistematiği ekranından etkinleştirilir.
   Mevcut kodlar biçime uyduğundan göç gerekmez; reçetede biçime uymayan 3 kod yalnız ayrı onayla
   göçle değişir.
+
+## 2026-12-10 — Android uygulaması
+
+- **İstek (CUMHUR):** "Inncos ERP için Android APK'sı geliştirelim."
+- **Durum:** ön yüz React + Vite + Mantine; tablet ekranları (depo okutma, tartım, dolum, sevkiyat
+  toplama) tarayıcıda çalışıyor. Depoda manifest ya da service worker yok (PWA kurulumu yapılmamış),
+  kamerayla okutma ve tarayıcı bildirimi yok. Etiketler sunucuda ZPL olarak üretiliyor ve sunucudan
+  yazıcının IP'sine gönderiliyor; bulut sunucu (D-21) fabrika ağındaki yazıcıya erişemez.
+- **Kararlar (CUMHUR, 2026-12-10, soruların yanıtları):**
+  - Yol: **yerel uygulama**, **React Native + TypeScript** (Expo tabanlı). Önerilen Capacitor
+    kabuğu seçilmedi.
+  - Kapsam: **karma**. Saha ekranları (depo okutma/mal kabul/transfer/sayım, tartım, dolum hattı,
+    sevkiyat toplama, etiket) ile görev/bildirim yerel yazılır; seyrek kullanılan yönetim ekranları
+    uygulama içinde web görünümüyle, aynı oturumla açılır.
+  - Cihazlar: saha tabletleri, el terminali (dahili barkod okuyucu), yönetici telefonları.
+  - Yerel özellikler: kamerayla barkod/QR, anlık bildirim, Zebra yazıcı. Çevrimdışı çalışma yok
+    (stok kuralları sunucuda anlık denetlenir).
+  - Dağıtım: doğrudan APK. İmzalama anahtarı depo dışında (bu bilgisayarda
+    `%USERPROFILE%\.inncos-android\`), yedeği şifresiyle sahipte. Play Store ileride ayrı onayla,
+    aynı anahtarla.
+  - Sunucu adresi APK'ya gömülü; adres değişince yeni sürüm dağıtılır (kullanıcı başka sunucuya
+    bağlanamaz).
+  - Plan `docs/plan/ANDROID-uygulama.md` (A1-A9) onaylandı.
+- **Gerekçe:** yetki ve iş kuralları sunucuda kaldığından uygulama yalnız API istemcisidir; aynı
+  dil (TypeScript) ön yüzle tip ve metin paylaşımını kolaylaştırır.
+
+## 2026-12-10 — Android uygulamasının görsel dili
+
+- **İstek (CUMHUR):** uygulama tasarımı, Behance'te paylaştığı "VIP Event Discovery App UI/UX
+  Design" çalışmasıyla aynı olsun.
+- **Karar:** o çalışmanın görsel dili uygulandı: siyaha yakın koyu zemin, ekranın üstünde parlak
+  yeşilden koyuya inen ışıma, büyük köşe yuvarlaklığı olan koyu kartlar, yarı saydam "cam" yüzeyler,
+  beyaz hap biçimli ana düğme, yuvarlak simge düğmeleri, altta yüzen hap menü, "Tümü" bağlantılı
+  bölüm başlıkları. Vurgu yeşili INNCOS logosunun yeşilidir.
+- **Uygulanmayanlar:** çalışmadaki fotoğraflar, logo ve marka adı (başkasının eseri); ekran içeriği
+  ERP'ye göredir (etkinlik yerine görev, sunucu yerine rol). Web görünümünde açılan ekranlar web
+  sürümünün kendi (açık) temasıyla görünür.
+
+## 2026-12-10 — Android uygulamasında web görünümü yok
+
+- **İstek (CUMHUR):** "Web ekranı kullanmak istemiyorum, bu uygulamanın kendine ait ekranları olsun."
+- **Kararlar (CUMHUR, 2026-12-10, soruların yanıtları):**
+  - "Karma" kapsamın yerine **tüm ERP zamanla yerel**: uygulamada web görünümü yok; önerilen "yalnız
+    saha + yönetici" seçilmedi. Henüz yerel yazılmamış işler bilgisayardaki tarayıcıdan yapılır.
+  - Yönetici ekranları: pano ve özet rakamlar, onaylar, stok sorgulama, sipariş ve sevkiyat durumu.
+  - Saha ekranlarında sıra depoyla başlar (barkod altyapısından sonra).
+  - Görevler, bildirimler, şifre ve iki aşamalı doğrulama her rolde yerel (A1b).
+- **Sonuç:** her yeni web özelliği uygulamada ayrıca yazılır; plan A10 (yönetici) ve A11+ (diğer
+  modüller) ile genişledi, modül sırası adım başında onaylatılır.
+
+## 2026-12-10 — Android uygulamasında barkod okutma (A2)
+
+- **Karar (CUMHUR, A2 planı onayı):** el terminalleri ilk aşamada **klavye modunda** okutur
+  (Zebra DataWedge / Honeywell "tuş gönder + Enter"); okuyucu metni okutma alanına yazar, Enter
+  sorguyu başlatır. Uygulamaya yerel okuyucu modülü eklenmez. Kamera `expo-camera` (Android'de
+  Google ML Kit) ile; kamera izni ilk kullanımda istenir, mikrofon izni engellidir.
+- **Gerekçe:** klavye modu ek yerel kod ve cihaz markasına bağımlılık getirmez; okutulan kod web'deki
+  gibi sunucuda çözüldüğünden (`/api/v1/inventory/scan/`) kurallar tek yerde kalır.
+- **Açık:** GS1-128'de değişken uzunluklu alandan sonra gelen GS ayırıcısı bazı cihazlarda klavye
+  modunda düşebilir; sahada sorun çıkarsa "intent" modu ayrı küçük adım olarak eklenir.
+
+## 2026-12-11 — Android uygulamasında etiket basımı (A7)
+
+- **Karar (CUMHUR, A7 planı onayı, "Sunucu değişikliğiyle"):** bulut sunucu fabrika ağındaki
+  Zebra'ya erişemediğinden uygulama etiketin ZPL'ini sunucudan alır ve yazıcıya cihazdan (TCP,
+  genelde 9100) gönderir. Etiket uç noktaları (`/inventory/lots/{id}/label/`, `case-label/`,
+  `/inventory/goods-receipts/{id}/labels/`, `/inventory/pallet-labels/{id}/label/`) isteğe bağlı
+  `printer` parametresi alır (yalnız `output=zpl`): ZPL o yazıcının dpi'ı ile çizilir, baskı
+  `masterdata.services.record_device_print` ile "Etiket cihazdan yazdırıldı: <kod> — …" notuyla
+  denetim günlüğüne yazılır; pasif ya da ZPL olmayan yazıcı reddedilir. Mevcut sunucudan basım
+  (`print-label`) değişmez.
+- **Yeni uç nokta yok:** deneme etiketi cihazda üretilir (sunucuya gitmez, denetime yazılmaz);
+  böylece yetki sözleşmesi (`access_contract`) değişmez.
+- **Gerekçe:** gönderim cihazdan olsa da dpi ve iz web'deki sunucu basımıyla aynı kalır.

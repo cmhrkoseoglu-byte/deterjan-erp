@@ -2200,3 +2200,133 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Biçimi etkin türde yeni kayıt formunda kod alanı kapalı; kodu kaydederken sistem verir, verilen
   kod bildirimde yazar. API'de yazılan kod `code_automatic` ile reddedilir; Excel içe aktarma ve
   servisler değişmedi. Kararlar DECISIONS "2026-12-07 — Ana veri kodunu sistem verir".
+
+## 2026-12-10 — Android uygulaması A1: iskelet, giriş ve imzalı test APK'sı
+
+- `mobile/`: React Native + TypeScript (Expo SDK 58), uygulama kimliği `com.inncos.erp`, INNCOS
+  simgesi. Giriş (iki aşamalı doğrulama kodu dahil; portal hesabı reddedilir), ana ekran (roller,
+  okunmamış bildirim sayısı, açık görevlerim), web ekranları (uygulama içinde, aynı oturumla, yalnız
+  sunucunun sayfaları), çıkış. Oturum + CSRF web ile aynı; hareketsizlik başlığı gönderilir.
+- Release imzası depo dışındaki anahtarla (`plugins/withReleaseSigning.js`); ayar yoksa derleme
+  durur. CI'a `mobile` işi (ESLint, Prettier, tsc, Jest) eklendi; APK CI'da derlenmez.
+- Plan `docs/plan/ANDROID-uygulama.md`, kararlar DECISIONS "2026-12-10 — Android uygulaması".
+- **Doğrulama:** `mobile` Jest 18/18, ESLint, Prettier, tsc temiz. İmzalı APK (`scripts/build-apk.ps1`,
+  0.1.0, versionCode 1, Android 7.0+, 4 ABI) apksigner ile doğrulandı; emülatörde (Pixel 7 Pro)
+  kuruldu, açıldı, canlı sunucuya ulaştı (oturum yok → giriş ekranı) ve var olmayan kullanıcıyla
+  denenen girişte sunucunun "Kullanıcı adı veya şifre hatalı." yanıtı geldi (CSRF ve köken denetimi
+  geçiyor). Gerçek hesapla giriş, 2FA ve web ekranları cihazda denenmedi (hesap bilgisi yok).
+  Derleme bu makinede CMake 3.31.6 (SDK) ve `C:\inncos-ndk` NDK kopyası gerektirdi (mobile/README.md).
+- **Görsel dil (0.2.0, versionCode 2):** sahibin seçtiği tasarıma göre koyu tema, yeşil ışıma, cam
+  kartlar, beyaz hap düğme ve altta yüzen menü (ana sayfa, görevlerim, web ekranları, çıkış); ana
+  ekranda rol halkaları ve görev kartları. Kararlar DECISIONS "2026-12-10 — Android uygulamasının
+  görsel dili". Yeni bağımlılıklar: `expo-linear-gradient`, `@expo/vector-icons` (+ `expo-font`,
+  `expo-asset`).
+
+## 2026-12-10 — Android uygulaması A1b: web görünümü kalktı, yerel görevler/bildirimler/hesabım
+
+- Sahibin kararıyla uygulamada web görünümü yok (`react-native-webview` kaldırıldı); plan "tümü
+  yerel, zamanla" olarak genişledi (A10 yönetici ekranları, A11+ diğer modüller). Kararlar
+  DECISIONS "2026-12-10 — Android uygulamasında web görünümü yok".
+- Altta yüzen menü: Ana sayfa, Görevlerim, Bildirimler (okunmamış rozeti), Hesabım; donanım geri
+  tuşu ana sayfaya döner.
+- Görevlerim: sayfalı liste, "Üstlen", notlu "Tamamla" (yetki ve durum sunucuda). Bildirimler:
+  tümü/okunmamış, dokununca okundu, "Tümünü okundu say". Hesabım: şifre değiştirme, iki aşamalı
+  doğrulama kurulumu (QR, gruplu anahtar, cihazdaki doğrulayıcıda açma, kurtarma kodları), rol
+  istemiyorsa kapatma, çıkış. Geçici şifre ya da zorunlu 2FA'da yalnız Hesabım açılır (menü yok).
+- Sunucuda değişiklik yok. Yeni bağımlılık: `react-native-svg` (QR).
+- **Doğrulama:** `mobile` Jest 24/24, ESLint, Prettier, tsc temiz; APK 0.3.0 (versionCode 3).
+
+## 2026-12-10 — Android uygulaması A2: barkod okutma (el terminali ve kamera)
+
+- Menüye "Okut" sekmesi: el terminali klavye modunda okutur (ekran klavyesi açılmaz, istenirse
+  düğmeyle açılır), "Kamerayla okut" `expo-camera` ile (Code 128/GS1-128, QR, DataMatrix, EAN-13,
+  ITF-14; aynı kod bir kez işlenir). Kod `/api/v1/inventory/scan/` ile sunucuda çözülür; bulununca
+  kısa, bulunamayınca iki uzun titreşim ve sunucunun mesajı.
+- Sonuç: tek lotta lot kartı (durum, malzeme türü, SKT, tehlikeli madde, kaynak, tedarikçi,
+  lokasyon bakiyeleri ve toplam); aynı numaralı birden çok lotta seçim; lokasyon, malzeme (koli
+  GTIN'inde koli içi miktar) ve palet özeti; eski kod ve GS1 uyarıları.
+- Sunucuda değişiklik yok. Yeni bağımlılık: `expo-camera`; izin: CAMERA (RECORD_AUDIO engelli).
+  Karar DECISIONS "2026-12-10 — Android uygulamasında barkod okutma (A2)".
+- **Doğrulama:** `mobile` Jest 33/33, ESLint, Prettier, tsc temiz; APK 0.4.0 (versionCode 4).
+
+## 2026-12-10 — Android uygulaması A3: depo ekranları (mal kabul, transfer, sayım)
+
+- Ana sayfada yetkiye göre "Depo işlemleri" kutucukları (`me.access`: inventory.receipts,
+  inventory.stock Değiştirir, inventory.adjustments); "Lot sorgula" Okut sekmesini açar. Alt
+  sayfalarda geri düğmesi ve donanım geri tuşu bir üst sayfaya döner.
+- Mal kabul: açık taslak listesi; yeni/taslak kabulde tedarikçi, tarih, irsaliye no, karantina ve
+  depo lokasyonu (sunucuda aramalı seçim), satırlar (malzeme seçimi ya da okutma; yalnız hammadde
+  ve ambalaj, temel birim varsayılan), taslak kaydı (POST/PATCH), onaylı "Kabulü kaydet" (açılan
+  lotlar ve durumları gösterilir), gerekçeli iptal. Fiyat alanları gönderilmez (web'de).
+- Transfer: lot okutma (aynı numarada birden çok lotta seçim), kaynak bakiyeden seçim, hedef
+  lokasyon okutma ya da seçim, miktar varsayılanı tüm bakiye; `/inventory/transfers/`.
+- Sayım: lokasyon ve lot okutma, lokasyondaki sistem miktarı, sayılan miktar ve neden, fark
+  gösterimi; aynı lot+lokasyon iki kez eklenmez; taslak; "Sayımı kaydet" yalnız Onaylar yetkisinde
+  görünür (Karar D-3); iptal.
+- Türkçe miktar girişi ("1.250,5") ve GG.AA.YYYY tarih çözümü; API istemcisine PATCH eklendi.
+- Sunucuda değişiklik yok.
+- **Doğrulama:** `mobile` Jest 46/46, ESLint, Prettier, tsc temiz; APK 0.5.0 (versionCode 5).
+
+## 2026-12-10 — Android uygulaması A4: üretim (malzeme hazırlama, şarj ve tartım)
+
+- Ana sayfada yetkiye göre "Üretim" kutucukları: Malzeme hazırlama (production.prep Değiştirir),
+  Şarj ve tartım (production.batches Değiştirir).
+- Malzeme hazırlama: onaylı ve hazırlanan emirler; emirde ihtiyaç satırları (gereken, hazırlanan,
+  kalan, hazır/eksik), FEFO önerisinden seçme ya da lot okutma (ham metin, GS1 dahil), miktar
+  varsayılanı kalan; hazırlanan lotlar; "Malzeme hazır". Su ve yeniden işlenen lot satırları
+  hazırlanmaz.
+- Şarj ve tartım: malzemesi hazır ve üretimdeki emirler; emirde şarjlar, kalan üretim, "Şarjı
+  başlat" (önerilen miktar). Şarjda terazi seçimi (cihazda AsyncStorage ile hatırlanır; süresi
+  geçmiş ya da arızalı terazi seçilemez), satır durumları (bekliyor/eksik/tamam/fazla), tartım
+  (kullanılabilir lottan seçme ya da okutma, gerçek miktar; birikimli miktar toleransı aşarsa not
+  zorunlu, su terazisiz), tartım geçmişi, "Şarjı bitir" (çıkan miktar), tartımsız şarjı iptal.
+- API istemcisi dizi parametreyi tekrarlanan anahtarla gönderir (`status=A&status=B`).
+- Sunucuda değişiklik yok. Yeni bağımlılık: `@react-native-async-storage/async-storage`.
+- **Doğrulama:** `mobile` Jest 54/54, ESLint, Prettier, tsc temiz; APK 0.6.0 (versionCode 6).
+
+## 2026-12-10 — Android uygulaması A5: dolum (ambalaj hazırlama, dolum hattı)
+
+- Ana sayfada yetkiye göre "Dolum" kutucukları: Ambalaj hazırlama (filling.prep Değiştirir), Dolum
+  hattı (filling.runs Değiştirir).
+- Ambalaj hazırlama: onaylı, hazırlanan ve ambalajı hazır emirler; ambalaj satırları (gereken,
+  hazırlanan, kalan, hazır/eksik), FEFO önerisinden seçme ya da okutma, "Ambalaj hazır". Hazırlama
+  penceresi üretimle ortak (`PickSheet`), emir listesi ortak (`OrderList`, kart dönüştürücüyle).
+- Dolum hattı: ambalajı hazır ve dolumdaki emirler; partiler, "Partiyi başlat", "Dolumu bitir"
+  (açık parti yok, en az bir parti bitmiş). Partide bulk tüketimi (tank lotu okut ya da seç,
+  miktar), ambalaj lotu okutma (okuyucu ya da hattaki stoktan dokunarak; malzeme başına okutuldu
+  işareti), fire (mamul adet, ambalaj ya da bulk lotlu; neden listeden, "Diğer"de not zorunlu),
+  "Partiyi bitir" (sağlam adet, tam sayı), kaydı olmayan partiyi gerekçeyle iptal.
+- Sunucuda değişiklik yok.
+- **Doğrulama:** `mobile` Jest 64/64, ESLint, Prettier, tsc temiz; APK 0.7.0 (versionCode 7).
+
+## 2026-12-11 — Android uygulaması A6: sevkiyat (toplama, yükleme, sevk onayı)
+
+- Ana sayfada yetkiye göre "Sevkiyat" kutucuğu: Toplama ve yükleme (sales.picking Değiştirir ya da
+  sales.shipments Onaylar).
+- Liste: planlanan, toplanan ve yüklenen sevkiyatlar (müşteri, sipariş, tarih, araç). Emir listesi
+  ortak (`OrderList`, boş liste metni parametreli).
+- Sevkiyatta satırlar (sipariş, toplanan, kalan, tamam), müşterinin raf ömrü şartı; satıra dokununca
+  öneri (rezerve lotlar önce, sonra SKT; raf ömrü yetersiz işaretli), okutma ya da seçme, miktar
+  (varsayılan kalan). Rezerve olmayan lotta (`lot_not_reserved`) gerekçe alanı açılır, gerekçeyle
+  yeniden gönderilir. Okutulan lotlar ve notla geri alma; "Yükleme tamam".
+- Sevk onayı (sales.shipments Onaylar): araç plakası, şoför adı, taşıyıcı (değiştiyse önce
+  kaydedilir), "Sevki onayla". Şoför TC kimlik no, irsaliye, planlama ve iptal web'de.
+- Sunucuda değişiklik yok.
+- **Doğrulama:** `mobile` Jest 70/70, ESLint, Prettier, tsc temiz; APK 0.8.0 (versionCode 8).
+
+## 2026-12-11 — Android uygulaması A7: Zebra etiket basımı (cihazdan)
+
+- Backend: etiket uç noktalarına (lot, koli, mal kabul, palet) `printer` parametresi (yalnız ZPL):
+  yazıcının dpi'ı ile çizim ve "Etiket cihazdan yazdırıldı" denetim kaydı
+  (`masterdata.services.record_device_print`; pasif/ZPL olmayan yazıcı reddedilir). Yeni uç nokta
+  yok, göç yok.
+- Uygulama: `react-native-tcp-socket` ile ZPL'in yazıcıya cihazdan gönderimi (8 sn zaman aşımı,
+  ulaşılamazsa Türkçe uyarı); yazıcı seçimi (Ana veriler > Yazıcılar, aktif ZPL) cihazda
+  hatırlanır. Hesabım'da "Etiket yazıcısı" ve cihazda üretilen "Deneme etiketi". Basım düğmeleri:
+  Okut'taki lot kartında lot ve (mamulde) koli etiketi, kaydedilen mal kabulde lot etiketleri, biten
+  dolum partisinde koli etiketi; kopya 1-100.
+- Canlıya alınana kadar canlı sunucu `printer` parametresini yok sayar (203 dpi, denetim kaydı yok).
+- **Doğrulama:** `mobile` Jest 78/78, ESLint, Prettier, tsc temiz; backend pytest 3079 yeşil
+  (geri çağırma performans testi APK derlenirken süre aştı, tek başına yeşil), ruff ve mypy temiz;
+  APK 0.9.0 (versionCode 9). Gerçek yazıcıyla deneme fabrikada.
+

@@ -81,6 +81,25 @@ def _output(
     return dict(params.validated_data)
 
 
+def _labels_out(
+    request: Request,
+    params: dict,
+    items: list[Label],
+    filename: str,
+    target: Any,
+    description: str,
+) -> HttpResponse:
+    """Etiket yanıtı. `printer` verilmişse (mobil uygulama, yalnız ZPL) ZPL o yazıcının dpi'ı ile
+    çizilir ve cihazdan baskı denetim günlüğüne yazılır."""
+    if not params.get("printer"):
+        return label_response(items, params["output"], filename)
+    printer = get_printer(params["printer"])
+    masterdata_services.record_device_print(
+        _user(request), printer, target=target, description=description
+    )
+    return label_response(items, params["output"], filename, dpi=printer.dpi)
+
+
 def _case_labels(lot: Lot, copies: int, units_per_case: int | None) -> list[Label]:
     if lot.material.material_type != Material.Type.FINISHED:
         raise BusinessRuleError(
@@ -204,10 +223,13 @@ class LotViewSet(AccessMixin, viewsets.ReadOnlyModelViewSet):
         """Lot etiketi (Code128 + QR, `LOT:<lot_no>`): PDF, A4 PDF ya da ZPL."""
         params = _output(request)
         lot = self.get_object()
-        return label_response(
+        return _labels_out(
+            request,
+            params,
             labels.lot_labels([lot], _company(), params["copies"]),
-            params["output"],
             f"etiket-{lot.lot_no}",
+            lot,
+            f"lot etiketi × {params['copies']}",
         )
 
     @extend_schema(
@@ -220,7 +242,9 @@ class LotViewSet(AccessMixin, viewsets.ReadOnlyModelViewSet):
         params = _output(request, s.CaseLabelOutputSerializer)
         lot = self.get_object()
         items = _case_labels(lot, params["copies"], params.get("units_per_case"))
-        return label_response(items, params["output"], f"koli-{lot.lot_no}")
+        return _labels_out(
+            request, params, items, f"koli-{lot.lot_no}", lot, f"koli etiketi × {params['copies']}"
+        )
 
     @extend_schema(request=s.LotPrintSerializer, responses=PrintResultSerializer)
     @action(detail=True, methods=["post"], url_path="print-label")
@@ -526,10 +550,14 @@ class GoodsReceiptViewSet(AccessMixin, DocumentViewSet):
         """Mal kabulde oluşan lotların etiketleri (lot başına `copies` adet)."""
         params = _output(request)
         receipt = self.get_object()
-        return label_response(
-            self._receipt_labels(receipt, params["copies"]),
-            params["output"],
+        items = self._receipt_labels(receipt, params["copies"])
+        return _labels_out(
+            request,
+            params,
+            items,
             f"etiket-{receipt.number}",
+            receipt,
+            f"mal kabul lot etiketleri ({len(items)})",
         )
 
     @extend_schema(request=PrintRequestSerializer, responses=PrintResultSerializer)
@@ -700,7 +728,14 @@ class PalletLabelViewSet(
         params = _output(request)
         pallet = self.get_object()
         items = [labels.pallet_label(pallet, _company())] * params["copies"]
-        return label_response(items, params["output"], f"palet-{pallet.sscc}")
+        return _labels_out(
+            request,
+            params,
+            items,
+            f"palet-{pallet.sscc}",
+            pallet,
+            f"palet etiketi × {params['copies']}",
+        )
 
     @extend_schema(request=PrintRequestSerializer, responses=PrintResultSerializer)
     @action(detail=True, methods=["post"], url_path="print-label")

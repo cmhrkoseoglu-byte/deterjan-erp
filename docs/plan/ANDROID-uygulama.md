@@ -1,0 +1,196 @@
+# Android uygulaması (Inncos ERP Saha)
+
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A6 yapıldı, A7 yapılıyor. Kararlar: `docs/DECISIONS.md`
+"2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
+"2026-12-10 — Android uygulamasında web görünümü yok".
+
+## 1. Amaç ve kapsam
+
+Sahadaki tabletler, el terminalleri (dahili barkod okuyuculu) ve yöneticilerin telefonları için
+Android uygulaması. Sahibin kararları (2026-12-10):
+
+| Konu | Karar |
+|---|---|
+| Yol | **Yerel uygulama**, React Native + TypeScript (Expo tabanlı) |
+| Kapsam | **Tümü yerel, zamanla** (karar 2026-12-10, "karma" kararının yerine): uygulamada web görünümü yok; önce saha ve yönetici ekranları, sonra web'deki diğer ekranlar sırayla yerel yazılır. Henüz yazılmamış işler bilgisayardaki tarayıcıdan yapılır |
+| Cihazlar | Saha tabletleri, el terminali, yönetici telefonları |
+| Yerel özellikler | Kamerayla barkod/QR, anlık bildirim, Zebra yazıcı. Çevrimdışı çalışma **yok** |
+| Dağıtım | Doğrudan APK; imzalama anahtarı depo dışında, yedeği sahipte |
+| Sunucu adresi | APK'ya gömülü; adres değişince yeni APK sürümü |
+
+Kapsam dışı: çevrimdışı kayıt kuyruğu (stok kuralları 1-4 sunucuda, anlık denetlenir), Play Store
+(ileride ayrı onayla; aynı anahtarla geçilebilir), iOS.
+
+## 2. Değişmeyen ilkeler
+
+- **İş kuralları ve yetki sunucuda kalır.** Uygulama yalnız mevcut `/api/v1/` uç noktalarını
+  çağırır; buton gizlemek yetki sayılmaz (CLAUDE.md kural 12). Yeni sunucu davranışı gerekirse
+  (ör. bildirim cihaz kaydı) backend'de, servis katmanında ve testli yazılır.
+- **Kimlik doğrulama web ile aynı:** Django oturumu + CSRF. Uygulama `csrftoken` çerezini okuyup
+  `X-CSRFToken` gönderir; HTTPS'te Django'nun köken denetimi için `Origin` ve `Referer` başlıkları
+  sunucu adresine ayarlanır. İki aşamalı doğrulama (OTP / kurtarma kodu), geçici şifre ve
+  hareketsizlik (`X-ERP-Idle-Seconds`) web'deki gibi işler. Şifre cihazda saklanmaz.
+- **Tek dil:** metinler Türkçe, kod İngilizce. Hata mesajı sunucudaki `detail`'dir.
+- **Gizli bilgi depoya girmez** (depo herkese açık): imzalama anahtarı, şifresi, Firebase servis
+  hesabı dosyası `.gitignore`'da ve depo dışında.
+- Uygulama kodu `mobile/` klasöründe; `android/` klasörü `expo prebuild` ile üretilir, depoya
+  girmez (yerel değişiklikler config plugin olarak `mobile/plugins/` altında).
+
+## 3. Adımlar
+
+Her adım ayrı PR, testli (Jest + React Native Testing Library; backend değişikliği varsa pytest),
+sonunda imzalı APK. Canlıya alma (yeni APK'nın cihazlara dağıtımı ya da backend değişikliği)
+yalnız sahibin isteğiyle.
+
+### A1 — İskelet, giriş ve imzalı test APK'sı
+
+- `mobile/`: Expo (React Native, TypeScript), uygulama kimliği `com.inncos.erp`, adı
+  "Inncos ERP", INNCOS simgesi.
+- API istemcisi: oturum çerezi, CSRF, `Origin`/`Referer`, hareketsizlik başlığı, Türkçe hata.
+- Giriş ekranı: kullanıcı adı + şifre; `otp_required` gelirse kod alanı; hesap kilidi, geçici
+  şifre ve 2FA kurulum zorunluluğu için açıklayıcı mesaj (bu ikisi web'den yapılır).
+- Ana ekran: kullanıcı, roller, okunmamış bildirim sayısı, bana/rolüme açık görevler (yalnız
+  okuma), "Web ekranları" (web görünümü, aynı oturumla), çıkış, sürüm bilgisi. (Web görünümü
+  A1b'de kaldırıldı.)
+- Release imzası: anahtar depo dışında (`%USERPROFILE%\.inncos-android\`), şifreler kullanıcı
+  `gradle.properties`'inde; config plugin imza ayarını prebuild'de ekler.
+- Testler: API istemcisi (CSRF, başlıklar, hata çözümü), giriş akışı (OTP dahil).
+- CI: `mobile` işi (lint, typecheck, jest). APK derlemesi CI'da yok (anahtar CI'da değil).
+- Teslim: imzalı `inncos-erp-0.1.0.apk`, kurulum anlatımı (`mobile/README.md`).
+
+### A1b — Web görünümü kalkar; görevler, bildirimler ve hesabım yerel
+
+- Uygulamadaki web görünümü (ve `react-native-webview`) kaldırılır; altta yüzen menü: Ana sayfa,
+  Görevlerim, Bildirimler, Hesabım.
+- Görevlerim: bana/rolüme açık görevler (sayfalı), "Üstlen" ve "Tamamla" (isteğe bağlı not);
+  yetki ve durum denetimi sunucuda (`claim`, `complete`).
+- Bildirimler: tümü / okunmamış, dokununca okundu, "Tümünü okundu say".
+- Hesabım: kullanıcı ve roller, şifre değiştirme (geçici şifreyle girişte zorunlu ekran), iki
+  aşamalı doğrulama kurulumu (QR + gizli anahtar + doğrulayıcıda aç bağlantısı, kurtarma kodları),
+  rol istemiyorsa kapatma, çıkış. Sunucuda değişiklik yok.
+
+### A2 — Barkod okutma altyapısı
+
+Onaylanan kapsam (CUMHUR, 2026-12-10): menüde "Okut" sekmesi; el terminali **klavye modunda**
+(okuyucu "tuş gönder + Enter"; ek yerel kod yok), kamera `expo-camera` ile (Android'de ML Kit;
+Code 128/GS1-128, QR, DataMatrix, EAN-13, ITF-14); sunucuda çözüm, bulununca kısa, bulunamayınca
+iki uzun titreşim; ilk kullanım lot kartı (durum, SKT, lokasyon bakiyeleri) ve lokasyon/malzeme/
+palet özeti. Zebra/Honeywell "intent" modu klavye modu yetmezse ayrı küçük adım. İlk taslak:
+
+- Donanım okuyucu: klavye kaması (Enter ile biten giriş) ve Zebra DataWedge / Honeywell yayın
+  (intent) modu; cihaz ayarı uygulamada.
+- Kamera: ML Kit ile barkod/QR (Code 128, GS1-128, QR, DataMatrix).
+- Okunan kod `/api/v1/inventory/scan/` ile sunucuda çözülür (web'deki `ScanInput` ile aynı); yanlış
+  malzeme uyarısı sesli + titreşimli.
+- Lot sorgulama ekranı (lot kartı özet, bakiye, durum) ilk kullanım örneği.
+
+### A3 — Depo ekranları
+
+Onaylanan kapsam (CUMHUR, 2026-12-10): ana sayfada yetkiye göre "Depo işlemleri" kutucukları
+(Mal kabul, Transfer, Sayım, Lot sorgula → Okut). Mal kabul: açık taslaklar, yeni kabul
+(tedarikçi, tarih, irsaliye, karantina/depo lokasyonu, satırlar: malzeme seç ya da okut, miktar,
+birim, tedarikçi lot no, üretim tarihi, SKT), taslak kaydı, "Kabulü kaydet" (lotlar açılır),
+gerekçeli iptal; fiyat ve ek masraf web'de. Transfer: lot okut → kaynak bakiye → hedef lokasyon
+okut ya da seç → miktar (varsayılan tüm bakiye). Sayım: lokasyon ve lot okut, sistem miktarı,
+sayılan miktar ve neden; taslak; Onaylar yetkisiyle "Sayımı kaydet"; iptal. Sunucuda değişiklik
+yok; etiket basımı A7. İlk taslak:
+
+Mal kabul (lot girişi), lokasyonlar arası transfer, sayım, lot sorgulama. Web'deki tablet
+akışlarıyla aynı servisleri kullanır.
+
+### A4 — Üretim: hazırlama ve tartım
+
+Onaylanan kapsam (CUMHUR, 2026-12-10): ana sayfada yetkiye göre "Üretim" kutucukları (Malzeme
+hazırlama: production.prep Değiştirir; Şarj ve tartım: production.batches Değiştirir). Hazırlama:
+onaylı/hazırlanan emirler, ihtiyaç satırları (gereken, hazırlanan, kalan), FEFO önerisi, lot
+okutma, miktar (varsayılan kalan), "Malzeme hazır"; su ve yeniden işlenen lot hazırlanmaz.
+Şarj: malzemesi hazır/üretimdeki emirler, "Şarjı başlat" (tank emrinki, miktar önerilen),
+satırlar (plan, tartılan, tolerans durumu), terazi seçimi (cihazda hatırlanır; süresi geçmiş ya da
+arızalı terazi seçilemez; su terazisiz), lot okut ya da seç, tolerans aşılırsa not, "Şarjı bitir",
+tartımsız şarjı iptal. Emir oluşturma ve onay web'de (onaylar A10). Sunucuda değişiklik yok.
+İlk taslak:
+
+Üretim emri hazırlama ve şarj tartımı (terazi seçimi cihaz başına, kalibrasyonu geçmiş/arızalı
+terazi engeli web'deki gibi), okutulan lotun reçete kalemiyle eşleşmesi.
+
+### A5 — Dolum hattı
+
+Onaylanan kapsam (CUMHUR, 2026-12-10): ana sayfada yetkiye göre "Dolum" kutucukları (Ambalaj
+hazırlama: filling.prep Değiştirir; Dolum hattı: filling.runs Değiştirir). Ambalaj hazırlama:
+onaylı, hazırlanan ve ambalajı hazır emirler; ambalaj satırları (gereken, hazırlanan, kalan), FEFO
+önerisi, lot okutma, miktar (varsayılan kalan), "Ambalaj hazır". Dolum hattı: ambalajı hazır ve
+dolumdaki emirler; partiler, "Partiyi başlat" (dolum lotu karantinada açılır); partide bulk
+tüketimi (tank lotu okut ya da seç, miktar), ambalaj lotu okutma (yanlış malzeme sunucuda
+reddedilir), fire (bulk/ambalaj/mamul, neden listeden, "Diğer"de not zorunlu), "Partiyi bitir"
+(sağlam adet), kayıtsız partiyi gerekçeyle iptal; emirde "Dolumu bitir" (analiz bekler). Emir
+oluşturma, onay ve dolum emrini geri alma web'de; etiket basımı A7'de. Sunucuda değişiklik yok.
+
+### A6 — Sevkiyat toplama
+
+Onaylanan kapsam (CUMHUR, 2026-12-11): ana sayfada yetkiye göre "Sevkiyat" kutucuğu (Toplama ve
+yükleme: sales.picking Değiştirir ya da sales.shipments Onaylar). Planlanan, toplanan ve yüklenen
+sevkiyatlar; satırlar (sipariş, toplanan, kalan), satır başına öneri (önce rezerve lotlar, sonra
+SKT; müşterinin kalan raf ömrünü karşılamayan lot işaretli), lot okutma ya da öneriden seçme, miktar
+(varsayılan kalan); rezerve olmayan lotta sunucunun istediği gerekçe alanı açılır. Okutulan lotlar
+listelenir, yanlış okutma notla geri alınır; "Yükleme tamam". Sevk onayı (sales.shipments
+Onaylar): araç plakası, şoför adı, taşıyıcı ve "Sevki onayla". Şoför TC kimlik no (KVKK), irsaliye
+PDF'i, sevkiyat planlama ve iptal web'de. Sunucuda değişiklik yok.
+
+### A7 — Zebra yazıcı
+
+Bulut sunucu fabrikadaki ağ yazıcısına erişemez; etiketin ZPL'i sunucudan alınır, uygulama aynı
+ağdaki Zebra'ya doğrudan (TCP 9100) gönderir. Yazıcı listesi ve IP'ler mevcut etiket
+ayarlarından. Deneme baskısı fabrikada sahiple yapılır.
+
+Onaylanan kapsam (CUMHUR, 2026-12-11, "Sunucu değişikliğiyle"): etiket uç noktalarına (lot, koli,
+mal kabul, palet) `printer` parametresi; verilince ZPL o yazıcının dpi'ı ile çizilir ve baskı
+"Etiket cihazdan yazdırıldı" notuyla denetim günlüğüne yazılır (yalnız `output=zpl`; pasif ya da
+ZPL olmayan yazıcı reddedilir). Yeni uç nokta yok (yetki sözleşmesi değişmez); deneme etiketi
+cihazda üretilir. Uygulamada `react-native-tcp-socket` ile TCP gönderimi; yazıcı listesi Ana
+veriler > Yazıcılar (aktif, ZPL), seçim cihazda hatırlanır; Hesabım'da "Etiket yazıcısı" ve
+"Deneme etiketi"; Okut'taki lot kartında lot ve (mamulde) koli etiketi, kaydedilen mal kabulde lot
+etiketleri, biten dolum partisinde koli etiketi (kopya sayısıyla). Sunucu değişikliği canlıya
+alınana kadar canlı sunucu `printer` parametresini yok sayar: etiket 203 dpi çizilir, baskı
+denetime yazılmaz.
+
+### A8 — Anlık bildirim
+
+- Backend: cihaz kaydı (`workflow` modülünde `PushDevice`: kullanıcı, FCM jetonu, son görülme),
+  bildirim oluşunca Celery ile FCM'ye gönderim; çıkışta ve hesap kapatılınca kayıt silinir.
+- Firebase projesi sahibin Google hesabında açılır; servis hesabı dosyası sunucuda `.env`'le.
+- Uygulama kapalıyken bildirim; dokununca ilgili kayıt açılır.
+- KVKK: bildirim metninde kişisel veri en aza indirilir (yalnız başlık).
+
+### A9 — Dağıtım ve güncelleme
+
+- `/api/v1/site/` yanıtına "en düşük ve son uygulama sürümü" eklenir; eski sürümde uyarı ve
+  indirme bağlantısı.
+- İmzalı APK sunucudan (giriş yapmış kullanıcıya) indirilebilir.
+- Saha tableti işareti ve el terminali kiosk (sabit uygulama) kurulum anlatımı.
+
+### A10 — Yönetici ekranları
+
+Pano ve özet rakamlar (günlük üretim, dolum, sevkiyat, kritik stok, açık siparişler), bekleyen
+onaylar (QC kararı, reçete, satın alma), stok sorgulama (malzeme/lot bakiyesi, lot geçmişi,
+izlenebilirlik), sipariş ve sevkiyat durumu. Ayrıntılı ekran listesi adım başında onaylatılır.
+
+### A11+ — Web'deki diğer ekranlar
+
+Web'deki ekranların geri kalanı (ana veriler, reçeteler, kalite, satın alma, bakım, İSG, iadeler,
+izlenebilirlik, raporlar, maliyet, cari hesaplar, personel ve bordro, sistem ayarları) modül modül
+yerel yazılır. Sıra ve her modülün ekranları kendi adımının başında onaylatılır.
+
+## 4. İmzalama anahtarı
+
+- Tek anahtar, 2048 bit RSA, 30 yıl geçerli; Play Store'a geçilirse de aynı anahtar kullanılır.
+- Anahtar dosyası ve şifresi **depoya girmez**. Asıl kopya bu bilgisayarda
+  `%USERPROFILE%\.inncos-android\inncos-release.jks`; sahip bir kopyasını şifresiyle birlikte
+  ayrı bir yerde (USB / kasa) saklar. Anahtar kaybolursa kurulu uygulamalar güncellenemez,
+  kaldırılıp yeniden kurulur (cihazda saklı veri yok, kayıp yalnız yeniden giriş).
+
+## 5. Kabul kriterleri (A1)
+
+- İmzalı APK bir Android cihaza (Android 7.0+) kurulur, canlı sunucuya giriş yapılır, 2FA'lı hesap
+  kodla girer, görevler ve okunmamış bildirim sayısı görünür, web ekranları aynı oturumla açılır,
+  çıkış oturumu kapatır.
+- `mobile` testleri, lint ve typecheck yeşil; mevcut backend/frontend testleri etkilenmez.

@@ -1,0 +1,16 @@
+// Gradle başlangıç betiği (build-apk.ps1 verir): tüm Android modüllerine NDK yolunu söyler.
+//
+// SDK kullanıcı klasöründe ve yolunda boşluk varsa CMake clang++'ı 8.3 kısa adla (CLANG_~1.EXE)
+// çağırır; clang adından "++"yı göremeyince C sürücüsü gibi bağlar ve C++ kütüphanesi eklenmez
+// ("undefined symbol: operator new"). Gradle kısa yolu ve dizin bağlantılarını gerçek yola
+// çevirdiğinden NDK'nın boşluksuz bir klasördeki gerçek kopyası kullanılır (INNCOS_NDK_PATH).
+def ndkPath = System.getenv("INNCOS_NDK_PATH")
+if (ndkPath) {
+    allprojects { project ->
+        ["com.android.application", "com.android.library"].each { id ->
+            project.pluginManager.withPlugin(id) {
+                project.extensions.getByName("android").ndkPath = ndkPath
+            }
+        }
+    }
+}

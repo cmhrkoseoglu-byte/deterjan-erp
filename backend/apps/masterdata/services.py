@@ -1388,6 +1388,30 @@ def _archived_after(material: Material, when: datetime) -> QuerySet[RetiredGtin]
     ).order_by("created_at", "pk")
 
 
+def _check_printer(printer: Printer) -> None:
+    if not printer.is_active:
+        raise BusinessRuleError("inactive", f"{printer.code} yazıcısı pasif.")
+    if printer.printer_type != Printer.Type.ZPL:
+        raise BusinessRuleError("printer_type", "Bu yazıcı türüne gönderim desteklenmiyor.")
+
+
+def record_device_print(
+    actor: User,
+    printer: Printer,
+    *,
+    target: models.Model | None = None,
+    description: str = "",
+) -> None:
+    """Mobil uygulamanın fabrika ağındaki yazıcıya kendisinin gönderdiği (ZPL'i sunucudan aldığı)
+    baskıyı denetim günlüğüne yazar. Bulut sunucu yazıcıya erişemediğinden gönderim cihazdadır;
+    pasif ya da ZPL olmayan yazıcı için ZPL verilmez."""
+    _check_printer(printer)
+    note = f"Etiket cihazdan yazdırıldı: {printer.code}"
+    if description:
+        note += f" — {description}"
+    log_change(actor, target or printer, AuditLog.Action.CUSTOM, {}, note)
+
+
 def send_to_printer(
     actor: User,
     printer: Printer,
@@ -1400,10 +1424,7 @@ def send_to_printer(
 
     Pasif yazıcıya gönderilmez. Bağlantı kurulamazsa `printer_unreachable` hatası.
     """
-    if not printer.is_active:
-        raise BusinessRuleError("inactive", f"{printer.code} yazıcısı pasif.")
-    if printer.printer_type != Printer.Type.ZPL:
-        raise BusinessRuleError("printer_type", "Bu yazıcı türüne gönderim desteklenmiyor.")
+    _check_printer(printer)
     timeout = float(getattr(settings, "PRINTER_TIMEOUT_SECONDS", 5))
     try:
         with socket.create_connection((printer.host, printer.port), timeout=timeout) as conn:
