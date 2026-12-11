@@ -18,10 +18,13 @@ import { ScanScreen } from "./screens/ScanScreen";
 import { TasksScreen } from "./screens/TasksScreen";
 import { BATCH_STATUSES, PREP_STATUSES } from "./api/production";
 import { FILL_PREP_STATUSES, FILL_RUN_STATUSES } from "./api/filling";
+import { SHIPMENT_STATUSES } from "./api/sales";
 import { FillOrderScreen } from "./screens/filling/FillOrderScreen";
 import { FillPrepOrderScreen } from "./screens/filling/FillPrepOrderScreen";
 import { FillRunScreen } from "./screens/filling/FillRunScreen";
 import { loadFillingOrders } from "./screens/filling/orders";
+import { ShipmentScreen } from "./screens/sales/ShipmentScreen";
+import { loadShipmentCards } from "./screens/sales/shipments";
 import { BatchScreen } from "./screens/production/BatchScreen";
 import { loadProductionOrders, OrderList } from "./screens/production/OrderList";
 import { PrepOrderScreen } from "./screens/production/PrepOrderScreen";
@@ -37,6 +40,7 @@ const LOAD_PREP = loadProductionOrders(PREP_STATUSES);
 const LOAD_BATCH = loadProductionOrders(BATCH_STATUSES);
 const LOAD_FILL_PREP = loadFillingOrders(FILL_PREP_STATUSES);
 const LOAD_FILL_RUN = loadFillingOrders(FILL_RUN_STATUSES);
+const LOAD_SHIPMENTS = loadShipmentCards(SHIPMENT_STATUSES);
 
 type State =
   | { kind: "loading" }
@@ -60,7 +64,9 @@ type Page =
   | { name: "fillPrepOrder"; id: number }
   | { name: "filling" }
   | { name: "fillingOrder"; id: number }
-  | { name: "fillRun"; id: number; orderId: number };
+  | { name: "fillRun"; id: number; orderId: number }
+  | { name: "shipping" }
+  | { name: "shipment"; id: number };
 
 /** Alt sayfadan geri: belgeden listesine, listeden sekmeye. */
 function parentPage(page: Page): Page | null {
@@ -72,6 +78,7 @@ function parentPage(page: Page): Page | null {
   if (page.name === "fillPrepOrder") return { name: "fillPrep" };
   if (page.name === "fillingOrder") return { name: "filling" };
   if (page.name === "fillRun") return { name: "fillingOrder", id: page.orderId };
+  if (page.name === "shipment") return { name: "shipping" };
   return null;
 }
 
@@ -376,5 +383,22 @@ function WarehouseScreen({
       );
     case "fillRun":
       return <FillRunScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
+    case "shipping":
+      return (
+        <OrderList
+          title={t.sh.picking}
+          subtitle={t.sh.pickingHint}
+          load={LOAD_SHIPMENTS}
+          onOpen={(id) => onPage({ name: "shipment", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+          testID="shipment"
+          emptyText={t.sh.noShipments}
+        />
+      );
+    case "shipment":
+      return (
+        <ShipmentScreen id={page.id} user={user} onBack={back} onSessionLost={onSessionLost} />
+      );
   }
 }

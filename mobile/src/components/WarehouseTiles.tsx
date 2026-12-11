@@ -8,7 +8,15 @@ import { colors, radius } from "../theme";
 import { SectionHeader, type IconName } from "./ui";
 
 export type WarehousePage =
-  "receipts" | "transfer" | "counts" | "lookup" | "prep" | "production" | "fillPrep" | "filling";
+  | "receipts"
+  | "transfer"
+  | "counts"
+  | "lookup"
+  | "prep"
+  | "production"
+  | "fillPrep"
+  | "filling"
+  | "shipping";
 
 interface Tile {
   page: WarehousePage;
@@ -65,6 +73,11 @@ export function fillingTiles(user: CurrentUser): Tile[] {
   return tiles;
 }
 
+export function salesTiles(user: CurrentUser): Tile[] {
+  if (!can(user, "sales.picking", "change") && !can(user, "sales.shipments", "approve")) return [];
+  return [{ page: "shipping", icon: "car-outline", title: t.sh.picking, hint: t.sh.pickingHint }];
+}
+
 export function productionTiles(user: CurrentUser): Tile[] {
   const tiles: Tile[] = [];
   if (can(user, "production.prep", "change")) {
@@ -93,6 +106,7 @@ export function WarehouseTiles({
       <TileGroup title={t.wh.title} tiles={warehouseTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.pr.title} tiles={productionTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.fl.title} tiles={fillingTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.sh.title} tiles={salesTiles(user)} onOpen={onOpen} />
     </>
   );
 }

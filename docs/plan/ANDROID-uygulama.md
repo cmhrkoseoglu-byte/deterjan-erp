@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A4 yapıldı, A5 yapılıyor. Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A5 yapıldı, A6 yapılıyor. Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -127,7 +127,14 @@ oluşturma, onay ve dolum emrini geri alma web'de; etiket basımı A7'de. Sunucu
 
 ### A6 — Sevkiyat toplama
 
-Sevkiyat toplama ekranı: lot okutma, rezerv denetimi, eksik/fazla uyarısı.
+Onaylanan kapsam (CUMHUR, 2026-12-11): ana sayfada yetkiye göre "Sevkiyat" kutucuğu (Toplama ve
+yükleme: sales.picking Değiştirir ya da sales.shipments Onaylar). Planlanan, toplanan ve yüklenen
+sevkiyatlar; satırlar (sipariş, toplanan, kalan), satır başına öneri (önce rezerve lotlar, sonra
+SKT; müşterinin kalan raf ömrünü karşılamayan lot işaretli), lot okutma ya da öneriden seçme, miktar
+(varsayılan kalan); rezerve olmayan lotta sunucunun istediği gerekçe alanı açılır. Okutulan lotlar
+listelenir, yanlış okutma notla geri alınır; "Yükleme tamam". Sevk onayı (sales.shipments
+Onaylar): araç plakası, şoför adı, taşıyıcı ve "Sevki onayla". Şoför TC kimlik no (KVKK), irsaliye
+PDF'i, sevkiyat planlama ve iptal web'de. Sunucuda değişiklik yok.
 
 ### A7 — Zebra yazıcı
 

@@ -48,6 +48,7 @@ export function OrderList({
   onBack,
   onSessionLost,
   testID,
+  emptyText = t.pr.noOrders,
 }: {
   title: string;
   subtitle: string;
@@ -57,6 +58,7 @@ export function OrderList({
   onBack: () => void;
   onSessionLost: (error: unknown) => void;
   testID: string;
+  emptyText?: string;
 }) {
   const [rows, setRows] = useState<OrderCard[]>([]);
   const [loading, setLoading] = useState(true);
@@ -91,7 +93,7 @@ export function OrderList({
     >
       {error ? <Notice tone="error">{error}</Notice> : null}
       {!loading && !error && rows.length === 0 ? (
-        <Empty icon="file-tray-outline" text={t.pr.noOrders} />
+        <Empty icon="file-tray-outline" text={emptyText} />
       ) : null}
       {rows.map((order) => (
         <Pressable

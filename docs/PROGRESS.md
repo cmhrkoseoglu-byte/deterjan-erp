@@ -2299,3 +2299,18 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Sunucuda değişiklik yok.
 - **Doğrulama:** `mobile` Jest 64/64, ESLint, Prettier, tsc temiz; APK 0.7.0 (versionCode 7).
 
+## 2026-12-11 — Android uygulaması A6: sevkiyat (toplama, yükleme, sevk onayı)
+
+- Ana sayfada yetkiye göre "Sevkiyat" kutucuğu: Toplama ve yükleme (sales.picking Değiştirir ya da
+  sales.shipments Onaylar).
+- Liste: planlanan, toplanan ve yüklenen sevkiyatlar (müşteri, sipariş, tarih, araç). Emir listesi
+  ortak (`OrderList`, boş liste metni parametreli).
+- Sevkiyatta satırlar (sipariş, toplanan, kalan, tamam), müşterinin raf ömrü şartı; satıra dokununca
+  öneri (rezerve lotlar önce, sonra SKT; raf ömrü yetersiz işaretli), okutma ya da seçme, miktar
+  (varsayılan kalan). Rezerve olmayan lotta (`lot_not_reserved`) gerekçe alanı açılır, gerekçeyle
+  yeniden gönderilir. Okutulan lotlar ve notla geri alma; "Yükleme tamam".
+- Sevk onayı (sales.shipments Onaylar): araç plakası, şoför adı, taşıyıcı (değiştiyse önce
+  kaydedilir), "Sevki onayla". Şoför TC kimlik no, irsaliye, planlama ve iptal web'de.
+- Sunucuda değişiklik yok.
+- **Doğrulama:** `mobile` Jest 70/70, ESLint, Prettier, tsc temiz; APK 0.8.0 (versionCode 8).
+
