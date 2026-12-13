@@ -30,6 +30,8 @@ import { ShipmentScreen } from "./screens/sales/ShipmentScreen";
 import { loadShipmentCards } from "./screens/sales/shipments";
 import { BatchScreen } from "./screens/production/BatchScreen";
 import { loadProductionOrders, OrderList } from "./screens/production/OrderList";
+import { DashboardsScreen } from "./screens/manage/DashboardsScreen";
+import { TraceScreen, type TraceLot, type TraceMode } from "./screens/manage/TraceScreen";
 import { PrepOrderScreen } from "./screens/production/PrepOrderScreen";
 import { ProductionOrderScreen } from "./screens/production/ProductionOrderScreen";
 import { CountScreen } from "./screens/warehouse/CountScreen";
@@ -69,7 +71,9 @@ type Page =
   | { name: "fillingOrder"; id: number }
   | { name: "fillRun"; id: number; orderId: number }
   | { name: "shipping" }
-  | { name: "shipment"; id: number };
+  | { name: "shipment"; id: number }
+  | { name: "dashboards" }
+  | { name: "trace"; mode?: TraceMode; lot?: TraceLot };
 
 /** Alt sayfadan geri: belgeden listesine, listeden sekmeye. */
 function parentPage(page: Page): Page | null {
@@ -272,7 +276,11 @@ function AppBody() {
           ) : tab === "tasks" ? (
             <TasksScreen onSessionLost={onSessionLost} />
           ) : tab === "scan" ? (
-            <ScanScreen onSessionLost={onSessionLost} />
+            <ScanScreen
+              user={user}
+              onTrace={(mode, lot) => setPage({ name: "trace", mode, lot })}
+              onSessionLost={onSessionLost}
+            />
           ) : tab === "notifications" ? (
             <NotificationsScreen onSessionLost={onSessionLost} onUnreadChanged={refreshUnread} />
           ) : (
@@ -441,6 +449,19 @@ function WarehouseScreen({
     case "shipment":
       return (
         <ShipmentScreen id={page.id} user={user} onBack={back} onSessionLost={onSessionLost} />
+      );
+    case "dashboards":
+      return <DashboardsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "trace":
+      return (
+        <TraceScreen
+          // Okut ekranından başka bir lotla gelince ekran baştan kurulur.
+          key={`${page.mode ?? ""}-${page.lot?.id ?? ""}`}
+          initialMode={page.mode}
+          initialLot={page.lot}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
       );
   }
 }

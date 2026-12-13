@@ -1,6 +1,7 @@
 // Barkod okutma ve lot sorgulama: /api/v1/inventory/scan/ (web'deki ScanInput ile aynı çözümleme)
 // ve /api/v1/inventory/lots/{id}/ (lot kartı, lokasyon bakiyeleri).
 import { api } from "./client";
+import type { Paginated } from "./types";
 
 export type LotStatus = "QUARANTINE" | "RELEASED" | "REJECTED" | "BLOCKED";
 export type MaterialType = "RAW" | "PACKAGING" | "BULK" | "FINISHED";
@@ -66,4 +67,9 @@ export function scanCode(code: string): Promise<ScanResult> {
 
 export function fetchLot(id: number): Promise<LotDetail> {
   return api.get<LotDetail>(`/inventory/lots/${id}/`);
+}
+
+/** Lot arama (lot no ya da malzeme; web'deki izlenebilirlik lot seçicisi ile aynı). */
+export function searchLots(search: string): Promise<Paginated<ScanLot>> {
+  return api.get<Paginated<ScanLot>>("/inventory/lots/", { search, page_size: 20 });
 }

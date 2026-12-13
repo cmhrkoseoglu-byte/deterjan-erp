@@ -113,3 +113,15 @@ ekler. "Okut" sekmesinde alan odaktayken tetiğe basmak yeterlidir.
 Firebase'in `google-services.json` dosyası `%USERPROFILE%\.inncos-android\` altına konur; derleme
 betiği onu `INNCOS_GOOGLE_SERVICES` ile `app.config.js`'e verir. Dosya yoksa APK bildirimsiz derlenir.
 Sunucu tarafı ve Firebase projesinin açılışı: `docs/KURULUM.md` §15.
+
+## Yönetim ekranları (A10)
+
+Ana sayfadaki "Yönetim" kutucukları yalnız yetkisi olana görünür (asıl denetim sunucudadır):
+
+- **Panolar**: Panolar ve raporlar bölümlerinden birinde Görür olana; web'deki panoların aynısı,
+  dakikada bir ve aşağı çekince yenilenir.
+- **İzlenebilirlik**: İzlenebilirlik: Görür olana; geri / ileri izleme ve geri çağırma
+  simülasyonu. Lot okutulur ya da "Lotu bul" ile aranır. Okut ekranında lot kartının altındaki
+  "Geri izle / İleri izle" aynı ekranı o lotla açar.
+
+Web ekranlarının geri kalanı A11-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).

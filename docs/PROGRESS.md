@@ -2357,3 +2357,19 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   "Güncelleme gerekli" ekranı (girişsiz de), Hesabım'da "Uygulama sürümü"; indirme telefonun
   tarayıcısında.
 - Yayınlama: `mobile/scripts/publish-apk.ps1` (KURULUM §16); sabitleme anlatımı `mobile/README.md`.
+
+## 2026-12-13 — Android uygulaması A10 (1. bölüm): panolar ve izlenebilirlik
+
+- Sahibin kararı: web ekranlarının tamamı A10-A19 paketleriyle uygulamaya (DECISIONS 2026-12-13).
+- Uygulama 0.12.0: ana sayfada "Yönetim" kutucukları. **Panolar**: `/reporting/dashboards/`
+  (rolüne açık panolar) ve pano verisi; yönetim panosunda bekleyen onaylar, dikkat gerektirenler
+  (web'deki kurallar), bugün/hafta üretimi, 14 günlük üretim grafiği, stok değeri, fire ve duruş,
+  birimlerin iş yükü, açık emirler, kritik stok, SKT'si dolan lotlar; depo, laboratuvar, üretim
+  (tanklar) ve sevkiyat panoları; dakikada bir yenilenir. **İzlenebilirlik**: geri / ileri izleme
+  ağacı ve geri çağırma simülasyonu (özet, müşteriler, stok, sevkiyatlar, etkilenen lotlar); lot
+  okutularak ya da aranarak seçilir; Okut ekranındaki lot kartında "Geri izle / İleri izle"
+  (İzlenebilirlik: Görür olana).
+- Ortak: `useLoad` (yükleme, hata, oturum düşmesi, dönemsel yenileme), `formatFixed`,
+  `formatMinutes`, `searchLots`.
+- Sunucu ve web değişmedi.
+- **Doğrulama:** `mobile` Jest 104/104, ESLint, Prettier, tsc temiz; APK 0.12.0 emülatörde açıldı.

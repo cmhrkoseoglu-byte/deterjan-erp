@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A9 yapıldı; sırada A10. Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A9 yapıldı; A10 ilk bölümü (panolar, izlenebilirlik) yapıldı. Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -181,13 +181,38 @@ denetime yazılmaz.
 
 Pano ve özet rakamlar (günlük üretim, dolum, sevkiyat, kritik stok, açık siparişler), bekleyen
 onaylar (QC kararı, reçete, satın alma), stok sorgulama (malzeme/lot bakiyesi, lot geçmişi,
-izlenebilirlik), sipariş ve sevkiyat durumu. Ayrıntılı ekran listesi adım başında onaylatılır.
+izlenebilirlik), sipariş ve sevkiyat durumu.
 
-### A11+ — Web'deki diğer ekranlar
+Yapılan (0.12.0): ana sayfada "Yönetim" kutucukları. **Panolar**: rolüne açık panolar
+(yönetim, depo, laboratuvar, üretim, sevkiyat), web'deki veri ve kurallarla, dakikada bir
+yenilenir; tablolar telefonda satır kartıdır. **İzlenebilirlik**: geri ve ileri izleme, geri
+çağırma simülasyonu; lot okutularak ya da lot no / malzeme aranarak seçilir; Okut ekranındaki
+lot kartında "Geri izle / İleri izle". Sunucuda değişiklik yok.
 
-Web'deki ekranların geri kalanı (ana veriler, reçeteler, kalite, satın alma, bakım, İSG, iadeler,
-izlenebilirlik, raporlar, maliyet, cari hesaplar, personel ve bordro, sistem ayarları) modül modül
-yerel yazılır. Sıra ve her modülün ekranları kendi adımının başında onaylatılır.
+Kalan: onay işlemleri ilgili modülün paketinde (şartlı kabul A11, satın alma A14), sipariş ve
+sevkiyat listeleri A13, geri çağırma Excel/PDF çıktısı A17 (dosyalar telefonda paylaşılır).
+
+### A11-A19 — Web'deki diğer ekranlar
+
+Sahibin kararı (2026-12-13, "tüm ekranları androide aktaralım"): web'deki ekranların tamamı
+aşağıdaki sırayla yerel yazılır; her paket web'deki ekran ve kuralların aynısıdır, ekran listesi
+paket başında ayrıca onaylatılmaz, paket sonunda APK ve özet gösterilir. Yalnız iş kuralı kararı
+gerekirse sorulur.
+
+| Paket | Kapsam |
+|---|---|
+| A11 | Kalite: numune, sonuç girişi, onay/red, şartlı kabul, spesifikasyonlar |
+| A12 | Depo, üretim ve dolum kalanları: lot listesi ve geçmişi, bakiyeler, hareketler, emir oluşturma/onay, ambalaj reçeteleri |
+| A13 | Satış: siparişler, müşteriler, sevkiyat planlama, portal talepleri, iadeler |
+| A14 | Satın alma ve cari hesaplar |
+| A15 | Bakım ve İSG |
+| A16 | Ana veriler ve reçeteler |
+| A17 | Maliyet ve raporlar (Excel/PDF telefonda paylaşılır) |
+| A18 | Personel, puantaj, ücretler, bordro |
+| A19 | Sistem (kullanıcılar, yetkiler, denetim günlüğü, kodlama, yazıcılar) ve yardım |
+
+Taşınmaz: müşteri ve tedarikçi portalı (uygulama yalnız personel içindir) ve Geçiş (Excel'den
+geçiş kontrol) ekranları.
 
 ## 4. İmzalama anahtarı
 

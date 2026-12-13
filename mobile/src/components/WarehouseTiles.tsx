@@ -16,7 +16,9 @@ export type WarehousePage =
   | "production"
   | "fillPrep"
   | "filling"
-  | "shipping";
+  | "shipping"
+  | "dashboards"
+  | "trace";
 
 interface Tile {
   page: WarehousePage;
@@ -78,6 +80,36 @@ export function salesTiles(user: CurrentUser): Tile[] {
   return [{ page: "shipping", icon: "car-outline", title: t.sh.picking, hint: t.sh.pickingHint }];
 }
 
+const DASHBOARD_SECTIONS = [
+  "reporting.management",
+  "reporting.warehouse",
+  "reporting.production",
+  "reporting.lab",
+  "reporting.shipping",
+];
+
+/** Yönetim: panolar (rolüne açık bir pano varsa) ve izlenebilirlik. */
+export function managementTiles(user: CurrentUser): Tile[] {
+  const tiles: Tile[] = [];
+  if (DASHBOARD_SECTIONS.some((key) => can(user, key))) {
+    tiles.push({
+      page: "dashboards",
+      icon: "bar-chart-outline",
+      title: t.mg.dashboards,
+      hint: t.mg.dashboardsHint,
+    });
+  }
+  if (can(user, "traceability.trace")) {
+    tiles.push({
+      page: "trace",
+      icon: "git-network-outline",
+      title: t.mg.trace,
+      hint: t.mg.traceHint,
+    });
+  }
+  return tiles;
+}
+
 export function productionTiles(user: CurrentUser): Tile[] {
   const tiles: Tile[] = [];
   if (can(user, "production.prep", "change")) {
@@ -103,6 +135,7 @@ export function WarehouseTiles({
 }) {
   return (
     <>
+      <TileGroup title={t.mg.title} tiles={managementTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.wh.title} tiles={warehouseTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.pr.title} tiles={productionTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.fl.title} tiles={fillingTiles(user)} onOpen={onOpen} />
