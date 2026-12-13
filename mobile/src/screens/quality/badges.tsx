@@ -1,6 +1,6 @@
 // Kalite rozetleri: numune durumu, karar ve onay durumu (web'deki renklerin karşılığı).
 import { StyleSheet, Text, View } from "react-native";
-import type { ApprovalStatus, DecisionType, SampleStatus } from "../../api/quality";
+import type { ApprovalStatus, DecisionType, SampleStatus, SpecStatus } from "../../api/quality";
 import { t } from "../../strings";
 import { colors, radius } from "../../theme";
 
@@ -53,6 +53,16 @@ const APPROVAL_TONE: Record<ApprovalStatus, Tone> = {
   APPROVED: "accent",
   REFUSED: "danger",
 };
+
+const SPEC_TONE: Record<SpecStatus, Tone> = {
+  DRAFT: "warning",
+  APPROVED: "accent",
+  OBSOLETE: "neutral",
+};
+
+export function SpecStatusBadge({ status }: { status: SpecStatus }) {
+  return <Badge text={q.specStatus[status] ?? status} tone={SPEC_TONE[status]} />;
+}
 
 export function SampleStatusBadge({ status }: { status: SampleStatus }) {
   return <Badge text={q.sampleStatus[status] ?? status} tone={SAMPLE_TONE[status]} />;

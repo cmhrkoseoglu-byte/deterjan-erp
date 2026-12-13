@@ -37,6 +37,9 @@ import { SalesOrderScreen, SalesOrdersScreen } from "./screens/manage/SalesOrder
 import { TraceScreen, type TraceLot, type TraceMode } from "./screens/manage/TraceScreen";
 import { SampleScreen } from "./screens/quality/SampleScreen";
 import { SamplesScreen } from "./screens/quality/SamplesScreen";
+import { SpecScreen } from "./screens/quality/SpecScreen";
+import { SpecsScreen } from "./screens/quality/SpecsScreen";
+import { TestsScreen } from "./screens/quality/TestsScreen";
 import { PrepOrderScreen } from "./screens/production/PrepOrderScreen";
 import { ProductionOrderScreen } from "./screens/production/ProductionOrderScreen";
 import { CountScreen } from "./screens/warehouse/CountScreen";
@@ -85,7 +88,10 @@ type Page =
   | { name: "trace"; mode?: TraceMode; lot?: TraceLot }
   | { name: "samples" }
   /** `fromList`: numune listesinden açıldı (geri listeye); değilse okut ekranına döner. */
-  | { name: "sample"; id: number; fromList?: boolean };
+  | { name: "sample"; id: number; fromList?: boolean }
+  | { name: "specs" }
+  | { name: "spec"; id: number }
+  | { name: "tests" };
 
 /** Alt sayfadan geri: belgeden listesine, listeden sekmeye. */
 function parentPage(page: Page): Page | null {
@@ -101,6 +107,7 @@ function parentPage(page: Page): Page | null {
   if (page.name === "purchaseOrder") return { name: "approvals" };
   if (page.name === "salesOrder") return { name: "salesOrders" };
   if (page.name === "sample" && page.fromList) return { name: "samples" };
+  if (page.name === "spec") return { name: "specs" };
   return null;
 }
 
@@ -515,6 +522,28 @@ function WarehouseScreen({
           onSessionLost={onSessionLost}
         />
       );
+    case "specs":
+      return (
+        <SpecsScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "spec", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "spec":
+      return (
+        <SpecScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onOpen={(id) => onPage({ name: "spec", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "tests":
+      return <TestsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
     case "trace":
       return (
         <TraceScreen

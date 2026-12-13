@@ -21,7 +21,9 @@ export type WarehousePage =
   | "approvals"
   | "salesOrders"
   | "trace"
-  | "samples";
+  | "samples"
+  | "specs"
+  | "tests";
 
 interface Tile {
   page: WarehousePage;
@@ -132,10 +134,24 @@ export function managementTiles(user: CurrentUser): Tile[] {
   return tiles;
 }
 
-/** Kalite: numuneler (kuyruk, sonuç, karar). */
+/** Kalite: numuneler (kuyruk, sonuç, karar), spesifikasyonlar ve test tanımları. */
 export function qualityTiles(user: CurrentUser): Tile[] {
-  if (!can(user, "quality.samples")) return [];
-  return [{ page: "samples", icon: "flask-outline", title: t.qc.samples, hint: t.qc.samplesHint }];
+  const tiles: Tile[] = [];
+  if (can(user, "quality.samples")) {
+    tiles.push({
+      page: "samples",
+      icon: "flask-outline",
+      title: t.qc.samples,
+      hint: t.qc.samplesHint,
+    });
+  }
+  if (can(user, "quality.specs")) {
+    tiles.push(
+      { page: "specs", icon: "options-outline", title: t.qc.specs, hint: t.qc.specsHint },
+      { page: "tests", icon: "beaker-outline", title: t.qc.tests, hint: t.qc.testsHint },
+    );
+  }
+  return tiles;
 }
 
 export function productionTiles(user: CurrentUser): Tile[] {

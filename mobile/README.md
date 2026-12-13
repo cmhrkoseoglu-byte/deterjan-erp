@@ -129,4 +129,12 @@ Ana sayfadaki "Yönetim" kutucukları yalnız yetkisi olana görünür (asıl de
   simülasyonu. Lot okutulur ya da "Lotu bul" ile aranır. Okut ekranında lot kartının altındaki
   "Geri izle / İleri izle" aynı ekranı o lotla açar.
 
-Web ekranlarının geri kalanı A11-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).
+## Kalite ekranları (A11)
+
+- **Numuneler**: Numuneler: Görür olana; kuyruk (Değiştirir), sonuç girişi ve düzeltme
+  (Değiştirir), karar (Onaylar), iptal, şartlı kabul onayı (Şartlı kabul: Onaylar).
+- **Spesifikasyonlar** ve **Test tanımları**: Spesifikasyonlar ve test tanımları: Görür olana;
+  yazma Değiştirir, spesifikasyon onayı Onaylar ister.
+- Okut ekranında lot kartının altında lotun numuneleri; karantinadaki / bloke lota "Numune aç".
+
+Web ekranlarının geri kalanı A12-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).

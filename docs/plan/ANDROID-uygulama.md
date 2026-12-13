@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A10 yapıldı; sırada A11 (kalite). Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A11 yapıldı; sırada A12 (depo, üretim ve dolum kalanları). Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -216,6 +216,17 @@ gerekirse sorulur.
 | A17 | Maliyet ve raporlar (Excel/PDF telefonda paylaşılır) |
 | A18 | Personel, puantaj, ücretler, bordro |
 | A19 | Sistem (kullanıcılar, yetkiler, denetim günlüğü, kodlama, yazıcılar) ve yardım |
+
+**A11 yapıldı (0.14.0):** "Kalite" kutucukları. **Numuneler**: kuyruk (Numuneler: Değiştirir;
+en eski önce, bekleme süresi) ve tüm numuneler (arama, aşama, durum); numunede sınırlarla sonuç
+girişi (sayısal / uygun-değil / metin, sınır dışı önizleme, eksi değer), gerekçeli düzeltme ve eski
+sonuçlar, onaylı spesifikasyonu atama, karar (Onaylar; serbest bırakma lokasyonu, gerekçe, zorunlu
+test eksikken kapalı), iptal ve bekleyen şartlı kabulün onayı. Okut ekranındaki lot kartında lotun
+numuneleri ve karantinadaki / bloke lota numune açma. **Spesifikasyonlar**: süzgeçli liste, yeni
+spesifikasyon, taslakta test satırı ekle / düzenle / kaldır, değişiklik notu, onay, onaylıdan yeni
+sürüm. **Test tanımları**: liste, yeni / düzenle (kod biçimi açıksa kodu sistem verir; kodu sonra
+yalnız admin değiştirir), pasife al / etkinleştir. Analiz sertifikası (PDF) ve lot sayfasındaki
+"Yeniden işleme emri aç" A17 / A12'de.
 
 Taşınmaz: müşteri ve tedarikçi portalı (uygulama yalnız personel içindir) ve Geçiş (Excel'den
 geçiş kontrol) ekranları.

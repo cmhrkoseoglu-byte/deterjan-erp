@@ -2383,3 +2383,14 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   düğmeler web'deki bölüm yetkileriyle görünür; denetim sunucuda.
 - Sunucu ve web değişmedi. A10 tamamlandı; sırada A11 (kalite).
 - **Doğrulama:** `mobile` Jest 111/111, ESLint, Prettier, tsc temiz; APK 0.13.0 emülatörde açıldı.
+
+## 2026-12-14 — Android uygulaması A11: kalite kontrol
+
+- Uygulama 0.14.0, ana sayfada "Kalite" kutucukları (web'deki bölüm yetkileriyle):
+  **Numuneler** (kuyruk ve tüm numuneler; sonuç girişi, gerekçeli düzeltme, spesifikasyon atama,
+  karar, iptal, bekleyen şartlı kabulün onayı), **Spesifikasyonlar** (yeni, taslak satırları,
+  onay, yeni sürüm) ve **Test tanımları** (yeni / düzenle, otomatik kod, pasife al). Okut
+  ekranındaki lot kartına lotun numuneleri ve "Numune aç" eklendi.
+- Sunucu ve web değişmedi; uygulamanın istemcisine DELETE eklendi (spesifikasyon satırı kaldırma).
+- Kalan: analiz sertifikası PDF'i A17'de (dosya paylaşımı), yeniden işleme emri A12'de.
+- **Doğrulama:** `mobile` Jest 131/131, ESLint, Prettier, tsc temiz; APK 0.14.0 emülatörde açıldı.

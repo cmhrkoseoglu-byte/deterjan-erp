@@ -64,7 +64,7 @@ interface RequestOptions {
 }
 
 async function request<T>(
-  method: "GET" | "POST" | "PATCH",
+  method: "GET" | "POST" | "PATCH" | "DELETE",
   path: string,
   options: RequestOptions = {},
   retried = false,
@@ -120,6 +120,7 @@ export const api = {
   get: <T>(path: string, params?: Params) => request<T>("GET", path, { params }),
   post: <T>(path: string, body?: unknown) => request<T>("POST", path, { body }),
   patch: <T>(path: string, body?: unknown) => request<T>("PATCH", path, { body }),
+  delete: (path: string) => request<void>("DELETE", path, {}),
   text: (path: string, params?: Params) => request<string>("GET", path, { params, text: true }),
 };
 

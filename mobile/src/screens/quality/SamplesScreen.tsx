@@ -2,7 +2,7 @@
 // numuneler (arama, aşama ve durum süzgeci). Web'deki Kalite > Numune kuyruğu / Tüm numuneler.
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { can } from "../../access";
 import {
   listSamples,
@@ -21,6 +21,7 @@ import { t } from "../../strings";
 import { colors, radius } from "../../theme";
 import { useLoad } from "../../useLoad";
 import { SampleStatusBadge } from "./badges";
+import { ChipRow } from "./ChipRow";
 
 const q = t.qc;
 
@@ -114,42 +115,6 @@ export function SamplesScreen({
         <Text style={styles.muted}>{q.more(samples.data.count - rows.length)}</Text>
       ) : null}
     </Screen>
-  );
-}
-
-/** Yatay kayan süzgeç: "Tümü" ve değerler. */
-function ChipRow<T extends string>({
-  all,
-  values,
-  labels,
-  value,
-  onChange,
-  testID,
-}: {
-  all: string;
-  values: T[];
-  labels: Record<string, string>;
-  value: T | null;
-  onChange: (value: T | null) => void;
-  testID: string;
-}) {
-  return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}
-    >
-      <Chip label={all} selected={value === null} onPress={() => onChange(null)} testID={testID} />
-      {values.map((item) => (
-        <Chip
-          key={item}
-          label={labels[item] ?? item}
-          selected={value === item}
-          onPress={() => onChange(item)}
-          testID={`${testID}-${item}`}
-        />
-      ))}
-    </ScrollView>
   );
 }
 

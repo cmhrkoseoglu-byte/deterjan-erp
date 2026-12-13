@@ -176,3 +176,152 @@ export function decide(
 export function cancelSample(id: number, reason: string): Promise<SampleDetail> {
   return api.post(`/quality/samples/${id}/cancel/`, { reason });
 }
+
+// --- spesifikasyon ve test tanımı ----------------------------------------------------------
+
+export type SpecStatus = "DRAFT" | "APPROVED" | "OBSOLETE";
+export const SPEC_STATUSES: SpecStatus[] = ["DRAFT", "APPROVED", "OBSOLETE"];
+
+export interface Specification {
+  id: number;
+  material: number;
+  material_code: string;
+  material_name: string;
+  sample_stage: SampleStage;
+  sample_stage_display: string;
+  version_no: number;
+  status: SpecStatus;
+  status_display: string;
+  change_note: string;
+  copied_from_no: number | null;
+  approved_by_name: string | null;
+  approved_at: string | null;
+  created_at: string;
+  line_count: number | null;
+}
+
+export interface SpecificationDetail extends Specification {
+  lines: SpecLine[];
+  is_editable: boolean;
+}
+
+export interface SpecLinePayload {
+  test: number | null;
+  min_value: string | null;
+  max_value: string | null;
+  target_value: string | null;
+  text_expected: string;
+  is_mandatory: boolean;
+}
+
+export interface TestDefinition {
+  id: number;
+  code: string;
+  name: string;
+  result_type: ResultType;
+  result_type_display: string;
+  unit: string;
+  method: string;
+  decimal_places: number;
+  is_active: boolean;
+}
+
+export interface TestDefinitionPayload {
+  code?: string;
+  name: string;
+  result_type: ResultType;
+  unit: string;
+  method: string;
+  decimal_places: number;
+}
+
+export interface MaterialPick {
+  id: number;
+  code: string;
+  name: string;
+}
+
+/** Yeni kayıtta sıradaki kod: biçim etkinse kodu sistem verir (web'deki öneriyle aynı). */
+export interface CodeSuggestion {
+  active: boolean;
+  code: string | null;
+}
+
+export function listSpecifications(params: {
+  search?: string;
+  stage?: SampleStage | null;
+  status?: SpecStatus | null;
+}): Promise<Paginated<Specification>> {
+  return api.get("/quality/specifications/", {
+    search: params.search || undefined,
+    sample_stage: params.stage ?? undefined,
+    status: params.status ?? undefined,
+    page_size: PAGE_SIZE,
+  });
+}
+
+export function getSpecification(id: number): Promise<SpecificationDetail> {
+  return api.get(`/quality/specifications/${id}/`);
+}
+
+export function createSpecification(payload: {
+  material: number;
+  sample_stage: SampleStage;
+  change_note: string;
+}): Promise<SpecificationDetail> {
+  return api.post("/quality/specifications/", payload);
+}
+
+export function updateSpecification(id: number, changeNote: string): Promise<SpecificationDetail> {
+  return api.patch(`/quality/specifications/${id}/`, { change_note: changeNote });
+}
+
+export function copySpecification(id: number): Promise<SpecificationDetail> {
+  return api.post(`/quality/specifications/${id}/copy/`, { change_note: "" });
+}
+
+export function approveSpecification(id: number): Promise<SpecificationDetail> {
+  return api.post(`/quality/specifications/${id}/approve/`);
+}
+
+export function addSpecLine(specId: number, payload: SpecLinePayload): Promise<SpecLine> {
+  return api.post(`/quality/specifications/${specId}/lines/`, payload);
+}
+
+export function updateSpecLine(id: number, payload: SpecLinePayload): Promise<SpecLine> {
+  return api.patch(`/quality/specification-lines/${id}/`, payload);
+}
+
+export function removeSpecLine(id: number): Promise<void> {
+  return api.delete(`/quality/specification-lines/${id}/`);
+}
+
+export function searchMaterials(search: string): Promise<Paginated<MaterialPick>> {
+  return api.get("/masterdata/materials/", { search, is_active: true, page_size: 30 });
+}
+
+export function listTests(params: {
+  search?: string;
+  active?: boolean;
+}): Promise<Paginated<TestDefinition>> {
+  return api.get("/quality/tests/", {
+    search: params.search || undefined,
+    is_active: params.active,
+    page_size: PAGE_SIZE,
+  });
+}
+
+export function saveTest(
+  id: number | null,
+  payload: TestDefinitionPayload,
+): Promise<TestDefinition> {
+  return id ? api.patch(`/quality/tests/${id}/`, payload) : api.post("/quality/tests/", payload);
+}
+
+export function setTestActive(id: number, active: boolean): Promise<TestDefinition> {
+  return api.post(`/quality/tests/${id}/${active ? "activate" : "deactivate"}/`);
+}
+
+export function suggestTestCode(): Promise<CodeSuggestion> {
+  return api.get("/coding/suggest/quality.testdefinition/");
+}
