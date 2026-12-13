@@ -61,8 +61,39 @@ yoksa güncelleme kurulmaz).
 4. Inncos ERP'yi açın, ERP kullanıcı adı ve şifrenizle girin. İki aşamalı doğrulama açıksa
    doğrulayıcı uygulamadaki kodu girin.
 
+İlk kurulum için en kolay yol: cihazın tarayıcısında ERP'ye girip sağ üstteki kullanıcı menüsünden
+**"Android uygulamasını indir"**; inen dosyaya dokunup kurun.
+
 Güncelleme: aynı anahtarla imzalı, daha yüksek `versionCode`'lu APK aynı yolla kurulur; uygulama
 verisi (oturum) korunur. Farklı anahtarla imzalı APK eskisinin üzerine kurulamaz.
+
+## Dağıtım ve güncelleme (A9)
+
+- Yeni sürüm: `app.json`'da `version` ve `android.versionCode` artırılır, `build-apk.ps1` ile
+  derlenir, `publish-apk.ps1` ile sunucuda yayınlanır (`docs/KURULUM.md` §16).
+- Uygulama açılışta ve öne gelince (en çok 10 dakikada bir) sunucudaki sürüme bakar. Yeni sürüm
+  varsa ana sayfada **"Yeni sürüm var"** şeridi ve Hesabım'da "Uygulama sürümü" bölümünde indirme
+  düğmesi çıkar. Kurulu sürüm sunucudaki en düşük sürümün altındaysa giriş sonrası yalnız
+  **"Güncelleme gerekli"** ekranı görünür.
+- "Yeni sürümü indir" sunucudan 10 dakikalık bir bağlantı alır ve telefonun tarayıcısında açar;
+  indirme bitince bildirimden dosyaya dokunulur, Android kurulumu sorar (ilk seferde tarayıcıya
+  "bilinmeyen uygulamaları yükleme" izni verilir).
+
+## Saha tableti ve el terminalinde sabitleme
+
+Uygulamanın cihazda tek başına açık kalması için uygulamada ayrı kod yoktur; Android'in kendi
+araçları kullanılır:
+
+- **Ekran sabitleme (her Android):** Ayarlar → Güvenlik → Diğer güvenlik ayarları → **Uygulama
+  sabitleme** açık, "Sabitlemeyi kaldırmadan önce PIN iste" açık. Inncos ERP açıkken Son
+  uygulamalar → uygulama simgesi → **Sabitle**. Çıkmak için Geri + Son uygulamalar basılı tutulup
+  PIN girilir.
+- **Zebra el terminali:** Zebra'nın kilitli modu (StageNow / Enterprise Home Screen) ile yalnız
+  Inncos ERP'ye izin veren profil kurulur; DataWedge profili (yukarıda) değişmez.
+- **Ortak tablet:** her vardiyada kişi kendi hesabıyla girer ve çıkışta "Çıkış" yapar; anlık
+  bildirim yalnız cihaza son giriş yapana gider. Web'deki "saha tableti" işareti (kısa hareketsizlik
+  süresi) tarayıcı çerezi olduğundan uygulamaya geçmez; uygulama sunucudaki hareketsizlik süresini
+  kullanır.
 
 ## El terminali ayarı (barkod okuyucu)
 

@@ -2345,3 +2345,14 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Kurulum: KURULUM §15 (Firebase projesi, sunucuda `secrets/fcm.json`, `.env.prod`).
 - **Doğrulama:** `mobile` Jest 84/84, ESLint, Prettier, tsc temiz; backend workflow + yetki
   sözleşmesi 319 yeşil, ruff ve mypy temiz. Firebase dosyaları gelmeden gerçek bildirim denenmedi.
+
+## 2026-12-13 — Android uygulaması A9: dağıtım ve güncelleme
+
+- Backend: `core.mobile_app` (yayın bilgisi, imzalı indirme jetonu), `publish_mobile_app` komutu,
+  `/api/v1/site/` yanıtında `mobile_app`, `POST /api/v1/mobile-app/link/` (giriş yapan personel) ve
+  `GET /api/v1/mobile-app/download/?token=` (10 dakikalık jetonla). Yetki sözleşmesi: iki uç nokta
+  izin listesine (DECISIONS 2026-12-13). Göç yok.
+- Web: kullanıcı menüsünde "Android uygulamasını indir (<sürüm>)" (yayınlanmış sürüm varsa).
+- Uygulama 0.11.0: açılışta/öne gelince sürüm denetimi, ana sayfada "Yeni sürüm var" şeridi,
+  "Güncelleme gerekli" ekranı, Hesabım'da "Uygulama sürümü"; indirme telefonun tarayıcısında.
+- Yayınlama: `mobile/scripts/publish-apk.ps1` (KURULUM §16); sabitleme anlatımı `mobile/README.md`.

@@ -277,6 +277,23 @@ export const t = {
     readOnly: (status: string) => `Parti ${status.toLocaleLowerCase("tr")}; değiştirilemez.`,
     variance: (pct: string) => `Bulk sapması %${pct}`,
   },
+  update: {
+    availableTitle: (version: string) => `Yeni sürüm var: ${version}`,
+    availableText: (current: string) =>
+      `Kurulu sürüm ${current}. Yeni sürümü indirip mevcut uygulamanın üstüne kurun.`,
+    download: "Yeni sürümü indir",
+    sectionTitle: "Uygulama sürümü",
+    installed: (version: string) => `Kurulu sürüm: ${version}`,
+    latest: (version: string) => `Son sürüm: ${version}`,
+    noRelease: "Sunucuda yayınlanmış sürüm bilgisi yok.",
+    upToDate: "Uygulama güncel.",
+    requiredTitle: "Güncelleme gerekli",
+    requiredText: (current: string, latest: string) =>
+      `Kurulu sürüm (${current}) artık desteklenmiyor. Devam etmek için ${latest} sürümünü kurun.`,
+    installHint:
+      "İndirme bitince bildirimden dosyaya dokunun; Android kurulumu sorar. Verileriniz silinmez, yalnız yeniden giriş yaparsınız.",
+    loginNotice: "Bu sürüm artık desteklenmiyor. Giriş yaptıktan sonra yeni sürümü indirip kurun.",
+  },
   push: {
     title: "Anlık bildirimler",
     on: "Açık: görev ve bildirimler uygulama kapalıyken de bu cihaza gelir. Bildirimde yalnız başlık görünür.",

@@ -52,6 +52,7 @@ export const tr = {
     roles: "Roller",
     security: "Güvenlik",
     myAccess: "Yetkilerim",
+    androidApp: (version: string) => `Android uygulamasını indir (${version})`,
     nightTheme: "Gece temasına geç",
     dayTheme: "Gündüz temasına geç",
     search: "Lot ya da belge no ara",

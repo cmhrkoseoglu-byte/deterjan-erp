@@ -3510,3 +3510,25 @@ değiştirme zorunlu, yalnızca admin):
   `FCM_SERVICE_ACCOUNT_FILE` boşsa anlık bildirim kapalıdır, uygulama bildirimleri açılınca görür.
 - **Gönderim:** bildirim kaydı commit edildikten sonra Celery işi (`workflow.send_push`) gönderir;
   Firebase'e ulaşılamaması bildirimi ya da ana işlemi etkilemez (günlüğe yazılır).
+
+## 2026-12-13 — Android uygulamasının dağıtımı ve güncellemesi (A9)
+
+- **Karar (CUMHUR, A9 planı onayı):** imzalı APK sunucuda saklanır (`MEDIA_ROOT/mobile/`, yalnız
+  son sürüm; göç yok). Yayınlamayı `publish_mobile_app` yönetim komutu yapar; derleme bilgisayarından
+  `mobile/scripts/publish-apk.ps1` ile tek komut (KURULUM §16). Sürüm ve sürüm kodu yayındakinden
+  büyük olmalıdır; en düşük sürüm verilmezse korunur.
+- **Sürüm bilgisi:** `/api/v1/site/` (giriş öncesi de açık) `mobile_app` alanında son ve en düşük
+  sürümü verir. Uygulama açılışta ve öne gelince (en çok 10 dakikada bir) bakar: eskiyse ana sayfada
+  "Yeni sürüm var" şeridi, en düşük sürümün altındaysa giriş sonrası yalnız "Güncelleme gerekli"
+  ekranı (indir ya da çıkış). Giriş ekranı desteklenmeyen sürümü uyarır.
+- **İndirme:** giriş yapan personel `POST /api/v1/mobile-app/link/` ile kişiye bağlı, 10 dakika
+  geçerli imzalı bir bağlantı alır; uygulama onu telefonun tarayıcısında açar, böylece uygulamaya
+  "paket kurma" izni gerekmez. `GET /api/v1/mobile-app/download/?token=` oturumsuz açıktır ama
+  yalnız geçerli jetonla, aktif personel hesabına dosya verir (aksi 404); portal hesapları bağlantı
+  alamaz. Web'de kullanıcı menüsünde "Android uygulamasını indir" aynı yolla ilk kurulumu sağlar.
+  Yetki sözleşmesine "yeni uç nokta: Android uygulamasının dağıtımı" kaydı bu onayla eklendi.
+- **Denetim:** yayınlama dosya işlemidir (modeli yok), sunucu günlüğüne yazılır; indirme de
+  günlüğe kullanıcı numarasıyla düşer. APK media yedeğine girer (yalnız son sürüm tutulur).
+- **Sabitleme:** saha tableti ve el terminalinde uygulamanın tek başına açık kalması Android ekran
+  sabitleme ya da Zebra'nın kilitli moduyla sağlanır (`mobile/README.md`); uygulamada ayrı kiosk
+  kodu yoktur.

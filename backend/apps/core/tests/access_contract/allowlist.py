@@ -257,6 +257,13 @@ _OVERDUE = "yeni bildirim: geciken teslim (DECISIONS 2026-11-19)"
 _PUSH_DEVICE = "yeni uç nokta: anlık bildirim cihazı (DECISIONS 2026-12-11)"
 _PUSH_DEVICE_MODEL = "yeni model: anlık bildirim cihazı (DECISIONS 2026-12-11)"
 _PUSH_DEVICE_PATH = "* /api/v1/workflow/push-devices/*"
+# Plan dışı yeni uç noktalar: Android uygulamasının dağıtımı (docs/plan/ANDROID-uygulama.md A9;
+# DECISIONS 2026-12-13). Bağlantıyı giriş yapan personel alır; indirme, telefonun tarayıcısı
+# oturumsuz açtığı için herkese açıktır ama yalnız kişiye bağlı, 10 dakikalık imzalı jetonla
+# dosya verir (jetonsuz istek 404).
+_MOBILE_APP = "yeni uç nokta: Android uygulamasının dağıtımı (DECISIONS 2026-12-13)"
+_MOBILE_APP_LINK = "* /api/v1/mobile-app/link/"
+_MOBILE_APP_DOWNLOAD = "* /api/v1/mobile-app/download/"
 _OVERDUE_NOTIFIED = "notify sales_orders_overdue: notified"
 _OVERDUE_ACTOR = "notify sales_orders_overdue: notified as actor"
 _OVERDUE_RECIPIENTS = ("yonetim", "sevkiyat", "depo+sevkiyat")
@@ -629,6 +636,25 @@ ALLOWED: tuple[Allowed, ...] = (
         _PUSH_DEVICE,
         "endpoints",
         {_PUSH_DEVICE_PATH: _SIGNED_IN_PERSONAS},
+        step=9,
+        old=MISSING,
+        new="allow",
+    ),
+    *_cells(
+        _MOBILE_APP,
+        "endpoints",
+        {_MOBILE_APP_LINK: _SIGNED_OUT},
+        step=9,
+        old=MISSING,
+        new="401",
+    ),
+    *_cells(
+        _MOBILE_APP,
+        "endpoints",
+        {
+            _MOBILE_APP_LINK: _SIGNED_IN_PERSONAS,
+            _MOBILE_APP_DOWNLOAD: (*_SIGNED_OUT, *_SIGNED_IN_PERSONAS),
+        },
         step=9,
         old=MISSING,
         new="allow",

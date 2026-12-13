@@ -15,6 +15,7 @@ import type { CurrentUser, OtpSetup, SecurityStatus } from "../api/types";
 import { PrinterField, useRememberedPrinter } from "../components/PrintAction";
 import { Screen } from "../components/Screen";
 import { Button, Card, Field, Notice, SectionHeader, Success } from "../components/ui";
+import { UpdateSection } from "../components/UpdateViews";
 import { APP_VERSION } from "../config";
 import { printTest } from "../printing/printers";
 import { disablePush, enablePush, pushStatus, type PushState } from "../push/push";
@@ -110,6 +111,7 @@ export function AccountScreen({
 
       {!forced ? <PushSection /> : null}
       {!forced ? <PrinterSection /> : null}
+      {!forced ? <UpdateSection /> : null}
 
       <Button
         title={t.account.logout}

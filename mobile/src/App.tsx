@@ -14,6 +14,8 @@ import { Button, Glow, Notice } from "./components/ui";
 import { AccountScreen } from "./screens/AccountScreen";
 import { HomeScreen } from "./screens/HomeScreen";
 import { LoginScreen } from "./screens/LoginScreen";
+import { UpdateRequiredScreen } from "./components/UpdateViews";
+import { UpdateProvider, useUpdate } from "./update";
 import { NotificationsScreen } from "./screens/NotificationsScreen";
 import { ScanScreen } from "./screens/ScanScreen";
 import { TasksScreen } from "./screens/TasksScreen";
@@ -109,6 +111,15 @@ async function resolveSession(): Promise<State> {
 }
 
 export default function App() {
+  return (
+    <UpdateProvider>
+      <AppBody />
+    </UpdateProvider>
+  );
+}
+
+function AppBody() {
+  const update = useUpdate();
   const [state, setState] = useState<State>({ kind: "loading" });
   const [unread, setUnread] = useState(0);
 
@@ -222,13 +233,22 @@ export default function App() {
       );
       break;
     case "signedOut":
-      body = <LoginScreen notice={state.notice} onSignedIn={(user) => setState(signedIn(user))} />;
+      body = (
+        <LoginScreen
+          notice={state.notice ?? (update.status === "required" ? t.update.loginNotice : undefined)}
+          onSignedIn={(user) => setState(signedIn(user))}
+        />
+      );
       break;
     case "signedIn": {
       const { user } = state;
       // Geçici şifre ya da zorunlu 2FA kurulumu: yalnız Hesabım, menü yok (sunucu da diğer
       // uç noktaları 403 ile kapatır).
       const forced = user.password_change_required || user.otp_setup_required;
+      if (update.status === "required") {
+        body = <UpdateRequiredScreen onLogout={onLogout} />;
+        break;
+      }
       const tab: Tab = forced ? "account" : state.tab;
       const page = state.page;
       body = (

@@ -563,3 +563,35 @@ Messaging yapar; bildirimde yalnız başlık gider (metin ve kişisel veri gönd
 
 Hizmet hesabı anahtarı değiştirilirse (bölüm 10) Firebase'de eskisi silinir, yenisi aynı yere konup
 worker yeniden başlatılır.
+
+## 16. Android uygulamasını yayınlama ve güncelleme
+
+Uygulama yeni sürümü sunucudan alır (A9). Yayınlanan sürüm `media` biriminde
+(`/app/media/mobile/`) durur; yalnız son APK tutulur.
+
+1. **Derleme:** `mobile/app.json`'da `version` ve `android.versionCode` artırılır, APK derlenir
+   (`mobile\scripts\build-apk.ps1`, çıktı `mobile\dist\inncos-erp-<sürüm>.apk`).
+2. **Yayınlama** (derleme bilgisayarından):
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File mobile\scripts\publish-apk.ps1 `
+       -SshTarget root@<sunucu> -SshPort <port> -SshKey <anahtar> [-MinVersion 0.11.0]
+   ```
+
+   Betik APK'yı sunucuya kopyalar ve `publish_mobile_app` komutunu çalıştırır. Sunucuda elle:
+
+   ```bash
+   scripts/prod-compose.sh cp inncos-erp-0.11.0.apk backend:/tmp/app.apk
+   scripts/prod-compose.sh exec -T backend python manage.py publish_mobile_app /tmp/app.apk \
+       --app-version 0.11.0 --version-code 12 [--min-version 0.11.0]
+   ```
+
+3. **En düşük sürüm:** `--min-version` verilirse bunun altındaki uygulamalar giriş sonrası yalnız
+   "Güncelleme gerekli" ekranını gösterir (sunucuda uyumsuz bir değişiklik varsa kullanılır).
+   Verilmezse yayındaki korunur.
+4. **Kontrol:** `curl https://<alan adı>/api/v1/site/` yanıtında `mobile_app.latest_version` yeni
+   sürümü göstermeli. Web'de kullanıcı menüsünde "Android uygulamasını indir (<sürüm>)" görünür;
+   eski uygulamada ana sayfada "Yeni sürüm var" şeridi çıkar (en geç 10 dakika ya da yeniden açılış).
+
+İndirme bağlantısı kişiye bağlıdır ve 10 dakika geçerlidir; bağlantı paylaşılsa da süresi dolunca
+çalışmaz. Pasif ya da portal hesabına APK verilmez.

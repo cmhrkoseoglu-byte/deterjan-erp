@@ -1,17 +1,20 @@
+import logging
 from typing import Any
+from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth import password_validation
 from django.db.models import Count, Exists, IntegerField, OuterRef, QuerySet, Subquery
 from django.db.models.functions import Coalesce
 from django.http import FileResponse, HttpRequest, HttpResponse, JsonResponse
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import defaults
 from django.views.csrf import csrf_failure as django_csrf_failure
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import generics, mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
@@ -21,7 +24,16 @@ from rest_framework.response import Response
 from rest_framework.throttling import BaseThrottle
 from rest_framework.views import APIView
 
-from apps.core import access_report, audit_filter, health, ratelimit, records, security, services
+from apps.core import (
+    access_report,
+    audit_filter,
+    health,
+    mobile_app,
+    ratelimit,
+    records,
+    security,
+    services,
+)
 from apps.core.access import AUDIT_LOG
 from apps.core.api.filters import AuditLogFilter, UserFilter
 from apps.core.api.serializers import (
@@ -36,6 +48,7 @@ from apps.core.api.serializers import (
     IssuedPasswordSerializer,
     LoginSerializer,
     MeSerializer,
+    MobileAppLinkSerializer,
     OtpCodeSerializer,
     OtpSetupSerializer,
     PasswordChangeSerializer,
@@ -116,6 +129,7 @@ class LoginRateThrottle(BaseThrottle):
 # oturumsuz çağrılabilir; kimlik doğrulaması olmayan uçta yalnız oturumsuz.
 OPTIONAL_AUTH: Any = [{"cookieAuth": []}, {}]
 NO_AUTH: Any = [{}]
+logger = logging.getLogger(__name__)
 
 
 class HealthView(APIView):
@@ -145,7 +159,63 @@ class SiteInfoView(APIView):
 
     @extend_schema(responses={200: SiteInfoSerializer}, auth=NO_AUTH)
     def get(self, request: Request) -> Response:
-        return Response({"training_mode": bool(settings.TRAINING_MODE)})
+        return Response(
+            {
+                "training_mode": bool(settings.TRAINING_MODE),
+                "mobile_app": mobile_app.site_info(),
+            }
+        )
+
+
+class MobileAppLinkView(APIView):
+    """Android uygulamasını indirmek için 10 dakikalık bağlantı (uygulama ve web kullanır)."""
+
+    permission_classes = [SignedIn("personelin kendi indirme bağlantısı")]
+
+    @extend_schema(request=None, responses={200: MobileAppLinkSerializer})
+    def post(self, request: Request) -> Response:
+        release = mobile_app.current_release()
+        token = mobile_app.download_token(_actor(request))
+        url = reverse("core:mobile-app-download") + "?" + urlencode({"token": token})
+        return Response(
+            {
+                "url": url,
+                "expires_in": mobile_app.DOWNLOAD_MAX_AGE,
+                "version": release["version"] if release else "",
+            }
+        )
+
+
+class MobileAppDownloadView(APIView):
+    """İmzalı bağlantıyla APK'yı verir: telefonun tarayıcısı oturumsuz açar, jeton kişiye bağlı
+    ve 10 dakika geçerlidir."""
+
+    authentication_classes: list = []
+    permission_classes = [Public("imzalı, 10 dakikalık indirme bağlantısı")]
+
+    @extend_schema(
+        parameters=[OpenApiParameter("token", str, required=True)],
+        responses={(200, "application/vnd.android.package-archive"): OpenApiTypes.BINARY},
+        auth=NO_AUTH,
+    )
+    def get(self, request: Request) -> FileResponse:
+        user = mobile_app.user_for_token(request.query_params.get("token", ""))
+        if user is None:
+            raise NotFound("İndirme bağlantısının süresi dolmuş ya da geçersiz.")
+        release = mobile_app.current_release()
+        if release is None:
+            raise NotFound("Yayınlanmış uygulama yok.")
+        handle = (mobile_app.release_dir() / release["file"]).open("rb")
+        logger.info("Android uygulaması indirildi: %s, kullanıcı %s", release["version"], user.pk)
+        response = FileResponse(
+            handle,
+            as_attachment=True,
+            filename=release["file"],
+            content_type="application/vnd.android.package-archive",
+        )
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Cache-Control"] = "no-store"
+        return response
 
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")

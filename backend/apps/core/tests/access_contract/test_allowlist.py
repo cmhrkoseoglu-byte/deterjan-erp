@@ -72,6 +72,7 @@ PLANNED_ITEMS: dict[str, frozenset[int]] = {
     "yeni model: portal sipariş talebi (DECISIONS 2026-11-20)": frozenset({9}),
     "yeni model ve bildirim: portal e-postası (DECISIONS 2026-11-20)": frozenset({9}),
     "yeni uç nokta: anlık bildirim cihazı (DECISIONS 2026-12-11)": frozenset({9}),
+    "yeni uç nokta: Android uygulamasının dağıtımı (DECISIONS 2026-12-13)": frozenset({9}),
     "yeni model: anlık bildirim cihazı (DECISIONS 2026-12-11)": frozenset({9}),
 }
 _ITEM = re.compile(r"^§8 madde (\d+)\b")
