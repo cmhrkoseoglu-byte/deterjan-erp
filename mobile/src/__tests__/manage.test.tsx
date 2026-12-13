@@ -5,7 +5,10 @@ import type { ManagementDashboard, ShippingDashboard, WarehouseDashboard } from 
 import type { BackwardNode, ForwardNode, RecallResult } from "../api/traceability";
 import type { CurrentUser } from "../api/types";
 import { managementTiles } from "../components/WarehouseTiles";
+import { ApprovalsScreen } from "../screens/manage/ApprovalsScreen";
 import { DashboardsScreen } from "../screens/manage/DashboardsScreen";
+import { PurchaseApprovalScreen } from "../screens/manage/PurchaseApprovalScreen";
+import { SalesOrderScreen, SalesOrdersScreen } from "../screens/manage/SalesOrdersScreen";
 import { attentionItems, waitText } from "../screens/manage/DashboardViews";
 import { TraceScreen } from "../screens/manage/TraceScreen";
 import { t } from "../strings";
@@ -116,6 +119,13 @@ describe("Yönetim kutucukları", () => {
     expect(managementTiles(user({ "traceability.trace": "v" })).map((t) => t.page)).toEqual([
       "trace",
     ]);
+    // Şartlı kabulü yalnız gören onay kutucuğunu görmez; onaylayan görür.
+    expect(managementTiles(user({ "quality.conditional": "v" }))).toEqual([]);
+    expect(
+      managementTiles(user({ "purchasing.over_limit": "va", "sales.orders": "v" })).map(
+        (t) => t.page,
+      ),
+    ).toEqual(["approvals", "salesOrders"]);
   });
 });
 
@@ -460,5 +470,296 @@ describe("İzlenebilirlik", () => {
     await fireEvent.changeText(screen.getByTestId("trace-lot"), "L1");
     await fireEvent(screen.getByTestId("trace-lot"), "submitEditing");
     expect(await screen.findByText(t.wh.notLot)).toBeTruthy();
+  });
+});
+
+const decision = {
+  id: 4,
+  sample: 8,
+  sample_number: "NM-2026-00008",
+  lot_no: "HM-2026-0042",
+  material_code: "HM-LAS",
+  material_name: "LABSA",
+  decision: "CONDITIONAL_RELEASE",
+  decision_display: "Şartlı kabul",
+  reason: "pH sınırda",
+  decided_by_name: "Lab Kullanıcı",
+  decided_at: "2026-12-13T09:00:00+03:00",
+  release_location: null,
+  release_location_code: null,
+  approval_status: "PENDING",
+  approval_status_display: "Onay bekliyor",
+  approved_by_name: null,
+  approved_at: null,
+  approval_note: "",
+};
+
+const purchase = {
+  id: 6,
+  number: "SA-2026-00006",
+  status: "PENDING_APPROVAL",
+  status_display: "Yönetim onayında",
+  supplier: 4,
+  supplier_code: "T-004",
+  supplier_name: "Kimya A.Ş.",
+  order_date: "2026-12-12",
+  currency: "TRY",
+  notes: "",
+  total: "48000.00",
+  total_try: "48000.00",
+  expected_date: "2026-12-20",
+  approval_total_try: "48000.00",
+  approval_limit_try: "25000.00",
+  created_at: "2026-12-12T10:00:00+03:00",
+  created_by_name: "Satın alma",
+};
+
+const page = <T,>(results: T[]) => ({ count: results.length, next: null, previous: null, results });
+
+describe("Onaylar", () => {
+  it("şartlı kabulü reddederken not ister, onaylar ve listeyi yeniler", async () => {
+    const { calls } = mockServer({
+      "GET /quality/decisions/": [
+        { status: 200, body: page([decision]) },
+        { status: 200, body: page([]) },
+      ],
+      "POST /quality/decisions/4/review/": { status: 200, body: decision },
+    });
+    await render(
+      wrap(
+        <ApprovalsScreen
+          user={user({ "quality.conditional": "va" })}
+          onOpenOrder={jest.fn()}
+          onBack={jest.fn()}
+          onSessionLost={jest.fn()}
+        />,
+      ),
+    );
+    expect(await screen.findByText("Gerekçe: pH sınırda")).toBeTruthy();
+    // Satın alma onayı yetkisi yok: sipariş bölümü görünmez, istek de gitmez.
+    expect(screen.queryByText("Yönetim onayındaki satın alma siparişleri")).toBeNull();
+
+    await fireEvent.press(screen.getByTestId("refuse-4"));
+    expect(screen.getByText("Ret nedeni (zorunlu)")).toBeTruthy();
+    expect(screen.getByTestId("review-confirm").props.accessibilityState.disabled).toBe(true);
+    await fireEvent.changeText(screen.getByTestId("review-note"), "Tekrar ölçülsün");
+    await fireEvent.press(screen.getByTestId("review-confirm"));
+    expect(await screen.findByText("Karar işlendi.")).toBeTruthy();
+    expect(await screen.findByText("Onay bekleyen şartlı kabul yok.")).toBeTruthy();
+    const review = calls.find((c) => c.method === "POST");
+    expect(review?.body).toEqual({ approve: false, note: "Tekrar ölçülsün" });
+    expect(calls.some((c) => c.url.includes("/purchasing/"))).toBe(false);
+  });
+
+  it("şartlı kabulü yalnız gören onay düğmesi görmez", async () => {
+    mockServer({ "GET /quality/decisions/": { status: 200, body: page([decision]) } });
+    await render(
+      wrap(
+        <ApprovalsScreen
+          user={user({ "quality.conditional": "v" })}
+          onOpenOrder={jest.fn()}
+          onBack={jest.fn()}
+          onSessionLost={jest.fn()}
+        />,
+      ),
+    );
+    expect(await screen.findByTestId("decision-4")).toBeTruthy();
+    expect(screen.queryByTestId("approve-4")).toBeNull();
+  });
+
+  it("yönetim onayındaki siparişleri listeler ve açar", async () => {
+    mockServer({ "GET /purchasing/orders/": { status: 200, body: page([purchase]) } });
+    const onOpenOrder = jest.fn();
+    await render(
+      wrap(
+        <ApprovalsScreen
+          user={user({ "purchasing.over_limit": "va" })}
+          onOpenOrder={onOpenOrder}
+          onBack={jest.fn()}
+          onSessionLost={jest.fn()}
+        />,
+      ),
+    );
+    expect(await screen.findByText("Tutar: 48.000,00 TL")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("purchase-6"));
+    expect(onOpenOrder).toHaveBeenCalledWith(6);
+  });
+
+  it("siparişi onaylar; taslağa geri göndermede gerekçe ister", async () => {
+    const detail = {
+      ...purchase,
+      can_approve: true,
+      lines: [
+        {
+          id: 1,
+          line_no: 1,
+          material_code: "HM-LAS",
+          material_name: "LABSA",
+          quantity: "2000.0000",
+          unit_code: "KG",
+          unit_price: "24.00",
+          line_total: "48000.00",
+          expected_date: "2026-12-20",
+        },
+      ],
+    };
+    const { calls } = mockServer({
+      "GET /purchasing/orders/6/": [
+        { status: 200, body: detail },
+        { status: 200, body: { ...detail, status: "APPROVED", status_display: "Onaylandı" } },
+      ],
+      "POST /purchasing/orders/6/approve/": { status: 200, body: detail },
+    });
+    await render(
+      wrap(
+        <PurchaseApprovalScreen
+          id={6}
+          user={user({ "purchasing.over_limit": "va" })}
+          onBack={jest.fn()}
+          onSessionLost={jest.fn()}
+        />,
+      ),
+    );
+    expect(await screen.findByText("Onay tutarı 48.000,00 TL · limit 25.000,00 TL")).toBeTruthy();
+    expect(screen.getByText("Miktar: 2.000 KG")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("po-return"));
+    expect(screen.getByTestId("po-return-confirm").props.accessibilityState.disabled).toBe(true);
+    await fireEvent.press(screen.getByTestId("po-approve"));
+    expect(
+      screen.getByText("Sipariş onaylanacak (tutar 48.000,00 TL). Devam edilsin mi?"),
+    ).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("po-approve-confirm"));
+    expect(await screen.findByText("Sipariş onaylandı")).toBeTruthy();
+    await waitFor(() => expect(screen.queryByTestId("po-approve")).toBeNull());
+    expect(calls.filter((c) => c.method === "POST").map((c) => c.url)).toEqual([
+      expect.stringMatching(/\/purchasing\/orders\/6\/approve\/$/),
+    ]);
+  });
+
+  it("onay yetkisi olmayan siparişte bilgi verir, düğme göstermez", async () => {
+    mockServer({
+      "GET /purchasing/orders/6/": {
+        status: 200,
+        body: { ...purchase, can_approve: false, lines: [] },
+      },
+    });
+    await render(
+      wrap(
+        <PurchaseApprovalScreen
+          id={6}
+          user={user({ "purchasing.orders": "v" })}
+          onBack={jest.fn()}
+          onSessionLost={jest.fn()}
+        />,
+      ),
+    );
+    expect(
+      await screen.findByText(
+        "Bu siparişi Limit üstü sipariş onayı yetkisi olan onaylar (onay limiti).",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByTestId("po-approve")).toBeNull();
+    expect(screen.queryByTestId("po-return")).toBeNull();
+  });
+});
+
+const salesOrder = {
+  id: 10,
+  number: "SS-2026-00010",
+  status: "PARTIALLY_SHIPPED",
+  status_display: "Kısmen sevk edildi",
+  customer: 1,
+  customer_code: "M-001",
+  customer_name: "Örnek Market",
+  order_date: "2026-12-01",
+  requested_delivery_date: "2026-12-10",
+  promised_date: "2026-12-12",
+  delivery_address: "",
+  customer_po_no: "PO-77",
+  notes: "",
+  line_count: 1,
+  has_shortage: true,
+  confirmed_at: null,
+  confirmed_by_name: null,
+  closed_at: null,
+  cancel_reason: "",
+  cancelled_at: null,
+  created_at: "2026-12-01T09:00:00+03:00",
+  created_by_name: null,
+};
+
+describe("Satış siparişleri", () => {
+  it("açık siparişleri listeler; tümü, eksikli ve arama süzgeçleri istekte gider", async () => {
+    const { calls } = mockServer({
+      "GET /sales/orders/": { status: 200, body: page([salesOrder]) },
+    });
+    const onOpen = jest.fn();
+    await render(
+      wrap(<SalesOrdersScreen onOpen={onOpen} onBack={jest.fn()} onSessionLost={jest.fn()} />),
+    );
+    expect(await screen.findByText("SS-2026-00010")).toBeTruthy();
+    expect(
+      screen.getByText("Sipariş 01.12.2026 · istenen 10.12.2026 · termin 12.12.2026"),
+    ).toBeTruthy();
+    expect(screen.getByText("Eksik var")).toBeTruthy();
+    expect(calls[0].url).toContain("status=CONFIRMED&status=PARTIALLY_SHIPPED");
+
+    await fireEvent.press(screen.getByTestId("so-all"));
+    await fireEvent.press(screen.getByTestId("so-shortage"));
+    // Art arda değişen süzgeçlerde yalnız son durumun isteği gider.
+    await waitFor(() => expect(calls[calls.length - 1].url).toContain("has_shortage=true"));
+    expect(calls[calls.length - 1].url).not.toContain("status=");
+
+    await fireEvent.changeText(screen.getByTestId("so-search"), "Örnek");
+    await waitFor(() => expect(calls[calls.length - 1].url).toContain("search=%C3%96rnek"));
+    await fireEvent.press(screen.getByTestId("so-10"));
+    expect(onOpen).toHaveBeenCalledWith(10);
+  });
+
+  it("sipariş ayrıntısında satır ilerlemesini, eksiği ve sevkiyatları gösterir", async () => {
+    mockServer({
+      "GET /sales/orders/10/": {
+        status: 200,
+        body: {
+          ...salesOrder,
+          lines: [
+            {
+              id: 1,
+              line_no: 1,
+              product_code: "MM-BUL-1L",
+              product_name: "Bulaşık 1 L",
+              quantity: "50",
+              unit_code: "KOLI",
+              base_quantity: "600",
+              base_unit_code: "ADET",
+              reserved_quantity: "100",
+              planned_quantity: "0",
+              shipped_quantity: "300",
+              shortage_quantity: "200",
+            },
+          ],
+          totals: [],
+          shipments: [
+            {
+              id: 5,
+              number: "SV-2026-00005",
+              status: "DISPATCHED",
+              status_display: "Sevk edildi",
+              planned_date: "2026-12-05",
+              vehicle_plate: "34 ABC 12",
+              dispatched_at: "2026-12-05T14:00:00+03:00",
+            },
+          ],
+        },
+      },
+    });
+    await render(wrap(<SalesOrderScreen id={10} onBack={jest.fn()} onSessionLost={jest.fn()} />));
+    expect(await screen.findByText("M-001 - Örnek Market")).toBeTruthy();
+    expect(screen.getByText("Müşteri sipariş no: PO-77")).toBeTruthy();
+    expect(screen.getByText("Miktar: 50 KOLI")).toBeTruthy();
+    expect(screen.getByText("Rezerve 100 · planlanan 0 · sevk edilen 300 ADET")).toBeTruthy();
+    expect(screen.getByText("Eksik: 200 ADET")).toBeTruthy();
+    expect(screen.getByText("SV-2026-00005")).toBeTruthy();
+    expect(screen.getByText(/34 ABC 12$/)).toBeTruthy();
   });
 });

@@ -18,6 +18,8 @@ export type WarehousePage =
   | "filling"
   | "shipping"
   | "dashboards"
+  | "approvals"
+  | "salesOrders"
   | "trace";
 
 interface Tile {
@@ -88,7 +90,7 @@ const DASHBOARD_SECTIONS = [
   "reporting.shipping",
 ];
 
-/** Yönetim: panolar (rolüne açık bir pano varsa) ve izlenebilirlik. */
+/** Yönetim: panolar (rolüne açık bir pano varsa), onaylar, satış siparişleri, izlenebilirlik. */
 export function managementTiles(user: CurrentUser): Tile[] {
   const tiles: Tile[] = [];
   if (DASHBOARD_SECTIONS.some((key) => can(user, key))) {
@@ -97,6 +99,25 @@ export function managementTiles(user: CurrentUser): Tile[] {
       icon: "bar-chart-outline",
       title: t.mg.dashboards,
       hint: t.mg.dashboardsHint,
+    });
+  }
+  if (
+    can(user, "quality.conditional", "approve") ||
+    can(user, "purchasing.over_limit", "approve")
+  ) {
+    tiles.push({
+      page: "approvals",
+      icon: "checkmark-done-outline",
+      title: t.mg.approvals,
+      hint: t.mg.approvalsHint,
+    });
+  }
+  if (can(user, "sales.orders")) {
+    tiles.push({
+      page: "salesOrders",
+      icon: "document-text-outline",
+      title: t.mg.salesOrders,
+      hint: t.mg.salesOrdersHint,
     });
   }
   if (can(user, "traceability.trace")) {

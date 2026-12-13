@@ -120,6 +120,11 @@ Ana sayfadaki "Yönetim" kutucukları yalnız yetkisi olana görünür (asıl de
 
 - **Panolar**: Panolar ve raporlar bölümlerinden birinde Görür olana; web'deki panoların aynısı,
   dakikada bir ve aşağı çekince yenilenir.
+- **Onaylar**: Şartlı kabul: Onaylar ya da Limit üstü sipariş onayı: Onaylar olana; şartlı kabul
+  kararları (onayla / reddet) ve yönetim onayındaki satın alma siparişleri (onayla / taslağa geri
+  gönder).
+- **Satış siparişleri**: Satış siparişleri: Görür olana; açık siparişler, eksikler ve sevkiyatlar
+  (salt okunur).
 - **İzlenebilirlik**: İzlenebilirlik: Görür olana; geri / ileri izleme ve geri çağırma
   simülasyonu. Lot okutulur ya da "Lotu bul" ile aranır. Okut ekranında lot kartının altındaki
   "Geri izle / İleri izle" aynı ekranı o lotla açar.

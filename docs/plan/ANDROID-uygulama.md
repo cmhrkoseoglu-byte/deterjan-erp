@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A9 yapıldı; A10 ilk bölümü (panolar, izlenebilirlik) yapıldı. Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A10 yapıldı; sırada A11 (kalite). Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -189,8 +189,14 @@ yenilenir; tablolar telefonda satır kartıdır. **İzlenebilirlik**: geri ve il
 çağırma simülasyonu; lot okutularak ya da lot no / malzeme aranarak seçilir; Okut ekranındaki
 lot kartında "Geri izle / İleri izle". Sunucuda değişiklik yok.
 
-Kalan: onay işlemleri ilgili modülün paketinde (şartlı kabul A11, satın alma A14), sipariş ve
-sevkiyat listeleri A13, geri çağırma Excel/PDF çıktısı A17 (dosyalar telefonda paylaşılır).
+Yapılan (0.13.0): **Onaylar**: şartlı kabul kararları (onayla / reddet, ret notu zorunlu;
+Şartlı kabul: Onaylar) ve yönetim onayındaki satın alma siparişleri (satırlar, tutar, onay limiti;
+Onayla ya da gerekçeyle taslağa geri gönder; Limit üstü sipariş onayı). **Satış siparişleri**:
+açık / tümü, yalnız eksikli, arama; ayrıntıda satır başına rezerve / planlanan / sevk edilen / eksik
+miktar ve sevkiyatlar (salt okunur).
+
+Kalan (sonraki paketlerde): sipariş girişi ve onayı A13, satın alma siparişi düzenleme A14,
+reçete onayı A16, geri çağırma Excel/PDF çıktısı A17 (dosyalar telefonda paylaşılır).
 
 ### A11-A19 — Web'deki diğer ekranlar
 

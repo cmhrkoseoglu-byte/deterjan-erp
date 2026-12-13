@@ -2373,3 +2373,13 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   `formatMinutes`, `searchLots`.
 - Sunucu ve web değişmedi.
 - **Doğrulama:** `mobile` Jest 104/104, ESLint, Prettier, tsc temiz; APK 0.12.0 emülatörde açıldı.
+
+## 2026-12-13 — Android uygulaması A10 (2. bölüm): onaylar ve satış siparişleri
+
+- Uygulama 0.13.0: "Yönetim" kutucuklarına **Onaylar** (şartlı kabul kararını onaylama / ret
+  notuyla reddetme; yönetim onayındaki satın alma siparişini satırları ve onay limitiyle görüp
+  onaylama ya da gerekçeyle taslağa geri gönderme) ve **Satış siparişleri** (açık / tümü, yalnız
+  eksikli, arama; ayrıntıda satır ilerlemesi, eksik ve sevkiyatlar; salt okunur). Kutucuklar ve
+  düğmeler web'deki bölüm yetkileriyle görünür; denetim sunucuda.
+- Sunucu ve web değişmedi. A10 tamamlandı; sırada A11 (kalite).
+- **Doğrulama:** `mobile` Jest 111/111, ESLint, Prettier, tsc temiz; APK 0.13.0 emülatörde açıldı.

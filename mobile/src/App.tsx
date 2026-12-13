@@ -30,7 +30,10 @@ import { ShipmentScreen } from "./screens/sales/ShipmentScreen";
 import { loadShipmentCards } from "./screens/sales/shipments";
 import { BatchScreen } from "./screens/production/BatchScreen";
 import { loadProductionOrders, OrderList } from "./screens/production/OrderList";
+import { ApprovalsScreen } from "./screens/manage/ApprovalsScreen";
 import { DashboardsScreen } from "./screens/manage/DashboardsScreen";
+import { PurchaseApprovalScreen } from "./screens/manage/PurchaseApprovalScreen";
+import { SalesOrderScreen, SalesOrdersScreen } from "./screens/manage/SalesOrdersScreen";
 import { TraceScreen, type TraceLot, type TraceMode } from "./screens/manage/TraceScreen";
 import { PrepOrderScreen } from "./screens/production/PrepOrderScreen";
 import { ProductionOrderScreen } from "./screens/production/ProductionOrderScreen";
@@ -73,6 +76,10 @@ type Page =
   | { name: "shipping" }
   | { name: "shipment"; id: number }
   | { name: "dashboards" }
+  | { name: "approvals" }
+  | { name: "purchaseOrder"; id: number }
+  | { name: "salesOrders" }
+  | { name: "salesOrder"; id: number }
   | { name: "trace"; mode?: TraceMode; lot?: TraceLot };
 
 /** Alt sayfadan geri: belgeden listesine, listeden sekmeye. */
@@ -86,6 +93,8 @@ function parentPage(page: Page): Page | null {
   if (page.name === "fillingOrder") return { name: "filling" };
   if (page.name === "fillRun") return { name: "fillingOrder", id: page.orderId };
   if (page.name === "shipment") return { name: "shipping" };
+  if (page.name === "purchaseOrder") return { name: "approvals" };
+  if (page.name === "salesOrder") return { name: "salesOrders" };
   return null;
 }
 
@@ -452,6 +461,34 @@ function WarehouseScreen({
       );
     case "dashboards":
       return <DashboardsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "approvals":
+      return (
+        <ApprovalsScreen
+          user={user}
+          onOpenOrder={(id) => onPage({ name: "purchaseOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "purchaseOrder":
+      return (
+        <PurchaseApprovalScreen
+          id={page.id}
+          user={user}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "salesOrders":
+      return (
+        <SalesOrdersScreen
+          onOpen={(id) => onPage({ name: "salesOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "salesOrder":
+      return <SalesOrderScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
     case "trace":
       return (
         <TraceScreen
