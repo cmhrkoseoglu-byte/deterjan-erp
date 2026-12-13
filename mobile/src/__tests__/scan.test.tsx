@@ -91,10 +91,16 @@ async function renderScreen(
   onSessionLost = jest.fn(),
   access: Record<string, string> = {},
   onTrace = jest.fn(),
+  onOpenSample = jest.fn(),
 ) {
   await render(
     <SafeAreaProvider>
-      <ScanScreen user={user(access)} onTrace={onTrace} onSessionLost={onSessionLost} />
+      <ScanScreen
+        user={user(access)}
+        onTrace={onTrace}
+        onOpenSample={onOpenSample}
+        onSessionLost={onSessionLost}
+      />
     </SafeAreaProvider>,
   );
   return onSessionLost;
@@ -157,6 +163,39 @@ describe("Okut", () => {
     await fireEvent(screen.getByTestId("scan-input"), "submitEditing");
     expect(await screen.findByTestId("lot-card-11")).toBeTruthy();
     expect(screen.queryByTestId("trace-backward")).toBeNull();
+  });
+
+  it("numune okuyabilene lot kartında kalite bölümünü gösterir, numuneyi açar", async () => {
+    mockServer({
+      "GET /inventory/scan/": { status: 200, body: result({ lots: [scanLot()] }) },
+      "GET /inventory/lots/11/": { status: 200, body: detail() },
+      "GET /quality/samples/": {
+        status: 200,
+        body: {
+          count: 1,
+          next: null,
+          previous: null,
+          results: [
+            {
+              id: 8,
+              number: "NM-2026-00008",
+              status: "DECIDED",
+              stage: "INCOMING",
+              stage_display: "Giriş kontrolü",
+              specification_label: null,
+              decided_at: "2026-12-13T09:00:00+03:00",
+              taken_at: null,
+            },
+          ],
+        },
+      },
+    });
+    const onOpenSample = jest.fn();
+    await renderScreen(jest.fn(), { "quality.samples": "v" }, jest.fn(), onOpenSample);
+    await fireEvent.changeText(screen.getByTestId("scan-input"), "HM-2026-0042");
+    await fireEvent(screen.getByTestId("scan-input"), "submitEditing");
+    await fireEvent.press(await screen.findByTestId("lot-sample-8"));
+    expect(onOpenSample).toHaveBeenCalledWith(8);
   });
 
   it("bulunamayan kodda sunucunun mesajını gösterir ve hata titreşimi verir", async () => {

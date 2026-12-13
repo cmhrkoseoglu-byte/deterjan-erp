@@ -20,7 +20,8 @@ export type WarehousePage =
   | "dashboards"
   | "approvals"
   | "salesOrders"
-  | "trace";
+  | "trace"
+  | "samples";
 
 interface Tile {
   page: WarehousePage;
@@ -131,6 +132,12 @@ export function managementTiles(user: CurrentUser): Tile[] {
   return tiles;
 }
 
+/** Kalite: numuneler (kuyruk, sonuç, karar). */
+export function qualityTiles(user: CurrentUser): Tile[] {
+  if (!can(user, "quality.samples")) return [];
+  return [{ page: "samples", icon: "flask-outline", title: t.qc.samples, hint: t.qc.samplesHint }];
+}
+
 export function productionTiles(user: CurrentUser): Tile[] {
   const tiles: Tile[] = [];
   if (can(user, "production.prep", "change")) {
@@ -157,6 +164,7 @@ export function WarehouseTiles({
   return (
     <>
       <TileGroup title={t.mg.title} tiles={managementTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.qc.title} tiles={qualityTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.wh.title} tiles={warehouseTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.pr.title} tiles={productionTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.fl.title} tiles={fillingTiles(user)} onOpen={onOpen} />

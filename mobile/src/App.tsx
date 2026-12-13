@@ -35,6 +35,8 @@ import { DashboardsScreen } from "./screens/manage/DashboardsScreen";
 import { PurchaseApprovalScreen } from "./screens/manage/PurchaseApprovalScreen";
 import { SalesOrderScreen, SalesOrdersScreen } from "./screens/manage/SalesOrdersScreen";
 import { TraceScreen, type TraceLot, type TraceMode } from "./screens/manage/TraceScreen";
+import { SampleScreen } from "./screens/quality/SampleScreen";
+import { SamplesScreen } from "./screens/quality/SamplesScreen";
 import { PrepOrderScreen } from "./screens/production/PrepOrderScreen";
 import { ProductionOrderScreen } from "./screens/production/ProductionOrderScreen";
 import { CountScreen } from "./screens/warehouse/CountScreen";
@@ -80,7 +82,10 @@ type Page =
   | { name: "purchaseOrder"; id: number }
   | { name: "salesOrders" }
   | { name: "salesOrder"; id: number }
-  | { name: "trace"; mode?: TraceMode; lot?: TraceLot };
+  | { name: "trace"; mode?: TraceMode; lot?: TraceLot }
+  | { name: "samples" }
+  /** `fromList`: numune listesinden açıldı (geri listeye); değilse okut ekranına döner. */
+  | { name: "sample"; id: number; fromList?: boolean };
 
 /** Alt sayfadan geri: belgeden listesine, listeden sekmeye. */
 function parentPage(page: Page): Page | null {
@@ -95,6 +100,7 @@ function parentPage(page: Page): Page | null {
   if (page.name === "shipment") return { name: "shipping" };
   if (page.name === "purchaseOrder") return { name: "approvals" };
   if (page.name === "salesOrder") return { name: "salesOrders" };
+  if (page.name === "sample" && page.fromList) return { name: "samples" };
   return null;
 }
 
@@ -288,6 +294,7 @@ function AppBody() {
             <ScanScreen
               user={user}
               onTrace={(mode, lot) => setPage({ name: "trace", mode, lot })}
+              onOpenSample={(id) => setPage({ name: "sample", id })}
               onSessionLost={onSessionLost}
             />
           ) : tab === "notifications" ? (
@@ -489,6 +496,25 @@ function WarehouseScreen({
       );
     case "salesOrder":
       return <SalesOrderScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
+    case "samples":
+      return (
+        <SamplesScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "sample", id, fromList: true })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "sample":
+      return (
+        <SampleScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
     case "trace":
       return (
         <TraceScreen

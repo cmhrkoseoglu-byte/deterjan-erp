@@ -156,7 +156,7 @@ function OrderRow({ order, onOpen }: { order: PurchaseOrder; onOpen: () => void 
 }
 
 /** Şartlı kabul kararını onaylama / reddetme; ret notu zorunlu (web'deki ReviewModal). */
-function ReviewSheet({
+export function ReviewSheet({
   target,
   onClose,
   onDone,

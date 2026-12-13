@@ -1,7 +1,7 @@
 // Okut: el terminali (klavye modu, Enter ile biten giriş) ya da kamerayla okutulan barkod sunucuda
 // çözülür (lot, lokasyon, malzeme, palet). Tek lot bulunursa lot kartı ve lokasyon bakiyeleri açılır.
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   StyleSheet,
@@ -31,6 +31,7 @@ import { PrintAction } from "../components/PrintAction";
 import { can } from "../access";
 import type { CurrentUser } from "../api/types";
 import { lotLabel, type TraceLot, type TraceMode } from "./manage/TraceScreen";
+import { LotQuality, showLotQuality } from "./quality/LotQuality";
 
 export { VIBRATE_ERROR, VIBRATE_OK } from "../vibrate";
 
@@ -50,11 +51,14 @@ const KIND_ICON: Record<ScanResult["kind"], IconName> = {
 export function ScanScreen({
   user,
   onTrace,
+  onOpenSample,
   onSessionLost,
 }: {
   user: CurrentUser;
   /** Lot kartından izlenebilirliğe (yalnız İzlenebilirlik: Görür olana). */
   onTrace: (mode: TraceMode, lot: TraceLot) => void;
+  /** Lot kartının kalite bölümünden numuneye. */
+  onOpenSample: (id: number) => void;
   onSessionLost: (error: unknown) => void;
 }) {
   const input = useRef<TextInputInstance>(null);
@@ -213,6 +217,18 @@ export function ScanScreen({
           lotLoading={lotLoading}
           onOpenLot={(id) => void openLot(id, seq.current)}
           onTrace={can(user, "traceability.trace") ? onTrace : undefined}
+          quality={
+            showLotQuality(user)
+              ? (shown) => (
+                  <LotQuality
+                    lot={shown}
+                    user={user}
+                    onOpenSample={onOpenSample}
+                    onSessionLost={onSessionLost}
+                  />
+                )
+              : undefined
+          }
           onSessionLost={onSessionLost}
         />
       ) : null}
@@ -238,6 +254,7 @@ function ResultView({
   lotLoading,
   onOpenLot,
   onTrace,
+  quality,
   onSessionLost,
 }: {
   result: ScanResult;
@@ -245,6 +262,8 @@ function ResultView({
   lotLoading: boolean;
   onOpenLot: (id: number) => void;
   onTrace?: (mode: TraceMode, lot: TraceLot) => void;
+  /** Lot kartının altındaki kalite bölümü (yetkisi olana). */
+  quality?: (lot: LotDetail) => ReactNode;
   onSessionLost: (error: unknown) => void;
 }) {
   return (
@@ -261,6 +280,7 @@ function ResultView({
         lot ? (
           <>
             <LotCard lot={lot} />
+            {quality ? quality(lot) : null}
             {onTrace ? (
               <View style={styles.actions}>
                 {(["backward", "forward"] as const).map((mode) => (
