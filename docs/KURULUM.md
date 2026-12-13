@@ -574,7 +574,7 @@ Uygulama yeni sürümü sunucudan alır (A9). Yayınlanan sürüm `media` birimi
 2. **Yayınlama** (derleme bilgisayarından):
 
    ```powershell
-   powershell -ExecutionPolicy Bypass -File mobile\scripts\publish-apk.ps1 `
+   pwsh -File mobile\scripts\publish-apk.ps1 `
        -SshTarget root@<sunucu> -SshPort <port> -SshKey <anahtar> [-MinVersion 0.11.0]
    ```
 

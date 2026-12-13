@@ -1,6 +1,6 @@
-# Derlenmiş APK'yı sunucuda yayınlar (docs/KURULUM.md §16). Önce build-apk.ps1 çalıştırılır.
+﻿# Derlenmiş APK'yı sunucuda yayınlar (docs/KURULUM.md §16). Önce build-apk.ps1 çalıştırılır.
 #
-#   powershell -ExecutionPolicy Bypass -File mobile\scripts\publish-apk.ps1 `
+#   pwsh -File mobile\scripts\publish-apk.ps1 `
 #       -SshTarget root@sunucu -SshPort 22 -SshKey $HOME\.ssh\anahtar [-MinVersion 0.11.0]
 #
 # - Sürüm ve sürüm kodu mobile\app.json'dan okunur; APK mobile\dist\inncos-erp-<sürüm>.apk.
@@ -42,7 +42,8 @@ $command = @(
     "cd $ServerDir",
     "scripts/prod-compose.sh cp $remote backend:$remote",
     "scripts/prod-compose.sh exec -T backend python manage.py publish_mobile_app $remote --app-version $version --version-code $code$min",
-    "scripts/prod-compose.sh exec -T backend rm -f $remote",
+    # docker cp dosyayı root'a ait kopyalar: uygulama kullanıcısı silemez.
+    "scripts/prod-compose.sh exec -T -u root backend rm -f $remote",
     "rm -f $remote"
 ) -join " && "
 ssh @sshArgs $SshTarget $command
