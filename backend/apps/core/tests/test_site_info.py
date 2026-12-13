@@ -9,15 +9,19 @@ from django.urls import reverse
 BACKEND_DIR = Path(__file__).resolve().parents[3]
 
 
-def test_site_info_public_and_reports_training_mode(client, settings):
+def test_site_info_public_and_reports_training_mode(client, settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)  # yayınlanmış uygulama yok
     settings.TRAINING_MODE = False
-    assert client.get(reverse("core:site-info")).json() == {"training_mode": False}
+    assert client.get(reverse("core:site-info")).json() == {
+        "training_mode": False,
+        "mobile_app": None,
+    }
 
     settings.TRAINING_MODE = True
     response = client.get(reverse("core:site-info"))
 
     assert response.status_code == 200
-    assert response.json() == {"training_mode": True}
+    assert response.json() == {"training_mode": True, "mobile_app": None}
 
 
 def _import_prod_settings(**extra: str) -> subprocess.CompletedProcess[str]:

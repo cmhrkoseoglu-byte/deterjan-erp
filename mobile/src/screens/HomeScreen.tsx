@@ -8,6 +8,7 @@ import type { Tab } from "../components/BottomNav";
 import { Screen } from "../components/Screen";
 import { WarehouseTiles, type WarehousePage } from "../components/WarehouseTiles";
 import { Card, Empty, IconButton, Notice, SectionHeader, type IconName } from "../components/ui";
+import { UpdateBanner } from "../components/UpdateViews";
 import { APP_VERSION } from "../config";
 import { roleLabel, t } from "../strings";
 import { colors, radius } from "../theme";
@@ -120,6 +121,7 @@ export function HomeScreen({
         </View>
       </Pressable>
       {error ? <Notice tone="error">{error}</Notice> : null}
+      <UpdateBanner />
 
       <WarehouseTiles user={user} onOpen={onOpenWarehouse} />
 

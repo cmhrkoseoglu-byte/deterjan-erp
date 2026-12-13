@@ -20,10 +20,19 @@ class HealthSerializer(serializers.Serializer):
     redis = serializers.ChoiceField(choices=HEALTH_STATES)
 
 
+class MobileAppVersionSerializer(serializers.Serializer):
+    latest_version = serializers.CharField(help_text="Son sürüm, ör. 0.11.0")
+    latest_version_code = serializers.IntegerField()
+    min_version = serializers.CharField(help_text="Bunun altındaki uygulama güncellenmelidir.")
+
+
 class SiteInfoSerializer(serializers.Serializer):
     """Giriş öncesi de okunan ortam bilgisi."""
 
     training_mode = serializers.BooleanField(help_text="Eğitim ortamı (demo veri) mı?")
+    mobile_app = MobileAppVersionSerializer(
+        allow_null=True, help_text="Yayındaki Android uygulaması; yayınlanmamışsa null."
+    )
 
 
 class LoginSerializer(serializers.Serializer):

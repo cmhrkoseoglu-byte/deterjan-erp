@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A6 yapıldı, A7 yapılıyor. Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A9 yapıldı; sırada A10. Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -171,6 +171,11 @@ denetime yazılmaz.
   indirme bağlantısı.
 - İmzalı APK sunucudan (giriş yapmış kullanıcıya) indirilebilir.
 - Saha tableti işareti ve el terminali kiosk (sabit uygulama) kurulum anlatımı.
+- **Yapıldı (2026-12-13, DECISIONS "Android uygulamasının dağıtımı"):** `publish_mobile_app`
+  komutu ve `mobile/scripts/publish-apk.ps1`; herkese açık indirme (`/api/v1/mobile-app/download/`,
+  giriş sayfasında ve web kullanıcı menüsünde bağlantı); uygulamada "Yeni sürüm var" şeridi,
+  "Güncelleme gerekli" ekranı ve Hesabım'da sürüm;
+  sabitleme anlatımı `mobile/README.md`'de.
 
 ### A10 — Yönetici ekranları
 

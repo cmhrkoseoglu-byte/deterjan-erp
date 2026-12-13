@@ -3510,3 +3510,27 @@ değiştirme zorunlu, yalnızca admin):
   `FCM_SERVICE_ACCOUNT_FILE` boşsa anlık bildirim kapalıdır, uygulama bildirimleri açılınca görür.
 - **Gönderim:** bildirim kaydı commit edildikten sonra Celery işi (`workflow.send_push`) gönderir;
   Firebase'e ulaşılamaması bildirimi ya da ana işlemi etkilemez (günlüğe yazılır).
+
+## 2026-12-13 — Android uygulamasının dağıtımı ve güncellemesi (A9)
+
+- **Karar (CUMHUR, A9 planı onayı):** imzalı APK sunucuda saklanır (`MEDIA_ROOT/mobile/`, yalnız
+  son sürüm; göç yok). Yayınlamayı `publish_mobile_app` yönetim komutu yapar; derleme bilgisayarından
+  `mobile/scripts/publish-apk.ps1` ile tek komut (KURULUM §16). Sürüm ve sürüm kodu yayındakinden
+  büyük olmalıdır; en düşük sürüm verilmezse korunur.
+- **Sürüm bilgisi:** `/api/v1/site/` (giriş öncesi de açık) `mobile_app` alanında son ve en düşük
+  sürümü verir. Uygulama açılışta ve öne gelince (en çok 10 dakikada bir) bakar: eskiyse ana sayfada
+  "Yeni sürüm var" şeridi, en düşük sürümün altındaysa (giriş öncesi ya da sonrası) yalnız
+  "Güncelleme gerekli" ekranı (indir; giriş yapılmışsa çıkış).
+- **İndirme herkese açık (CUMHUR, aynı gün, "apk'yı site girişinde yayınlayalım"; "Evet, herkese
+  açık olsun"):** ilk plandaki kişiye bağlı 10 dakikalık bağlantı kaldırıldı.
+  `GET /api/v1/mobile-app/download/` oturumsuz açıktır ve yayındaki APK'yı verir (yayın yoksa 404).
+  ERP'nin giriş sayfasında ve web kullanıcı menüsünde "Android uygulamasını indir (<sürüm>)"
+  bağlantısı vardır; uygulamadaki "Yeni sürümü indir" aynı adresi telefonun tarayıcısında açar
+  (uygulamaya "paket kurma" izni gerekmez). Gerekçe: APK'da şifre ya da kayıt yoktur (yalnız sunucu
+  adresi ve ekranlar), kullanmak için ERP hesabı gerekir. Yetki sözleşmesine "yeni uç nokta:
+  Android uygulamasının dağıtımı" kaydı bu onayla eklendi.
+- **Denetim:** yayınlama dosya işlemidir (modeli yok), sunucu günlüğüne yazılır; indirme de
+  günlüğe sürümüyle düşer. APK media yedeğine girer (yalnız son sürüm tutulur).
+- **Sabitleme:** saha tableti ve el terminalinde uygulamanın tek başına açık kalması Android ekran
+  sabitleme ya da Zebra'nın kilitli moduyla sağlanır (`mobile/README.md`); uygulamada ayrı kiosk
+  kodu yoktur.

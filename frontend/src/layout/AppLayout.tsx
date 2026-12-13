@@ -26,6 +26,7 @@ import classes from "./AppLayout.module.css";
 import { HeaderSearch } from "./HeaderSearch";
 import { visibleMenu } from "./menu";
 import { roleBar } from "./roleBar";
+import { AndroidAppMenuItem } from "./AndroidAppMenuItem";
 import { ThemeMenuItem, ThemeToggle } from "./ThemeToggle";
 
 /** Sol menü zemini: DentMesher kenar çubuğu gibi iki temada da koyu lacivert. */
@@ -134,6 +135,7 @@ export function AppLayout() {
                   >
                     {tr.layout.security}
                   </Menu.Item>
+                  <AndroidAppMenuItem />
                   <ThemeMenuItem />
                   <Menu.Item leftSection={<IconLogout size={18} />} onClick={handleLogout} py="sm">
                     {tr.auth.logout}

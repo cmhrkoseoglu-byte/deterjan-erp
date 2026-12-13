@@ -1,3 +1,4 @@
+import logging
 from typing import Any
 
 from django.conf import settings
@@ -21,7 +22,16 @@ from rest_framework.response import Response
 from rest_framework.throttling import BaseThrottle
 from rest_framework.views import APIView
 
-from apps.core import access_report, audit_filter, health, ratelimit, records, security, services
+from apps.core import (
+    access_report,
+    audit_filter,
+    health,
+    mobile_app,
+    ratelimit,
+    records,
+    security,
+    services,
+)
 from apps.core.access import AUDIT_LOG
 from apps.core.api.filters import AuditLogFilter, UserFilter
 from apps.core.api.serializers import (
@@ -116,6 +126,7 @@ class LoginRateThrottle(BaseThrottle):
 # oturumsuz çağrılabilir; kimlik doğrulaması olmayan uçta yalnız oturumsuz.
 OPTIONAL_AUTH: Any = [{"cookieAuth": []}, {}]
 NO_AUTH: Any = [{}]
+logger = logging.getLogger(__name__)
 
 
 class HealthView(APIView):
@@ -145,7 +156,40 @@ class SiteInfoView(APIView):
 
     @extend_schema(responses={200: SiteInfoSerializer}, auth=NO_AUTH)
     def get(self, request: Request) -> Response:
-        return Response({"training_mode": bool(settings.TRAINING_MODE)})
+        return Response(
+            {
+                "training_mode": bool(settings.TRAINING_MODE),
+                "mobile_app": mobile_app.site_info(),
+            }
+        )
+
+
+class MobileAppDownloadView(APIView):
+    """Yayındaki Android uygulamasını (APK) verir. Herkese açıktır: giriş sayfasındaki düğme ve
+    uygulamadaki "Yeni sürümü indir" bu adresi oturumsuz açar (DECISIONS 2026-12-13)."""
+
+    authentication_classes: list = []
+    permission_classes = [Public("Android uygulamasının indirilmesi (giriş sayfasında)")]
+
+    @extend_schema(
+        responses={(200, "application/vnd.android.package-archive"): OpenApiTypes.BINARY},
+        auth=NO_AUTH,
+    )
+    def get(self, request: Request) -> FileResponse:
+        release = mobile_app.current_release()
+        if release is None:
+            raise NotFound("Yayınlanmış uygulama yok.")
+        handle = (mobile_app.release_dir() / release["file"]).open("rb")
+        logger.info("Android uygulaması indirildi: %s", release["version"])
+        response = FileResponse(
+            handle,
+            as_attachment=True,
+            filename=release["file"],
+            content_type="application/vnd.android.package-archive",
+        )
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Cache-Control"] = "no-store"
+        return response
 
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")
