@@ -2349,10 +2349,11 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 ## 2026-12-13 — Android uygulaması A9: dağıtım ve güncelleme
 
 - Backend: `core.mobile_app` (yayın bilgisi, imzalı indirme jetonu), `publish_mobile_app` komutu,
-  `/api/v1/site/` yanıtında `mobile_app`, `POST /api/v1/mobile-app/link/` (giriş yapan personel) ve
-  `GET /api/v1/mobile-app/download/?token=` (10 dakikalık jetonla). Yetki sözleşmesi: iki uç nokta
-  izin listesine (DECISIONS 2026-12-13). Göç yok.
-- Web: kullanıcı menüsünde "Android uygulamasını indir (<sürüm>)" (yayınlanmış sürüm varsa).
+  `/api/v1/site/` yanıtında `mobile_app`, herkese açık `GET /api/v1/mobile-app/download/`
+  (sahibin kararıyla, DECISIONS 2026-12-13). Yetki sözleşmesi: uç nokta izin listesine. Göç yok.
+- Web: giriş sayfasında ve kullanıcı menüsünde "Android uygulamasını indir (<sürüm>)" (yayınlanmış
+  sürüm varsa).
 - Uygulama 0.11.0: açılışta/öne gelince sürüm denetimi, ana sayfada "Yeni sürüm var" şeridi,
-  "Güncelleme gerekli" ekranı, Hesabım'da "Uygulama sürümü"; indirme telefonun tarayıcısında.
+  "Güncelleme gerekli" ekranı (girişsiz de), Hesabım'da "Uygulama sürümü"; indirme telefonun
+  tarayıcısında.
 - Yayınlama: `mobile/scripts/publish-apk.ps1` (KURULUM §16); sabitleme anlatımı `mobile/README.md`.

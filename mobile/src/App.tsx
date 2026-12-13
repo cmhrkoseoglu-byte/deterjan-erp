@@ -233,12 +233,13 @@ function AppBody() {
       );
       break;
     case "signedOut":
-      body = (
-        <LoginScreen
-          notice={state.notice ?? (update.status === "required" ? t.update.loginNotice : undefined)}
-          onSignedIn={(user) => setState(signedIn(user))}
-        />
-      );
+      // Desteklenmeyen sürüm: giriş yerine güncelleme ekranı (indirme giriş gerektirmez).
+      body =
+        update.status === "required" ? (
+          <UpdateRequiredScreen />
+        ) : (
+          <LoginScreen notice={state.notice} onSignedIn={(user) => setState(signedIn(user))} />
+        );
       break;
     case "signedIn": {
       const { user } = state;

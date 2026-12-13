@@ -13,18 +13,10 @@ export interface SiteInfo {
   mobile_app: MobileAppVersion | null;
 }
 
-export interface MobileAppLink {
-  /** 10 dakika geçerli, kişiye bağlı indirme bağlantısı (göreli yol). */
-  url: string;
-  expires_in: number;
-  version: string;
-}
-
 /** Ortam ve uygulama sürümü; giriş gerektirmez. */
 export function fetchSiteInfo(): Promise<SiteInfo> {
   return api.get<SiteInfo>("/site/");
 }
 
-export function createDownloadLink(): Promise<MobileAppLink> {
-  return api.post<MobileAppLink>("/mobile-app/link/");
-}
+/** Yayındaki APK; herkese açık (giriş gerekmez). */
+export const DOWNLOAD_PATH = "/api/v1/mobile-app/download/";

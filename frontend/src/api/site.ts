@@ -20,14 +20,5 @@ export async function fetchSiteInfo(): Promise<SiteInfo> {
   return data;
 }
 
-export interface MobileAppLink {
-  /** 10 dakika geçerli, kişiye bağlı indirme bağlantısı (göreli yol). */
-  url: string;
-  expires_in: number;
-  version: string;
-}
-
-export async function createMobileAppLink(): Promise<MobileAppLink> {
-  const { data } = await api.post<MobileAppLink>("/mobile-app/link/");
-  return data;
-}
+/** Yayındaki APK; herkese açık (giriş sayfasındaki düğme, kullanıcı menüsü). */
+export const MOBILE_APP_DOWNLOAD_URL = "/api/v1/mobile-app/download/";

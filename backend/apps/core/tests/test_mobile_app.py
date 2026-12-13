@@ -3,16 +3,13 @@
 import json
 from io import StringIO
 from pathlib import Path
-from typing import Any
 
 import pytest
-from django.core import signing
 from django.core.management import CommandError, call_command
 from rest_framework.test import APIClient
 
 from apps.core import mobile_app
 from apps.core.exceptions import BusinessRuleError
-from apps.core.models import User
 
 pytestmark = pytest.mark.django_db
 
@@ -29,12 +26,6 @@ def make_apk(directory: Path, name: str = "app.apk", content: bytes = APK_BYTES)
     path = directory / name
     path.write_bytes(content)
     return path
-
-
-def client_as(user: Any) -> APIClient:
-    client = APIClient()
-    client.force_authenticate(user)
-    return client
 
 
 # --- Yayınlama -----------------------------------------------------------------------------------
@@ -121,76 +112,28 @@ def test_management_command(media):
         )
 
 
-# --- İndirme -------------------------------------------------------------------------------------
+# --- İndirme (herkese açık, giriş sayfasındaki düğme) -------------------------------------------
 
 
-def test_download_link_and_download(media, make_user):
+def test_download_is_public(media):
     mobile_app.publish_release(make_apk(media), "0.11.0", 12)
-    user = make_user("depo")
 
-    link = client_as(user).post("/api/v1/mobile-app/link/")
-    assert link.status_code == 200
-    body = link.json()
-    assert body["version"] == "0.11.0"
-    assert body["expires_in"] == 600
-    assert body["url"].startswith("/api/v1/mobile-app/download/?token=")
-
-    # Telefonun tarayıcısı oturumsuz açar.
-    response = APIClient().get(body["url"])
+    response = APIClient().get("/api/v1/mobile-app/download/")
     assert response.status_code == 200
     assert response["Content-Type"] == "application/vnd.android.package-archive"
     assert "inncos-erp-0.11.0.apk" in response["Content-Disposition"]
+    assert response["Cache-Control"] == "no-store"
     assert b"".join(response.streaming_content) == APK_BYTES
 
 
-def test_download_link_requires_login(media):
+def test_download_without_release_is_404():
+    assert APIClient().get("/api/v1/mobile-app/download/").status_code == 404
+
+
+def test_download_serves_latest_release(media):
     mobile_app.publish_release(make_apk(media), "0.11.0", 12)
-    assert APIClient().post("/api/v1/mobile-app/link/").status_code in (401, 403)
+    mobile_app.publish_release(make_apk(media, "b.apk", APK_BYTES + b"2"), "0.12.0", 13)
 
-
-def test_download_link_without_release(make_user):
-    response = client_as(make_user("depo")).post("/api/v1/mobile-app/link/")
-    assert response.status_code == 400
-    assert response.json()["code"] == "no_release"
-
-
-def test_portal_user_gets_no_link(media, make_user):
-    mobile_app.publish_release(make_apk(media), "0.11.0", 12)
-    portal = make_user(account_type=User.AccountType.CUSTOMER_PORTAL)
-
-    with pytest.raises(BusinessRuleError):
-        mobile_app.download_token(portal)
-    # Portal kapısı (oturumla gelen istekte) yeni uç noktayı da kapatır.
-    client = APIClient()
-    client.force_login(portal)
-    response = client.post("/api/v1/mobile-app/link/")
-    assert response.status_code == 403
-    assert response.json()["code"] == "portal_forbidden"
-
-
-@pytest.mark.parametrize("case", ["bad", "expired", "inactive", "portal"])
-def test_download_rejects_invalid_token(media, make_user, monkeypatch, case):
-    mobile_app.publish_release(make_apk(media), "0.11.0", 12)
-    user = make_user("depo")
-    token = mobile_app.download_token(user)
-    if case == "bad":
-        token = token[:-2] + "xx"
-    elif case == "expired":
-        monkeypatch.setattr(mobile_app, "DOWNLOAD_MAX_AGE", -1)
-    elif case == "inactive":
-        User.objects.filter(pk=user.pk).update(is_active=False)
-    elif case == "portal":
-        token = signing.dumps(
-            {"u": make_user(account_type=User.AccountType.CUSTOMER_PORTAL).pk},
-            salt=mobile_app.DOWNLOAD_SALT,
-            compress=True,
-        )
-
-    response = APIClient().get("/api/v1/mobile-app/download/", {"token": token})
-    assert response.status_code == 404
-
-
-def test_token_from_other_salt_is_rejected(media, make_user):
-    mobile_app.publish_release(make_apk(media), "0.11.0", 12)
-    token = signing.dumps({"u": make_user("depo").pk}, compress=True)
-    assert mobile_app.user_for_token(token) is None
+    response = APIClient().get("/api/v1/mobile-app/download/")
+    assert "inncos-erp-0.12.0.apk" in response["Content-Disposition"]
+    assert b"".join(response.streaming_content) == APK_BYTES + b"2"

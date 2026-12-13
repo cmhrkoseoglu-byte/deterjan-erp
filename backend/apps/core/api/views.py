@@ -1,20 +1,18 @@
 import logging
 from typing import Any
-from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth import password_validation
 from django.db.models import Count, Exists, IntegerField, OuterRef, QuerySet, Subquery
 from django.db.models.functions import Coalesce
 from django.http import FileResponse, HttpRequest, HttpResponse, JsonResponse
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import defaults
 from django.views.csrf import csrf_failure as django_csrf_failure
 from django.views.decorators.csrf import csrf_protect, ensure_csrf_cookie
 from drf_spectacular.types import OpenApiTypes
-from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import generics, mixins, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import NotFound
@@ -48,7 +46,6 @@ from apps.core.api.serializers import (
     IssuedPasswordSerializer,
     LoginSerializer,
     MeSerializer,
-    MobileAppLinkSerializer,
     OtpCodeSerializer,
     OtpSetupSerializer,
     PasswordChangeSerializer,
@@ -167,46 +164,23 @@ class SiteInfoView(APIView):
         )
 
 
-class MobileAppLinkView(APIView):
-    """Android uygulamasını indirmek için 10 dakikalık bağlantı (uygulama ve web kullanır)."""
-
-    permission_classes = [SignedIn("personelin kendi indirme bağlantısı")]
-
-    @extend_schema(request=None, responses={200: MobileAppLinkSerializer})
-    def post(self, request: Request) -> Response:
-        release = mobile_app.current_release()
-        token = mobile_app.download_token(_actor(request))
-        url = reverse("core:mobile-app-download") + "?" + urlencode({"token": token})
-        return Response(
-            {
-                "url": url,
-                "expires_in": mobile_app.DOWNLOAD_MAX_AGE,
-                "version": release["version"] if release else "",
-            }
-        )
-
-
 class MobileAppDownloadView(APIView):
-    """İmzalı bağlantıyla APK'yı verir: telefonun tarayıcısı oturumsuz açar, jeton kişiye bağlı
-    ve 10 dakika geçerlidir."""
+    """Yayındaki Android uygulamasını (APK) verir. Herkese açıktır: giriş sayfasındaki düğme ve
+    uygulamadaki "Yeni sürümü indir" bu adresi oturumsuz açar (DECISIONS 2026-12-13)."""
 
     authentication_classes: list = []
-    permission_classes = [Public("imzalı, 10 dakikalık indirme bağlantısı")]
+    permission_classes = [Public("Android uygulamasının indirilmesi (giriş sayfasında)")]
 
     @extend_schema(
-        parameters=[OpenApiParameter("token", str, required=True)],
         responses={(200, "application/vnd.android.package-archive"): OpenApiTypes.BINARY},
         auth=NO_AUTH,
     )
     def get(self, request: Request) -> FileResponse:
-        user = mobile_app.user_for_token(request.query_params.get("token", ""))
-        if user is None:
-            raise NotFound("İndirme bağlantısının süresi dolmuş ya da geçersiz.")
         release = mobile_app.current_release()
         if release is None:
             raise NotFound("Yayınlanmış uygulama yok.")
         handle = (mobile_app.release_dir() / release["file"]).open("rb")
-        logger.info("Android uygulaması indirildi: %s, kullanıcı %s", release["version"], user.pk)
+        logger.info("Android uygulaması indirildi: %s", release["version"])
         response = FileResponse(
             handle,
             as_attachment=True,

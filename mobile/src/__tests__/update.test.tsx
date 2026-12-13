@@ -57,10 +57,6 @@ function routes(extra: Record<string, unknown> = {}) {
     "POST /workflow/push-devices/": { status: 201, body: { registered: true } },
     "POST /workflow/push-devices/unregister/": { status: 200, body: { deleted: 1 } },
     "POST /auth/logout/": { status: 204 },
-    "POST /mobile-app/link/": {
-      status: 200,
-      body: { url: "/api/v1/mobile-app/download/?token=abc", expires_in: 600, version: "99.0.0" },
-    },
     ...extra,
   } as Parameters<typeof mockServer>[0];
 }
@@ -94,18 +90,15 @@ describe("sürüm karşılaştırma", () => {
 });
 
 describe("güncelleme", () => {
-  it("yeni sürüm varsa ana sayfada şerit çıkar ve bağlantı tarayıcıda açılır", async () => {
-    const { calls } = mockServer(routes({ "GET /site/": site("99.0.0") }));
+  it("yeni sürüm varsa ana sayfada şerit çıkar ve indirme tarayıcıda açılır", async () => {
+    mockServer(routes({ "GET /site/": site("99.0.0") }));
     await render(<App />);
 
     expect(await screen.findByText("Yeni sürüm var: 99.0.0")).toBeTruthy();
     fireEvent.press(screen.getByTestId("update-download"));
 
     await waitFor(() =>
-      expect(openUrl).toHaveBeenCalledWith(`${SERVER_URL}/api/v1/mobile-app/download/?token=abc`),
-    );
-    expect(calls.some((c) => c.method === "POST" && c.url.endsWith("/mobile-app/link/"))).toBe(
-      true,
+      expect(openUrl).toHaveBeenCalledWith(`${SERVER_URL}/api/v1/mobile-app/download/`),
     );
   });
 
@@ -131,24 +124,16 @@ describe("güncelleme", () => {
     await waitFor(() => expect(openUrl).toHaveBeenCalled());
   });
 
-  it("indirme bağlantısı alınamazsa hata gösterilir", async () => {
-    mockServer(
-      routes({
-        "GET /site/": site("99.0.0"),
-        "POST /mobile-app/link/": {
-          status: 400,
-          body: { code: "no_release", detail: "Henüz yayınlanmış bir uygulama sürümü yok." },
-        },
-      }),
-    );
+  it("tarayıcı açılamazsa hata gösterilir", async () => {
+    openUrl.mockRejectedValueOnce(new Error("no browser"));
+    mockServer(routes({ "GET /site/": site("99.0.0") }));
     await render(<App />);
 
     fireEvent.press(await screen.findByTestId("update-download"));
-    expect(await screen.findByText("Henüz yayınlanmış bir uygulama sürümü yok.")).toBeTruthy();
-    expect(openUrl).not.toHaveBeenCalled();
+    expect(await screen.findByText(/Tarayıcı açılamadı/)).toBeTruthy();
   });
 
-  it("giriş ekranında desteklenmeyen sürüm uyarısı", async () => {
+  it("girişsiz de desteklenmeyen sürümde güncelleme ekranı açılır", async () => {
     mockServer(
       routes({
         "GET /site/": site("99.0.0", "99.0.0"),
@@ -157,7 +142,12 @@ describe("güncelleme", () => {
     );
     await render(<App />);
 
-    expect(await screen.findByText(/Bu sürüm artık desteklenmiyor/)).toBeTruthy();
+    expect(await screen.findByText("Güncelleme gerekli")).toBeTruthy();
+    expect(screen.queryByText("Çıkış yap")).toBeNull();
+    fireEvent.press(screen.getByTestId("update-required-download"));
+    await waitFor(() =>
+      expect(openUrl).toHaveBeenCalledWith(`${SERVER_URL}/api/v1/mobile-app/download/`),
+    );
   });
 
   it("öne gelince en çok 10 dakikada bir yeniden bakar", async () => {

@@ -7,7 +7,9 @@ import { PRIVACY_PATH } from "../auth/paths";
 import { safeAppPath } from "../auth/safePath";
 import { LoadingScreen } from "../components/LoadingScreen";
 import { InncosLogo } from "../components/brand/InncosLogo";
+import { MOBILE_APP_DOWNLOAD_URL } from "../api/site";
 import { tr } from "../i18n/tr";
+import { useMobileApp } from "../components/site/useMobileApp";
 import c from "./login/login.module.css";
 import { startSlideshow } from "./login/slideshow";
 
@@ -376,6 +378,7 @@ function LoginScreen({ next, expired }: { next: string; expired: boolean }) {
               <p className={c.footnote}>
                 <Link to={PRIVACY_PATH}>Kişisel verilerin korunması aydınlatma metni</Link>
               </p>
+              <AndroidDownload />
             </div>
           </div>
         </main>
@@ -392,6 +395,19 @@ function LoginScreen({ next, expired }: { next: string; expired: boolean }) {
         </footer>
       </div>
     </div>
+  );
+}
+
+/** Yayınlanmış Android uygulaması varsa herkese açık indirme bağlantısı (DECISIONS 2026-12-13). */
+function AndroidDownload() {
+  const app = useMobileApp();
+  if (!app) return null;
+  return (
+    <p className={c.footnote}>
+      <a href={MOBILE_APP_DOWNLOAD_URL} download>
+        {tr.layout.androidApp(app.latest_version)}
+      </a>
+    </p>
   );
 }
 

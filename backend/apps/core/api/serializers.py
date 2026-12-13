@@ -35,12 +35,6 @@ class SiteInfoSerializer(serializers.Serializer):
     )
 
 
-class MobileAppLinkSerializer(serializers.Serializer):
-    url = serializers.CharField(help_text="10 dakika geçerli indirme bağlantısı (göreli yol).")
-    expires_in = serializers.IntegerField(help_text="Saniye.")
-    version = serializers.CharField()
-
-
 class LoginSerializer(serializers.Serializer):
     username = serializers.CharField(label="Kullanıcı adı", max_length=150)
     password = serializers.CharField(

@@ -61,8 +61,8 @@ yoksa güncelleme kurulmaz).
 4. Inncos ERP'yi açın, ERP kullanıcı adı ve şifrenizle girin. İki aşamalı doğrulama açıksa
    doğrulayıcı uygulamadaki kodu girin.
 
-İlk kurulum için en kolay yol: cihazın tarayıcısında ERP'ye girip sağ üstteki kullanıcı menüsünden
-**"Android uygulamasını indir"**; inen dosyaya dokunup kurun.
+İlk kurulum için en kolay yol: cihazın tarayıcısında ERP'nin giriş sayfasını açıp
+**"Android uygulamasını indir"** bağlantısına dokunun (giriş gerekmez); inen dosyaya dokunup kurun.
 
 Güncelleme: aynı anahtarla imzalı, daha yüksek `versionCode`'lu APK aynı yolla kurulur; uygulama
 verisi (oturum) korunur. Farklı anahtarla imzalı APK eskisinin üzerine kurulamaz.
@@ -73,9 +73,9 @@ verisi (oturum) korunur. Farklı anahtarla imzalı APK eskisinin üzerine kurula
   derlenir, `publish-apk.ps1` ile sunucuda yayınlanır (`docs/KURULUM.md` §16).
 - Uygulama açılışta ve öne gelince (en çok 10 dakikada bir) sunucudaki sürüme bakar. Yeni sürüm
   varsa ana sayfada **"Yeni sürüm var"** şeridi ve Hesabım'da "Uygulama sürümü" bölümünde indirme
-  düğmesi çıkar. Kurulu sürüm sunucudaki en düşük sürümün altındaysa giriş sonrası yalnız
+  düğmesi çıkar. Kurulu sürüm sunucudaki en düşük sürümün altındaysa (giriş öncesi de) yalnız
   **"Güncelleme gerekli"** ekranı görünür.
-- "Yeni sürümü indir" sunucudan 10 dakikalık bir bağlantı alır ve telefonun tarayıcısında açar;
+- "Yeni sürümü indir" herkese açık indirme adresini telefonun tarayıcısında açar;
   indirme bitince bildirimden dosyaya dokunulur, Android kurulumu sorar (ilk seferde tarayıcıya
   "bilinmeyen uygulamaları yükleme" izni verilir).
 

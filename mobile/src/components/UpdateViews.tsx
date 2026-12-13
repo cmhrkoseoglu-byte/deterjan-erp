@@ -54,8 +54,8 @@ export function UpdateSection() {
   );
 }
 
-/** En düşük sürümün altında: yalnız bu ekran (indir ya da çıkış). */
-export function UpdateRequiredScreen({ onLogout }: { onLogout: () => void }) {
+/** En düşük sürümün altında: yalnız bu ekran (indir; giriş yapılmışsa çıkış). */
+export function UpdateRequiredScreen({ onLogout }: { onLogout?: () => void }) {
   const { latest, download, downloading, error } = useUpdate();
   return (
     <Screen title={t.update.requiredTitle} withNav={false}>
@@ -69,12 +69,14 @@ export function UpdateRequiredScreen({ onLogout }: { onLogout: () => void }) {
         testID="update-required-download"
       />
       <Text style={styles.text}>{t.update.installHint}</Text>
-      <Button
-        title={t.account.logout}
-        icon="log-out-outline"
-        variant="secondary"
-        onPress={onLogout}
-      />
+      {onLogout ? (
+        <Button
+          title={t.account.logout}
+          icon="log-out-outline"
+          variant="secondary"
+          onPress={onLogout}
+        />
+      ) : null}
     </Screen>
   );
 }

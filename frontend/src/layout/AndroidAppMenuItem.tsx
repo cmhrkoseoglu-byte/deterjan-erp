@@ -1,34 +1,19 @@
 import { Menu } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
 import { IconBrandAndroid } from "@tabler/icons-react";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { getErrorMessage } from "../api/client";
-import { createMobileAppLink, fetchSiteInfo } from "../api/site";
+import { MOBILE_APP_DOWNLOAD_URL } from "../api/site";
+import { useMobileApp } from "../components/site/useMobileApp";
 import { tr } from "../i18n/tr";
 
-/**
- * Kullanıcı menüsünde "Android uygulamasını indir": yayınlanmış sürüm varsa görünür. Sunucu
- * kişiye bağlı, 10 dakikalık bir bağlantı verir; tarayıcı APK'yı indirir.
- */
+/** Kullanıcı menüsünde "Android uygulamasını indir": yayınlanmış sürüm varsa görünür. */
 export function AndroidAppMenuItem() {
-  const { data } = useQuery({
-    queryKey: ["site-info"],
-    queryFn: fetchSiteInfo,
-    staleTime: Infinity,
-    retry: false,
-  });
-  const download = useMutation({
-    mutationFn: createMobileAppLink,
-    onSuccess: (link) => window.location.assign(link.url),
-    onError: (err) => notifications.show({ color: "red", message: getErrorMessage(err) }),
-  });
-  const app = data?.mobile_app;
+  const app = useMobileApp();
   if (!app) return null;
   return (
     <Menu.Item
+      component="a"
+      href={MOBILE_APP_DOWNLOAD_URL}
+      download
       leftSection={<IconBrandAndroid size={18} />}
-      onClick={() => download.mutate()}
-      disabled={download.isPending}
       py="sm"
     >
       {tr.layout.androidApp(app.latest_version)}

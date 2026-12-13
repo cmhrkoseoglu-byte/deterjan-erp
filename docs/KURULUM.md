@@ -590,8 +590,10 @@ Uygulama yeni sürümü sunucudan alır (A9). Yayınlanan sürüm `media` birimi
    "Güncelleme gerekli" ekranını gösterir (sunucuda uyumsuz bir değişiklik varsa kullanılır).
    Verilmezse yayındaki korunur.
 4. **Kontrol:** `curl https://<alan adı>/api/v1/site/` yanıtında `mobile_app.latest_version` yeni
-   sürümü göstermeli. Web'de kullanıcı menüsünde "Android uygulamasını indir (<sürüm>)" görünür;
+   sürümü göstermeli. Giriş sayfasında ve kullanıcı menüsünde "Android uygulamasını indir (<sürüm>)"
+   görünür;
    eski uygulamada ana sayfada "Yeni sürüm var" şeridi çıkar (en geç 10 dakika ya da yeniden açılış).
 
-İndirme bağlantısı kişiye bağlıdır ve 10 dakika geçerlidir; bağlantı paylaşılsa da süresi dolunca
-çalışmaz. Pasif ya da portal hesabına APK verilmez.
+İndirme herkese açıktır (`/api/v1/mobile-app/download/`; ERP giriş sayfasında "Android
+uygulamasını indir" bağlantısı). APK'da şifre ya da kayıt yoktur; kullanmak için ERP hesabı
+gerekir.

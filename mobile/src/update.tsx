@@ -1,13 +1,13 @@
 // Sürüm denetimi ve güncelleme (docs/plan/ANDROID-uygulama.md A9). Sunucu `/site/` yanıtında son
 // ve en düşük sürümü söyler; uygulama açılışta ve öne gelince (en çok 10 dakikada bir) bakar.
-// İndirme: sunucudan kişiye bağlı 10 dakikalık bağlantı alınır ve telefonun tarayıcısında açılır;
-// APK'yı tarayıcı indirir, kurulumu Android sorar (uygulamaya ek izin gerekmez).
+// İndirme: herkese açık indirme adresi telefonun tarayıcısında açılır; APK'yı tarayıcı indirir,
+// kurulumu Android sorar (uygulamaya ek izin gerekmez).
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { AppState, Linking } from "react-native";
-import { errorMessage } from "./api/client";
-import { createDownloadLink, fetchSiteInfo, type MobileAppVersion } from "./api/site";
+import { DOWNLOAD_PATH, fetchSiteInfo, type MobileAppVersion } from "./api/site";
 import { APP_VERSION, SERVER_URL } from "./config";
+import { t } from "./strings";
 
 export const CHECK_INTERVAL_MS = 10 * 60 * 1000;
 
@@ -40,7 +40,7 @@ interface UpdateState {
   latest: string | null;
   downloading: boolean;
   error: string;
-  /** İndirme bağlantısını alıp tarayıcıda açar (giriş gerektirir). */
+  /** İndirme adresini telefonun tarayıcısında açar. */
   download: () => Promise<void>;
 }
 
@@ -85,10 +85,9 @@ export function UpdateProvider({
     setDownloading(true);
     setError("");
     try {
-      const link = await createDownloadLink();
-      await Linking.openURL(`${SERVER_URL}${link.url}`);
-    } catch (err) {
-      setError(errorMessage(err));
+      await Linking.openURL(`${SERVER_URL}${DOWNLOAD_PATH}`);
+    } catch {
+      setError(t.update.openFailed);
     } finally {
       setDownloading(false);
     }

@@ -292,7 +292,7 @@ export const t = {
       `Kurulu sürüm (${current}) artık desteklenmiyor. Devam etmek için ${latest} sürümünü kurun.`,
     installHint:
       "İndirme bitince bildirimden dosyaya dokunun; Android kurulumu sorar. Verileriniz silinmez, yalnız yeniden giriş yaparsınız.",
-    loginNotice: "Bu sürüm artık desteklenmiyor. Giriş yaptıktan sonra yeni sürümü indirip kurun.",
+    openFailed: "Tarayıcı açılamadı. ERP'nin giriş sayfasındaki bağlantıdan indirin.",
   },
   push: {
     title: "Anlık bildirimler",

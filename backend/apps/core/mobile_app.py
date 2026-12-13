@@ -6,9 +6,10 @@ Yayınlanan APK ve bilgisi `MEDIA_ROOT/mobile/` altında durur (göç yok):
   "published_at"}`
 - `<file>`: imzalı APK (ör. `inncos-erp-0.11.0.apk`)
 
-Yayınlamayı `publish_mobile_app` yönetim komutu yapar. İndirme, giriş yapmış personele verilen
-10 dakikalık imzalı bağlantıyla olur: uygulama bağlantıyı telefonun tarayıcısında açar, böylece
-uygulamaya ayrıca "paket kurma" izni gerekmez.
+Yayınlamayı `publish_mobile_app` yönetim komutu yapar. İndirme herkese açıktır (giriş sayfasında
+düğme; sahibin kararı 2026-12-13): APK'da şifre ya da kayıt yoktur, kullanmak için ERP hesabı
+gerekir. Uygulama indirme adresini telefonun tarayıcısında açar, böylece uygulamaya ayrıca "paket
+kurma" izni gerekmez.
 """
 
 import hashlib
@@ -22,16 +23,12 @@ from pathlib import Path
 from typing import Any, TypedDict
 
 from django.conf import settings
-from django.core import signing
 from django.utils import timezone
 
 from apps.core.exceptions import BusinessRuleError
-from apps.core.models import User
 
 logger = logging.getLogger(__name__)
 
-DOWNLOAD_SALT = "inncos.mobile-app.download"
-DOWNLOAD_MAX_AGE = 600  # saniye
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 RELEASE_FILE = "release.json"
 
@@ -151,24 +148,3 @@ def publish_release(
         (target_dir / previous["file"]).unlink(missing_ok=True)
     logger.info("Android uygulaması yayınlandı: %s (%s)", version, version_code)
     return release
-
-
-def download_token(user: User) -> str:
-    """Kullanıcıya 10 dakikalık indirme bağlantısı jetonu (kişiye bağlı, imzalı)."""
-    if user.is_portal:
-        raise BusinessRuleError("portal_forbidden", "Uygulama yalnız personel içindir.")
-    if current_release() is None:
-        raise BusinessRuleError("no_release", "Henüz yayınlanmış bir uygulama sürümü yok.")
-    return signing.dumps({"u": user.pk}, salt=DOWNLOAD_SALT, compress=True)
-
-
-def user_for_token(token: str) -> User | None:
-    """Geçerli jetonun personel kullanıcısı; süresi geçmiş, bozuk ya da pasif hesapta None."""
-    try:
-        data = signing.loads(token, salt=DOWNLOAD_SALT, max_age=DOWNLOAD_MAX_AGE)
-    except signing.BadSignature:
-        return None
-    user = User.objects.filter(pk=data.get("u"), is_active=True).first()
-    if user is None or user.is_portal:
-        return None
-    return user

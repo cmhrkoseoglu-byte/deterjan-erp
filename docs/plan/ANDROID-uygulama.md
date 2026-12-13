@@ -172,9 +172,9 @@ denetime yazılmaz.
 - İmzalı APK sunucudan (giriş yapmış kullanıcıya) indirilebilir.
 - Saha tableti işareti ve el terminali kiosk (sabit uygulama) kurulum anlatımı.
 - **Yapıldı (2026-12-13, DECISIONS "Android uygulamasının dağıtımı"):** `publish_mobile_app`
-  komutu ve `mobile/scripts/publish-apk.ps1`; kişiye bağlı 10 dakikalık indirme bağlantısı
-  (`/api/v1/mobile-app/link/`, `/download/`); uygulamada "Yeni sürüm var" şeridi, "Güncelleme
-  gerekli" ekranı ve Hesabım'da sürüm; web kullanıcı menüsünde "Android uygulamasını indir";
+  komutu ve `mobile/scripts/publish-apk.ps1`; herkese açık indirme (`/api/v1/mobile-app/download/`,
+  giriş sayfasında ve web kullanıcı menüsünde bağlantı); uygulamada "Yeni sürüm var" şeridi,
+  "Güncelleme gerekli" ekranı ve Hesabım'da sürüm;
   sabitleme anlatımı `mobile/README.md`'de.
 
 ### A10 — Yönetici ekranları
