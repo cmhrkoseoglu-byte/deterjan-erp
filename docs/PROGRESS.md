@@ -2394,3 +2394,16 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Sunucu ve web değişmedi; uygulamanın istemcisine DELETE eklendi (spesifikasyon satırı kaldırma).
 - Kalan: analiz sertifikası PDF'i A17'de (dosya paylaşımı), yeniden işleme emri A12'de.
 - **Doğrulama:** `mobile` Jest 131/131, ESLint, Prettier, tsc temiz; APK 0.14.0 emülatörde açıldı.
+
+## 2026-12-14 — Android uygulaması A12: depo, üretim ve dolum kalanları
+
+- Uygulama 0.15.0. Depo: **Stok sorgu**, **Lotlar** ve lot ayrıntısı (hareketler, gerekçeli ters
+  kayıt, elle serbest bırakma / bloke, transfer, izleme, etiket, kalite, yeniden işleme emri);
+  mal kabul ve sayımda tüm belgeler. Üretim: **Üretim emirleri** (yeni / taslak, onay, iptal,
+  yeniden işleme düzeltme listesi; şarj başlatmada tank temizlik / duruş denetimi). Dolum:
+  **Dolum emirleri** (yeni / taslak, onay, iptal, dolumu geri alma) ve **Ambalaj reçeteleri**.
+- Sunucu ve web değişmedi.
+- Kalan (web'de): açılış stoku Excel aktarımı, dolum tüketim raporu tablosu, lot maliyeti ve
+  palet (A17), şarjda tank değiştirme ve temizlik kaydı (A15).
+- **Doğrulama:** `mobile` Jest 153/153 (iki kez), ESLint, Prettier, tsc temiz; APK 0.15.0
+  emülatörde açıldı.

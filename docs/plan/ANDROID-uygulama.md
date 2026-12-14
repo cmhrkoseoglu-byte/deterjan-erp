@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A11 yapıldı; sırada A12 (depo, üretim ve dolum kalanları). Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A12 yapıldı; sırada A13 (satış, iadeler, portal talepleri). Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -227,6 +227,19 @@ spesifikasyon, taslakta test satırı ekle / düzenle / kaldır, değişiklik no
 sürüm. **Test tanımları**: liste, yeni / düzenle (kod biçimi açıksa kodu sistem verir; kodu sonra
 yalnız admin değiştirir), pasife al / etkinleştir. Analiz sertifikası (PDF) ve lot sayfasındaki
 "Yeniden işleme emri aç" A17 / A12'de.
+
+**A12 yapıldı (0.15.0):** **Depo**: Stok sorgu (bakiye, rezerve / kullanılabilir, lot durumu
+süzgeci, arama) ve Lotlar (durum, "yalnız stoğu olanlar", arama); lot ayrıntısında bilgiler,
+lokasyon bakiyeleri, hareketler ve gerekçeli ters kayıt, elle serbest bırakma (karantinadaki stok
+için hedef lokasyon) ve bloke, transfer (lot seçili açılır), izleme, etiket, kalite bölümü ve bloke
+bulk lota "Yeniden işleme emri". Okut ekranında "Lot ayrıntısı". Mal kabul ve sayım listelerinde
+"Tüm belgeler" (arama, durum). **Üretim**: Üretim emirleri (durum, arama), yeni emir ve taslak
+düzenleme (onaylı reçete, miktar, birim, tarih, tank, üretim lokasyonu, öncelik), onay, gerekçeli
+iptal, ihtiyaç listesi, hazırlanan lotlar, şarjlar; yeniden işleme emrinde düzeltme listesi; şarj
+başlatmada tank temizlik / duruş denetimi. **Dolum**: Dolum emirleri (yeni, taslak, onay, iptal,
+dolumu geri alma, ambalaj ihtiyacı, partiler) ve Ambalaj reçeteleri (yeni, taslak satırları, onay,
+yeni sürüm). Web'de kalan: açılış stoku Excel aktarımı, dolum tüketim raporu tablosu, lot maliyeti
+ve palet (A17), şarj başlatırken tank değiştirme ve temizlik kaydı girme (A15).
 
 Taşınmaz: müşteri ve tedarikçi portalı (uygulama yalnız personel içindir) ve Geçiş (Excel'den
 geçiş kontrol) ekranları.

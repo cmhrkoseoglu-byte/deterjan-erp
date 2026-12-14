@@ -26,7 +26,9 @@ export type WarehousePage =
   | "tests"
   | "stock"
   | "lots"
-  | "pOrders";
+  | "pOrders"
+  | "fOrders"
+  | "packSpecs";
 
 interface Tile {
   page: WarehousePage;
@@ -80,11 +82,27 @@ export function warehouseTiles(user: CurrentUser): Tile[] {
 
 export function fillingTiles(user: CurrentUser): Tile[] {
   const tiles: Tile[] = [];
+  if (can(user, "filling.orders")) {
+    tiles.push({
+      page: "fOrders",
+      icon: "document-text-outline",
+      title: t.fo.orders,
+      hint: t.fo.ordersHint,
+    });
+  }
   if (can(user, "filling.prep", "change")) {
     tiles.push({ page: "fillPrep", icon: "cube-outline", title: t.fl.prep, hint: t.fl.prepHint });
   }
   if (can(user, "filling.runs", "change")) {
     tiles.push({ page: "filling", icon: "water-outline", title: t.fl.runs, hint: t.fl.runsHint });
+  }
+  if (can(user, "filling.specs")) {
+    tiles.push({
+      page: "packSpecs",
+      icon: "layers-outline",
+      title: t.fo.specs,
+      hint: t.fo.specsHint,
+    });
   }
   return tiles;
 }

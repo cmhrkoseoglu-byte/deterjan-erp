@@ -137,4 +137,13 @@ Ana sayfadaki "Yönetim" kutucukları yalnız yetkisi olana görünür (asıl de
   yazma Değiştirir, spesifikasyon onayı Onaylar ister.
 - Okut ekranında lot kartının altında lotun numuneleri; karantinadaki / bloke lota "Numune aç".
 
-Web ekranlarının geri kalanı A12-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).
+## Depo, üretim ve dolum ekranları (A12)
+
+- **Stok sorgu** (Stok: Görür) ve **Lotlar** (Lotlar: Görür); lot ayrıntısında hareketler ve ters
+  kayıt (Stok: Değiştirir), elle serbest bırakma (Elle serbest bırakma: Onaylar), bloke (Lot
+  bloke: Onaylar), yeniden işleme emri (Üretim emirleri: Değiştirir).
+- **Üretim emirleri** ve **Dolum emirleri**: Görür ile liste ve ayrıntı; yeni emir ve taslak
+  Değiştirir, onay ve onaylı emrin iptali Onaylar ister.
+- **Ambalaj reçeteleri**: Görür ile liste; yazma Değiştirir, onay Onaylar.
+
+Web ekranlarının geri kalanı A13-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).

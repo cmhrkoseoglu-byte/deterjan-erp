@@ -23,6 +23,10 @@ import { BATCH_STATUSES, PREP_STATUSES } from "./api/production";
 import { FILL_PREP_STATUSES, FILL_RUN_STATUSES } from "./api/filling";
 import { SHIPMENT_STATUSES } from "./api/sales";
 import { FillOrderScreen } from "./screens/filling/FillOrderScreen";
+import { FillOrderFormScreen } from "./screens/filling/FillOrderFormScreen";
+import { FillOrdersScreen } from "./screens/filling/FillOrdersScreen";
+import { FillPlanScreen } from "./screens/filling/FillPlanScreen";
+import { PackSpecScreen, PackSpecsScreen } from "./screens/filling/PackSpecScreens";
 import { FillPrepOrderScreen } from "./screens/filling/FillPrepOrderScreen";
 import { FillRunScreen } from "./screens/filling/FillRunScreen";
 import { loadFillingOrders } from "./screens/filling/orders";
@@ -83,10 +87,16 @@ type Page =
   /** Yeni emir (id yok), taslak düzenleme (id) ya da yeniden işleme (reworkLot). */
   | { name: "orderForm"; id?: number; reworkLot?: number }
   | { name: "fillPrep" }
-  | { name: "fillPrepOrder"; id: number }
+  | { name: "fillPrepOrder"; id: number; plan?: boolean }
   | { name: "filling" }
-  | { name: "fillingOrder"; id: number }
-  | { name: "fillRun"; id: number; orderId: number }
+  | { name: "fillingOrder"; id: number; plan?: boolean }
+  | { name: "fillRun"; id: number; orderId: number; plan?: boolean }
+  | { name: "fOrders" }
+  | { name: "fillPlan"; id: number }
+  | { name: "fillForm"; id?: number }
+  | { name: "packSpecs" }
+  /** id yoksa yeni ambalaj reçetesi. */
+  | { name: "packSpec"; id?: number }
   | { name: "shipping" }
   | { name: "shipment"; id: number }
   | { name: "dashboards" }
@@ -123,9 +133,17 @@ function parentPage(page: Page): Page | null {
     if (page.reworkLot) return { name: "lot", id: page.reworkLot };
     return { name: "pOrders" };
   }
-  if (page.name === "fillPrepOrder") return { name: "fillPrep" };
-  if (page.name === "fillingOrder") return { name: "filling" };
-  if (page.name === "fillRun") return { name: "fillingOrder", id: page.orderId };
+  if (page.name === "fillPrepOrder") {
+    return page.plan ? { name: "fillPlan", id: page.id } : { name: "fillPrep" };
+  }
+  if (page.name === "fillingOrder") {
+    return page.plan ? { name: "fillPlan", id: page.id } : { name: "filling" };
+  }
+  if (page.name === "fillRun") return { name: "fillingOrder", id: page.orderId, plan: page.plan };
+  if (page.name === "fillPlan") return { name: "fOrders" };
+  if (page.name === "fillForm")
+    return page.id ? { name: "fillPlan", id: page.id } : { name: "fOrders" };
+  if (page.name === "packSpec") return { name: "packSpecs" };
   if (page.name === "shipment") return { name: "shipping" };
   if (page.name === "purchaseOrder") return { name: "approvals" };
   if (page.name === "salesOrder") return { name: "salesOrders" };
@@ -519,7 +537,62 @@ function WarehouseScreen({
         <FillOrderScreen
           id={page.id}
           onBack={back}
-          onOpenRun={(id) => onPage({ name: "fillRun", id, orderId: page.id })}
+          onOpenRun={(id) => onPage({ name: "fillRun", id, orderId: page.id, plan: page.plan })}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "fOrders":
+      return (
+        <FillOrdersScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "fillPlan", id })}
+          onNew={() => onPage({ name: "fillForm" })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "fillPlan":
+      return (
+        <FillPlanScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onEdit={(id) => onPage({ name: "fillForm", id })}
+          onPrep={(id) => onPage({ name: "fillPrepOrder", id, plan: true })}
+          onLine={(id) => onPage({ name: "fillingOrder", id, plan: true })}
+          onOpenRun={(id, orderId) => onPage({ name: "fillRun", id, orderId, plan: true })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "fillForm":
+      return (
+        <FillOrderFormScreen
+          key={page.id ?? 0}
+          id={page.id}
+          onSaved={(id) => onPage({ name: "fillPlan", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "packSpecs":
+      return (
+        <PackSpecsScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "packSpec", id })}
+          onNew={() => onPage({ name: "packSpec" })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "packSpec":
+      return (
+        <PackSpecScreen
+          key={page.id ?? 0}
+          id={page.id}
+          user={user}
+          onOpen={(id) => onPage({ name: "packSpec", id })}
+          onBack={back}
           onSessionLost={onSessionLost}
         />
       );
