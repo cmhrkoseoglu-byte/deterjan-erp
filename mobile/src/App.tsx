@@ -2,6 +2,7 @@ import { StatusBar } from "expo-status-bar";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, BackHandler, StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { can } from "./access";
 import { fetchCsrf, fetchMe, logout } from "./api/auth";
 import { errorMessage, isSessionExpired, isUnauthenticated } from "./api/client";
 import { markActivity } from "./api/idle";
@@ -30,6 +31,7 @@ import { PackSpecScreen, PackSpecsScreen } from "./screens/filling/PackSpecScree
 import { FillPrepOrderScreen } from "./screens/filling/FillPrepOrderScreen";
 import { FillRunScreen } from "./screens/filling/FillRunScreen";
 import { loadFillingOrders } from "./screens/filling/orders";
+import { ReturnFormScreen, ReturnScreen, ReturnsScreen } from "./screens/sales/ReturnsScreens";
 import { SalesOrderFormScreen } from "./screens/sales/SalesOrderFormScreen";
 import { ShipmentScreen } from "./screens/sales/ShipmentScreen";
 import { ShipmentsScreen } from "./screens/sales/ShipmentsScreen";
@@ -101,6 +103,9 @@ type Page =
   | { name: "packSpec"; id?: number }
   | { name: "shipping" }
   | { name: "shipments" }
+  | { name: "returns" }
+  | { name: "return"; id: number }
+  | { name: "returnForm"; id?: number }
   | { name: "shipment"; id: number; from?: "shipments" | "salesOrder"; orderId?: number }
   | { name: "salesOrderForm"; id?: number }
   | { name: "dashboards" }
@@ -111,14 +116,14 @@ type Page =
   | { name: "trace"; mode?: TraceMode; lot?: TraceLot }
   | { name: "samples" }
   /** `fromList`: numune listesinden açıldı (geri listeye); değilse okut ekranına döner. */
-  | { name: "sample"; id: number; fromList?: boolean }
+  | { name: "sample"; id: number; fromList?: boolean; returnId?: number }
   | { name: "specs" }
   | { name: "spec"; id: number }
   | { name: "tests" }
   | { name: "stock" }
   | { name: "lots" }
   /** `from`: hangi listeden açıldı (geri oraya); yoksa okut ekranına döner. */
-  | { name: "lot"; id: number; from?: "stock" | "lots" };
+  | { name: "lot"; id: number; from?: "stock" | "lots"; returnId?: number };
 
 /** Alt sayfadan geri: belgeden listesine, listeden sekmeye. */
 function parentPage(page: Page): Page | null {
@@ -157,6 +162,11 @@ function parentPage(page: Page): Page | null {
   if (page.name === "purchaseOrder") return { name: "approvals" };
   if (page.name === "salesOrder") return { name: "salesOrders" };
   if (page.name === "sample" && page.fromList) return { name: "samples" };
+  if (page.name === "sample" && page.returnId) return { name: "return", id: page.returnId };
+  if (page.name === "lot" && page.returnId) return { name: "return", id: page.returnId };
+  if (page.name === "return") return { name: "returns" };
+  if (page.name === "returnForm")
+    return page.id ? { name: "return", id: page.id } : { name: "returns" };
   if (page.name === "spec") return { name: "specs" };
   if (page.name === "lot" && page.from) return { name: page.from };
   if (page.name === "transfer" && page.lotId) return { name: "lot", id: page.lotId };
@@ -629,6 +639,46 @@ function WarehouseScreen({
           onOpenOrder={
             page.from === "salesOrder" ? undefined : (id) => onPage({ name: "salesOrder", id })
           }
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "returns":
+      return (
+        <ReturnsScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "return", id })}
+          onNew={() => onPage({ name: "returnForm" })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "return":
+      return (
+        <ReturnScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onEdit={(id) => onPage({ name: "returnForm", id })}
+          onOpenLot={
+            can(user, "inventory.lots")
+              ? (lotId) => onPage({ name: "lot", id: lotId, returnId: page.id })
+              : undefined
+          }
+          onOpenSample={
+            can(user, "quality.samples")
+              ? (sampleId) => onPage({ name: "sample", id: sampleId, returnId: page.id })
+              : undefined
+          }
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "returnForm":
+      return (
+        <ReturnFormScreen
+          id={page.id}
+          onSaved={(id) => onPage({ name: "return", id })}
           onBack={back}
           onSessionLost={onSessionLost}
         />

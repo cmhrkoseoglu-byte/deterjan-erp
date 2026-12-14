@@ -102,7 +102,7 @@ const confirmed = (over: Partial<SalesOrderDetail> = {}) =>
     ...over,
   });
 
-const SATIS = { "sales.orders": "vca", "sales.shipments": "vc" };
+const SATIS: Record<string, string> = { "sales.orders": "vca", "sales.shipments": "vc" };
 
 describe("Satış siparişi girişi", () => {
   it("yeni sipariş düğmesi yalnız yazma yetkisiyle görünür", async () => {
@@ -222,7 +222,7 @@ describe("Satış siparişi girişi", () => {
     await fireEvent.press(screen.getByTestId("sof-save"));
     await waitFor(() => expect(onSaved).toHaveBeenCalledWith(10));
     const patch = calls.find((call) => call.method === "PATCH");
-    expect(patch?.body.lines).toEqual([
+    expect((patch?.body as { lines: unknown }).lines).toEqual([
       {
         id: 51,
         product: 60,

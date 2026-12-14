@@ -29,7 +29,8 @@ export type WarehousePage =
   | "pOrders"
   | "fOrders"
   | "packSpecs"
-  | "shipments";
+  | "shipments"
+  | "returns";
 
 interface Tile {
   page: WarehousePage;
@@ -124,6 +125,14 @@ export function salesTiles(user: CurrentUser): Tile[] {
       icon: "bus-outline",
       title: t.sh.shipments,
       hint: t.sh.shipmentsHint,
+    });
+  }
+  if (can(user, "returns.returns") || can(user, "returns.receiving")) {
+    tiles.push({
+      page: "returns",
+      icon: "return-down-back-outline",
+      title: t.rt.title,
+      hint: t.rt.hint,
     });
   }
   return tiles;
