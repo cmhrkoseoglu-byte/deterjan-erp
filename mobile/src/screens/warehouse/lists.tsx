@@ -2,8 +2,10 @@
 import { can } from "../../access";
 import type { CurrentUser } from "../../api/types";
 import {
+  listCounts,
   listDraftCounts,
   listDraftReceipts,
+  listReceipts,
   type GoodsReceipt,
   type StockCount,
 } from "../../api/warehouse";
@@ -16,6 +18,7 @@ const receiptRow = (doc: GoodsReceipt): DraftRow => ({
   title: doc.supplier_name,
   date: doc.receipt_date,
   lineCount: doc.line_count,
+  status: t.st.docStatus[doc.status] ?? doc.status_display,
 });
 
 const countRow = (doc: StockCount): DraftRow => ({
@@ -24,6 +27,7 @@ const countRow = (doc: StockCount): DraftRow => ({
   title: doc.note,
   date: doc.adjustment_date,
   lineCount: doc.line_count,
+  status: t.st.docStatus[doc.status] ?? doc.status_display,
 });
 
 interface ListProps {
@@ -41,6 +45,7 @@ export function ReceiptsScreen({ user, ...props }: ListProps) {
       subtitle={t.wh.receiptsHint}
       newLabel={t.wh.newReceipt}
       load={listDraftReceipts}
+      loadAll={listReceipts}
       toRow={receiptRow}
       canCreate={can(user, "inventory.receipts", "change")}
       testID="receipts"
@@ -56,6 +61,7 @@ export function CountsScreen({ user, ...props }: ListProps) {
       subtitle={t.wh.countsHint}
       newLabel={t.wh.newCount}
       load={listDraftCounts}
+      loadAll={listCounts}
       toRow={countRow}
       canCreate={can(user, "inventory.adjustments", "change")}
       testID="counts"

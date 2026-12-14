@@ -99,6 +99,7 @@ async function renderScreen(
         user={user(access)}
         onTrace={onTrace}
         onOpenSample={onOpenSample}
+        onOpenLot={jest.fn()}
         onSessionLost={onSessionLost}
       />
     </SafeAreaProvider>,

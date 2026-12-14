@@ -46,6 +46,8 @@ import { CountScreen } from "./screens/warehouse/CountScreen";
 import { CountsScreen, ReceiptsScreen } from "./screens/warehouse/lists";
 import { ReceiptScreen } from "./screens/warehouse/ReceiptScreen";
 import { TransferScreen } from "./screens/warehouse/TransferScreen";
+import { LotScreen } from "./screens/warehouse/LotScreen";
+import { LotsScreen, StockScreen } from "./screens/warehouse/StockScreens";
 import { t } from "./strings";
 import { colors } from "./theme";
 
@@ -65,7 +67,7 @@ type State =
 type Page =
   | { name: "receipts" }
   | { name: "receipt"; id: number | null }
-  | { name: "transfer" }
+  | { name: "transfer"; lotId?: number }
   | { name: "counts" }
   | { name: "count"; id: number | null }
   | { name: "prep" }
@@ -91,7 +93,11 @@ type Page =
   | { name: "sample"; id: number; fromList?: boolean }
   | { name: "specs" }
   | { name: "spec"; id: number }
-  | { name: "tests" };
+  | { name: "tests" }
+  | { name: "stock" }
+  | { name: "lots" }
+  /** `from`: hangi listeden açıldı (geri oraya); yoksa okut ekranına döner. */
+  | { name: "lot"; id: number; from?: "stock" | "lots" };
 
 /** Alt sayfadan geri: belgeden listesine, listeden sekmeye. */
 function parentPage(page: Page): Page | null {
@@ -108,6 +114,8 @@ function parentPage(page: Page): Page | null {
   if (page.name === "salesOrder") return { name: "salesOrders" };
   if (page.name === "sample" && page.fromList) return { name: "samples" };
   if (page.name === "spec") return { name: "specs" };
+  if (page.name === "lot" && page.from) return { name: page.from };
+  if (page.name === "transfer" && page.lotId) return { name: "lot", id: page.lotId };
   return null;
 }
 
@@ -302,6 +310,7 @@ function AppBody() {
               user={user}
               onTrace={(mode, lot) => setPage({ name: "trace", mode, lot })}
               onOpenSample={(id) => setPage({ name: "sample", id })}
+              onOpenLot={(id) => setPage({ name: "lot", id })}
               onSessionLost={onSessionLost}
             />
           ) : tab === "notifications" ? (
@@ -370,7 +379,14 @@ function WarehouseScreen({
     case "receipt":
       return <ReceiptScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
     case "transfer":
-      return <TransferScreen onBack={back} onSessionLost={onSessionLost} />;
+      return (
+        <TransferScreen
+          key={page.lotId ?? 0}
+          initialLotId={page.lotId}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
     case "counts":
       return (
         <CountsScreen
@@ -518,6 +534,35 @@ function WarehouseScreen({
           key={page.id}
           id={page.id}
           user={user}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "stock":
+      return (
+        <StockScreen
+          onOpenLot={(id) => onPage({ name: "lot", id, from: "stock" })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "lots":
+      return (
+        <LotsScreen
+          onOpenLot={(id) => onPage({ name: "lot", id, from: "lots" })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "lot":
+      return (
+        <LotScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onTrace={(mode, lot) => onPage({ name: "trace", mode, lot })}
+          onTransfer={(lotId) => onPage({ name: "transfer", lotId })}
+          onOpenSample={(id) => onPage({ name: "sample", id })}
           onBack={back}
           onSessionLost={onSessionLost}
         />

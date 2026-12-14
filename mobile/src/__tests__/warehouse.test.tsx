@@ -99,9 +99,14 @@ describe("Depo kutucukları", () => {
         (x) => x.page,
       ),
     ).toEqual(["receipts", "counts", "lookup"]);
-    expect(warehouseTiles(depo({ "inventory.stock": "v" })).map((x) => x.page)).toEqual([]);
+    // Stok sorgu Görür ile açılır; transfer Değiştirir ister.
+    expect(warehouseTiles(depo({ "inventory.stock": "v" })).map((x) => x.page)).toEqual([
+      "stock",
+      "lookup",
+    ]);
     expect(warehouseTiles(depo({ "inventory.stock": "vc" })).map((x) => x.page)).toEqual([
       "transfer",
+      "stock",
       "lookup",
     ]);
   });

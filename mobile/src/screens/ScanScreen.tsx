@@ -52,6 +52,7 @@ export function ScanScreen({
   user,
   onTrace,
   onOpenSample,
+  onOpenLot,
   onSessionLost,
 }: {
   user: CurrentUser;
@@ -59,6 +60,8 @@ export function ScanScreen({
   onTrace: (mode: TraceMode, lot: TraceLot) => void;
   /** Lot kartının kalite bölümünden numuneye. */
   onOpenSample: (id: number) => void;
+  /** Lot ayrıntısına (hareketler, lot işlemleri); yalnız Lotlar: Görür olana. */
+  onOpenLot: (id: number) => void;
   onSessionLost: (error: unknown) => void;
 }) {
   const input = useRef<TextInputInstance>(null);
@@ -217,6 +220,7 @@ export function ScanScreen({
           lotLoading={lotLoading}
           onOpenLot={(id) => void openLot(id, seq.current)}
           onTrace={can(user, "traceability.trace") ? onTrace : undefined}
+          onLotDetail={can(user, "inventory.lots") ? onOpenLot : undefined}
           quality={
             showLotQuality(user)
               ? (shown) => (
@@ -255,6 +259,7 @@ function ResultView({
   onOpenLot,
   onTrace,
   quality,
+  onLotDetail,
   onSessionLost,
 }: {
   result: ScanResult;
@@ -264,6 +269,7 @@ function ResultView({
   onTrace?: (mode: TraceMode, lot: TraceLot) => void;
   /** Lot kartının altındaki kalite bölümü (yetkisi olana). */
   quality?: (lot: LotDetail) => ReactNode;
+  onLotDetail?: (id: number) => void;
   onSessionLost: (error: unknown) => void;
 }) {
   return (
@@ -280,6 +286,15 @@ function ResultView({
         lot ? (
           <>
             <LotCard lot={lot} />
+            {onLotDetail ? (
+              <Button
+                title={t.st.detail}
+                variant="secondary"
+                icon="list-outline"
+                onPress={() => onLotDetail(lot.id)}
+                testID="lot-detail"
+              />
+            ) : null}
             {quality ? quality(lot) : null}
             {onTrace ? (
               <View style={styles.actions}>

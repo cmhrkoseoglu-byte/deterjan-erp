@@ -23,7 +23,9 @@ export type WarehousePage =
   | "trace"
   | "samples"
   | "specs"
-  | "tests";
+  | "tests"
+  | "stock"
+  | "lots";
 
 interface Tile {
   page: WarehousePage;
@@ -57,6 +59,12 @@ export function warehouseTiles(user: CurrentUser): Tile[] {
       title: t.wh.counts,
       hint: t.wh.countsHint,
     });
+  }
+  if (can(user, "inventory.stock")) {
+    tiles.push({ page: "stock", icon: "layers-outline", title: t.st.stock, hint: t.st.stockHint });
+  }
+  if (can(user, "inventory.lots")) {
+    tiles.push({ page: "lots", icon: "pricetags-outline", title: t.st.lots, hint: t.st.lotsHint });
   }
   if (tiles.length) {
     tiles.push({
