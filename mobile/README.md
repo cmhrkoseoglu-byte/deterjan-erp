@@ -156,4 +156,16 @@ Ana sayfadaki "Yönetim" kutucukları yalnız yetkisi olana görünür (asıl de
 - **Portal talepleri** ve **Sipariş takibi** (Satış siparişleri: Görür); talebi siparişe çevirme
   ve ret Değiştirir; sevk edilen lotlar "Sevk edilen lotlar" yetkisiyle görünür.
 
-Web ekranlarının geri kalanı A14-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).
+## Satın alma ve cari hesaplar (A14)
+
+- **Satın alma talepleri** (Satın alma talepleri: Görür): açma Değiştirir; başkasının talebini düzenleme ve
+  iptal Satın alma siparişleri: Değiştirir ister. **Öneriler** Talep önerileri: Görür.
+- **Satın alma siparişleri** (Satın alma siparişleri: Görür): taslak ve gönderme Değiştirir; onay
+  sunucunun onay limitine göre; onaylı siparişin iptali Onaylar; yönetim onayındakini taslağa
+  geri gönderme "Limit üstü sipariş onayı" ister. Siparişten mal kabul Beklenen teslimatlar:
+  Değiştirir ister. Tutarlar Fiyatları görür yetkisiyle görünür.
+- **Beklenen teslimatlar**, **Tedarikçi performansı**, **Ayarlar** (ayar yazma Değiştirir).
+- **Cari hesaplar** (Müşteri / Tedarikçi carileri: Görür): tutarlar Fiyatları görür ister;
+  kayıt girme, iptal ve fiyat girme Değiştirir ile Fiyatları görür ister.
+
+Web ekranlarının geri kalanı A15-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).

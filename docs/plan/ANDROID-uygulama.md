@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A13 yapıldı; sırada A14 (satın alma ve cari). Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A14 yapıldı; sırada A15 (bakım ve İSG). Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -254,6 +254,19 @@ imha; lot ve numuneye geçiş. **Portal talepleri**: karar bekleyen / hepsi, sip
 (geciken, arama); müşteride kart, siparişler (vade, gecikme, sevk / sipariş, sevkiyatlar;
 yalnız gecikenler, bu hafta, bitenler) ve sevk edilen lotlar. Web'de kalan: irsaliye PDF'i (A17),
 müşterinin cari bakiyesi (A14 cari ekranında).
+
+**A14 yapıldı (0.17.0):** **Satın alma**: talepler (durum, arama; aç, düzenle, gerekçeli iptal;
+başkasının talebini yalnız sipariş yazma yetkisi olan düzenler), öneriler (öneriden talep aç),
+siparişler (durum, arama), sipariş formu (tedarikçi, tarih, para birimi ve kur, satırlarda
+malzeme / miktar / birim / fiyat / teslim tarihi / not ve bağlı açık talepler), sipariş
+ayrıntısında yönetim onayına gönderme, onay (limit sunucuda), taslağa geri gönderme, tedarikçiye
+gönderme (e-postayla ya da yalnız işaretleme), siparişten taslak mal kabul (mal kabul ekranına
+geçer), kalanı kapatma, iptal; beklenen teslimatlar (geciken işaretli), tedarikçi performansı
+(tarih aralığı), ayarlar (onay limiti, fazla teslim toleransı). Fiyatlar yalnız Fiyatları görür
+yetkisiyle. **Cari hesaplar**: müşteri ve tedarikçi listesi (bakiyesi olanlar, vadesi geçenler,
+arama, toplamlar), cari özeti ve yaşlandırma, tarih aralıklı ekstre, tahsilat / ödeme / dekont /
+iade dekontu (önerilen tutar) / açılış, elle kaydı ters kayıtla iptal, fiyatı eksik sevkiyat
+satırına fiyat. Web'de kalan: sipariş PDF'i, cari Excel ve mutabakat PDF'i (A17).
 
 Taşınmaz: müşteri ve tedarikçi portalı (uygulama yalnız personel içindir) ve Geçiş (Excel'den
 geçiş kontrol) ekranları.

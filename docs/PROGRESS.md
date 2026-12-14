@@ -2419,3 +2419,15 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Kalan (web'de): irsaliye PDF'i (A17), müşteri cari bakiyesi (A14).
 - **Doğrulama:** `mobile` Jest 182/182, ESLint, Prettier, tsc temiz; APK 0.16.0 emülatörde
   açıldı.
+
+## 2026-12-14 — Android uygulaması A14: satın alma ve cari hesaplar
+
+- Uygulama 0.17.0. **Satın alma**: talepler, öneriden talep, siparişler, sipariş formu (bağlı
+  açık talepler), onaya gönderme, onay, taslağa geri gönderme, tedarikçiye gönderme, siparişten
+  taslak mal kabul, kalanı kapatma, iptal; beklenen teslimatlar, tedarikçi performansı, ayarlar.
+  **Cari hesaplar**: müşteri / tedarikçi listesi ve toplamlar, bakiye ve yaşlandırma, ekstre,
+  tahsilat / ödeme / dekont / açılış, ters kayıtla iptal, fiyatı eksik sevkiyata fiyat.
+- Sunucu ve web değişmedi.
+- Kalan (web'de): satın alma siparişi PDF'i, cari Excel ve mutabakat PDF'i (A17).
+- **Doğrulama:** `mobile` Jest 209/209, ESLint, Prettier, tsc temiz; APK 0.17.0 emülatörde
+  açıldı.
