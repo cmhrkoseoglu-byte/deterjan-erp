@@ -6,6 +6,7 @@ import type { CurrentUser } from "../api/types";
 import { salesTiles } from "../components/WarehouseTiles";
 import { PortalRequestScreen, PortalRequestsScreen } from "../screens/sales/PortalRequestsScreens";
 import { ReturnFormScreen, ReturnScreen, ReturnsScreen } from "../screens/sales/ReturnsScreens";
+import { CustomerTrackingScreen, TrackingScreen } from "../screens/sales/TrackingScreens";
 import { mockServer } from "../test/fetch";
 
 beforeEach(() => setCsrfToken("tok"));
@@ -439,5 +440,134 @@ describe("Portal talepleri", () => {
     await screen.findByTestId("pr-header");
     expect(screen.queryByTestId("pr-convert")).toBeNull();
     expect(screen.queryByTestId("pr-reject")).toBeNull();
+  });
+});
+
+describe("Sipariş takibi", () => {
+  it("müşterileri listeler; geciken süzgeci ve arama istekte gider", async () => {
+    const { calls } = mockServer({
+      "GET /sales/tracking/customers/": {
+        status: 200,
+        body: page([
+          {
+            id: 1,
+            code: "M-001",
+            name: "Örnek Market",
+            open_orders: 3,
+            late_orders: 1,
+            due_soon: 2,
+            oldest_due_date: "2026-12-01",
+            max_days_late: 13,
+          },
+        ]),
+      },
+    });
+    const onOpen = jest.fn();
+    await render(
+      wrap(<TrackingScreen onOpen={onOpen} onBack={jest.fn()} onSessionLost={jest.fn()} />),
+    );
+    expect(await screen.findByText("3 açık · 1 geciken · 2 yakında")).toBeTruthy();
+    expect(screen.getByText("En uzun gecikme 13 gün")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("trk-late"));
+    await waitFor(() => expect(calls[calls.length - 1].url).toContain("late=true"));
+    await fireEvent.changeText(screen.getByTestId("trk-search"), "Örnek");
+    await waitFor(() => expect(calls[calls.length - 1].url).toContain("search="));
+    await fireEvent.press(screen.getByTestId("trk-1"));
+    expect(onOpen).toHaveBeenCalledWith(1);
+  });
+
+  it("müşteri kartı, gecikmiş sipariş ve sevk edilen lotları gösterir", async () => {
+    const { calls } = mockServer({
+      "GET /masterdata/customers/1/": {
+        status: 200,
+        body: { id: 1, code: "M-001", name: "Örnek Market", phone: "0212 000 00 00" },
+      },
+      "GET /sales/tracking/orders/": {
+        status: 200,
+        body: page([
+          {
+            id: 10,
+            number: "SS-2026-00010",
+            status: "CONFIRMED",
+            status_display: "Onaylandı",
+            order_date: "2026-12-01",
+            promised_date: "2026-12-05",
+            due_date: "2026-12-05",
+            days_late: 9,
+            is_late: true,
+            customer_po_no: "",
+            lines: [
+              {
+                id: 51,
+                line_no: 1,
+                product_code: "MM-SIVI-1L",
+                product_name: "Sıvı deterjan 1 L",
+                quantity: "10.0000",
+                unit_code: "KOLI",
+                base_unit_code: "ADET",
+                shipped_quantity: "60",
+                planned_quantity: "0",
+                remaining_quantity: "60",
+                shipped_in_unit: "5.0000",
+              },
+            ],
+            shipments: [
+              {
+                id: 8,
+                number: "SV-2026-00008",
+                status_display: "Sevk edildi",
+                planned_date: "2026-12-04",
+                dispatched_at: "2026-12-04T10:00:00+03:00",
+              },
+            ],
+            totals: [],
+          },
+        ]),
+      },
+      "GET /sales/shipped-lots/": {
+        status: 200,
+        body: {
+          count: 1,
+          next: null,
+          previous: null,
+          results: [
+            {
+              id: 90,
+              shipment_number: "SV-2026-00008",
+              order_number: "SS-2026-00010",
+              dispatched_at: "2026-12-04T10:00:00+03:00",
+              product_code: "MM-SIVI-1L",
+              product_name: "Sıvı deterjan 1 L",
+              lot: 77,
+              lot_no: "MM-2026-0050",
+              expiry_date: null,
+              quantity: "60.0000",
+            },
+          ],
+        },
+      },
+    });
+    const onOpenOrder = jest.fn();
+    await render(
+      wrap(
+        <CustomerTrackingScreen
+          id={1}
+          user={user({ "sales.orders": "v", "sales.shipped_lots": "v" })}
+          onOpenOrder={onOpenOrder}
+          onBack={jest.fn()}
+          onSessionLost={jest.fn()}
+        />,
+      ),
+    );
+    expect(await screen.findByText("Telefon: 0212 000 00 00")).toBeTruthy();
+    expect(await screen.findByText("9 gün gecikti")).toBeTruthy();
+    expect(screen.getByText("MM-SIVI-1L: Sevk 5 / 10 KOLI")).toBeTruthy();
+    expect(await screen.findByText("MM-2026-0050 · SV-2026-00008")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("trko-toggle-10"));
+    expect(screen.getByText("SV-2026-00008 · Sevk edildi · 04.12.2026")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("trko-finished"));
+    await waitFor(() => expect(calls[calls.length - 1].url).toContain("include_finished=true"));
+    await fireEvent.press(screen.getByTestId("trko-open-10"));
+    expect(onOpenOrder).toHaveBeenCalledWith(10);
   });
 });

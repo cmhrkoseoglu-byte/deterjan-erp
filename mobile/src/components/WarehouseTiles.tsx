@@ -31,7 +31,8 @@ export type WarehousePage =
   | "packSpecs"
   | "shipments"
   | "returns"
-  | "portalRequests";
+  | "portalRequests"
+  | "tracking";
 
 interface Tile {
   page: WarehousePage;
@@ -137,6 +138,12 @@ export function salesTiles(user: CurrentUser): Tile[] {
     });
   }
   if (can(user, "sales.orders")) {
+    tiles.push({
+      page: "tracking",
+      icon: "time-outline",
+      title: t.trk.title,
+      hint: t.trk.hint,
+    });
     tiles.push({
       page: "portalRequests",
       icon: "mail-unread-outline",

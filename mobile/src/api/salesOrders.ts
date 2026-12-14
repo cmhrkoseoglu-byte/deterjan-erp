@@ -227,3 +227,113 @@ export function searchProducts(search: string): Promise<Paginated<ProductOption>
     page_size: 30,
   });
 }
+
+// --- Müşteri sipariş takibi (/sales/tracking/*) ve müşteri kartı --------------------------------
+
+export interface TrackingLine {
+  id: number;
+  line_no: number;
+  product_code: string;
+  product_name: string;
+  quantity: string;
+  unit_code: string;
+  base_unit_code: string;
+  shipped_quantity: string | null;
+  planned_quantity: string | null;
+  remaining_quantity: string;
+  shipped_in_unit: string;
+}
+
+export interface TrackedOrder {
+  id: number;
+  number: string;
+  status: SalesOrderStatus;
+  status_display: string;
+  order_date: string;
+  promised_date: string | null;
+  /** Termin, yoksa istenen teslim tarihi. */
+  due_date: string | null;
+  days_late: number | null;
+  is_late: boolean;
+  customer_po_no: string;
+  lines: TrackingLine[];
+  shipments: {
+    id: number;
+    number: string;
+    status_display: string;
+    planned_date: string;
+    dispatched_at: string | null;
+  }[];
+  totals: { currency: string; amount: string }[];
+}
+
+export interface CustomerTracking {
+  id: number;
+  code: string;
+  name: string;
+  open_orders: number;
+  late_orders: number;
+  due_soon: number;
+  oldest_due_date: string | null;
+  max_days_late: number | null;
+}
+
+export interface CustomerCard {
+  id: number;
+  code: string;
+  name: string;
+  tax_number?: string;
+  contact_person?: string;
+  phone?: string;
+  email?: string;
+  address?: string;
+  min_remaining_shelf_life_days?: number | null;
+}
+
+export interface ShippedLot {
+  id: number;
+  shipment_number: string;
+  order_number: string;
+  dispatched_at: string | null;
+  product_code: string;
+  product_name: string;
+  lot: number;
+  lot_no: string;
+  expiry_date: string | null;
+  quantity: string;
+}
+
+export function listCustomerTracking(params: {
+  search: string;
+  late: boolean;
+}): Promise<Paginated<CustomerTracking>> {
+  return api.get("/sales/tracking/customers/", {
+    search: params.search || undefined,
+    late: params.late || undefined,
+    page_size: 50,
+  });
+}
+
+export function listTrackedOrders(params: {
+  customer: number;
+  late: boolean;
+  dueBefore?: string;
+  includeFinished: boolean;
+}): Promise<Paginated<TrackedOrder>> {
+  return api.get("/sales/tracking/orders/", {
+    customer: params.customer,
+    late: params.late || undefined,
+    due_before: params.dueBefore,
+    include_finished: params.includeFinished || undefined,
+    page_size: 100,
+  });
+}
+
+export function getCustomer(id: number): Promise<CustomerCard> {
+  return api.get(`/masterdata/customers/${id}/`);
+}
+
+/** Müşteriye sevk edilen lotlar (en yeni önce), sayfa sayfa. */
+export function listShippedLots(customer: number, page: number): Promise<Paginated<ShippedLot>> {
+  return api.get("/sales/shipped-lots/", { customer, page, page_size: 50 });
+}

@@ -2407,3 +2407,15 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   palet (A17), şarjda tank değiştirme ve temizlik kaydı (A15).
 - **Doğrulama:** `mobile` Jest 153/153 (iki kez), ESLint, Prettier, tsc temiz; APK 0.15.0
   emülatörde açıldı.
+
+## 2026-12-14 — Android uygulaması A13: satış, iadeler, portal talepleri
+
+- Uygulama 0.16.0. **Satış siparişleri**: yeni / taslak, onay (termin zorunlu), termin
+  değişikliği, eksikleri ve lot bazında rezervasyon, rezervasyon bırakma, sevkiyat planı,
+  kapatma, iptal. **Sevkiyatlar** listesi; sevkiyatta araç ve şoför (TC no), iptal.
+  **Müşteri iadeleri** (taslak, teslim alma, iptal, imha). **Portal talepleri** (siparişe
+  çevirme, ret). **Sipariş takibi** (müşteriler, siparişler, müşteri kartı, sevk edilen lotlar).
+- Sunucu ve web değişmedi.
+- Kalan (web'de): irsaliye PDF'i (A17), müşteri cari bakiyesi (A14).
+- **Doğrulama:** `mobile` Jest 182/182, ESLint, Prettier, tsc temiz; APK 0.16.0 emülatörde
+  açıldı.

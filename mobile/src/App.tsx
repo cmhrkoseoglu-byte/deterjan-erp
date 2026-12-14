@@ -36,6 +36,7 @@ import { ReturnFormScreen, ReturnScreen, ReturnsScreen } from "./screens/sales/R
 import { SalesOrderFormScreen } from "./screens/sales/SalesOrderFormScreen";
 import { ShipmentScreen } from "./screens/sales/ShipmentScreen";
 import { ShipmentsScreen } from "./screens/sales/ShipmentsScreen";
+import { CustomerTrackingScreen, TrackingScreen } from "./screens/sales/TrackingScreens";
 import { loadShipmentCards } from "./screens/sales/shipments";
 import { BatchScreen } from "./screens/production/BatchScreen";
 import { loadProductionOrders, OrderList } from "./screens/production/OrderList";
@@ -106,6 +107,8 @@ type Page =
   | { name: "shipments" }
   | { name: "returns" }
   | { name: "portalRequests" }
+  | { name: "tracking" }
+  | { name: "customerTracking"; id: number }
   | { name: "portalRequest"; id: number }
   | { name: "return"; id: number }
   | { name: "returnForm"; id?: number }
@@ -169,6 +172,7 @@ function parentPage(page: Page): Page | null {
   if (page.name === "lot" && page.returnId) return { name: "return", id: page.returnId };
   if (page.name === "return") return { name: "returns" };
   if (page.name === "portalRequest") return { name: "portalRequests" };
+  if (page.name === "customerTracking") return { name: "tracking" };
   if (page.name === "returnForm")
     return page.id ? { name: "return", id: page.id } : { name: "returns" };
   if (page.name === "spec") return { name: "specs" };
@@ -643,6 +647,25 @@ function WarehouseScreen({
           onOpenOrder={
             page.from === "salesOrder" ? undefined : (id) => onPage({ name: "salesOrder", id })
           }
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "tracking":
+      return (
+        <TrackingScreen
+          onOpen={(id) => onPage({ name: "customerTracking", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "customerTracking":
+      return (
+        <CustomerTrackingScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onOpenOrder={(id) => onPage({ name: "salesOrder", id })}
           onBack={back}
           onSessionLost={onSessionLost}
         />

@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A12 yapıldı; sırada A13 (satış, iadeler, portal talepleri). Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A13 yapıldı; sırada A14 (satın alma ve cari). Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -240,6 +240,20 @@ başlatmada tank temizlik / duruş denetimi. **Dolum**: Dolum emirleri (yeni, ta
 dolumu geri alma, ambalaj ihtiyacı, partiler) ve Ambalaj reçeteleri (yeni, taslak satırları, onay,
 yeni sürüm). Web'de kalan: açılış stoku Excel aktarımı, dolum tüketim raporu tablosu, lot maliyeti
 ve palet (A17), şarj başlatırken tank değiştirme ve temizlik kaydı girme (A15).
+
+**A13 yapıldı (0.16.0):** **Satış siparişleri**: yeni sipariş ve taslak düzenleme (müşteri,
+tarihler, termin, müşteri sipariş no, teslim adresi, satırlarda mamul / miktar / birim / fiyat /
+para birimi), onay (termin zorunlu), gerekçeli termin değişikliği, eksikleri rezerve etme, satıra
+lot rezerve etme (raf ömrü uyarısı), rezervasyon bırakma, sevkiyat planı (satır başına miktar,
+araç, şoför, TC no), kapatma, gerekçeli iptal; ayrıntıda rezervasyonlar ve sevkiyatlara geçiş.
+**Sevkiyatlar**: açık / tüm sevkiyatlar ve arama; sevkiyatta araç ve şoför (TC no maskeli),
+iptal, siparişe geçiş. **Müşteri iadeleri**: liste (durum, arama), taslak (müşteri, isteğe bağlı
+sevkiyat, karantina lokasyonu, ürün ve lot satırları), teslim alma, iptal, imha kararlı satırı
+imha; lot ve numuneye geçiş. **Portal talepleri**: karar bekleyen / hepsi, siparişe çevirme
+(taslak sipariş açılır), gerekçeli ret. **Sipariş takibi**: açık siparişi olan müşteriler
+(geciken, arama); müşteride kart, siparişler (vade, gecikme, sevk / sipariş, sevkiyatlar;
+yalnız gecikenler, bu hafta, bitenler) ve sevk edilen lotlar. Web'de kalan: irsaliye PDF'i (A17),
+müşterinin cari bakiyesi (A14 cari ekranında).
 
 Taşınmaz: müşteri ve tedarikçi portalı (uygulama yalnız personel içindir) ve Geçiş (Excel'den
 geçiş kontrol) ekranları.

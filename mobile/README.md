@@ -146,4 +146,14 @@ Ana sayfadaki "Yönetim" kutucukları yalnız yetkisi olana görünür (asıl de
   Değiştirir, onay ve onaylı emrin iptali Onaylar ister.
 - **Ambalaj reçeteleri**: Görür ile liste; yazma Değiştirir, onay Onaylar.
 
-Web ekranlarının geri kalanı A13-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).
+## Satış, iadeler ve portal talepleri (A13)
+
+- **Satış siparişleri** (Satış siparişleri: Görür): yeni sipariş ve taslak Değiştirir; onay ve
+  onaylı siparişin iptali Onaylar; sevkiyat planı Sevkiyatlar: Değiştirir ister.
+- **Sevkiyatlar** (Sevkiyatlar: Görür): araç, şoför ve iptal Değiştirir ister.
+- **Müşteri iadeleri** (İadeler ya da İade kabul: Görür): taslak ve iptal İadeler: Değiştirir;
+  teslim alma ve imha İade kabul: Değiştirir.
+- **Portal talepleri** ve **Sipariş takibi** (Satış siparişleri: Görür); talebi siparişe çevirme
+  ve ret Değiştirir; sevk edilen lotlar "Sevk edilen lotlar" yetkisiyle görünür.
+
+Web ekranlarının geri kalanı A14-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).

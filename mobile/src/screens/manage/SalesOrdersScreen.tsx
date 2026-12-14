@@ -228,7 +228,7 @@ export function SalesOrderScreen({
               onPlanned={(shipmentId) => {
                 setDone(t.so.plannedOk);
                 order.reload();
-                if (onOpenShipment && can(user, "sales.picking")) onOpenShipment(shipmentId);
+                onOpenShipment?.(shipmentId);
               }}
               onSessionLost={onSessionLost}
             />
