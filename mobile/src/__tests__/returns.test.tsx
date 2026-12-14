@@ -4,6 +4,7 @@ import { setCsrfToken } from "../api/client";
 import type { CustomerReturnDetail } from "../api/returns";
 import type { CurrentUser } from "../api/types";
 import { salesTiles } from "../components/WarehouseTiles";
+import { PortalRequestScreen, PortalRequestsScreen } from "../screens/sales/PortalRequestsScreens";
 import { ReturnFormScreen, ReturnScreen, ReturnsScreen } from "../screens/sales/ReturnsScreens";
 import { mockServer } from "../test/fetch";
 
@@ -317,5 +318,126 @@ describe("İadeler", () => {
     await fireEvent.press(screen.getByTestId("rtf-save"));
     expect(await screen.findByText("Satırlarda ürün, lot, miktar ve birim zorunlu.")).toBeTruthy();
     expect(calls.some((call) => call.method === "POST")).toBe(false);
+  });
+});
+
+const request = {
+  id: 3,
+  number: "PT-2026-00003",
+  status: "SUBMITTED" as const,
+  status_display: "Karar bekliyor",
+  requested_delivery_date: "2026-12-20",
+  customer_po_no: "PO-9",
+  delivery_address: "",
+  note: "",
+  lines: [
+    {
+      line_no: 1,
+      product: 60,
+      product_code: "MM-SIVI-1L",
+      product_name: "Sıvı deterjan 1 L",
+      quantity: "240.0000",
+      unit: 4,
+      unit_code: "ADET",
+    },
+  ],
+  reject_reason: "",
+  order_number: null,
+  created_at: "2026-12-14T09:00:00+03:00",
+  decided_at: null,
+  customer: 1,
+  customer_code: "M-001",
+  customer_name: "Örnek Market",
+  created_by_name: "Portal Kullanıcı",
+  decided_by_name: "",
+  sales_order: null,
+};
+
+describe("Portal talepleri", () => {
+  it("karar bekleyenleri listeler, hepsi süzgeci durumu kaldırır", async () => {
+    const { calls } = mockServer({
+      "GET /portal/requests/": { status: 200, body: page([request]) },
+    });
+    const onOpen = jest.fn();
+    await render(
+      wrap(<PortalRequestsScreen onOpen={onOpen} onBack={jest.fn()} onSessionLost={jest.fn()} />),
+    );
+    expect(await screen.findByText("MM-SIVI-1L × 240 ADET")).toBeTruthy();
+    expect(calls[0].url).toContain("status=SUBMITTED");
+    await fireEvent.press(screen.getByTestId("pr-all"));
+    await waitFor(() => expect(calls[calls.length - 1].url).not.toContain("status="));
+    await fireEvent.press(screen.getByTestId("pr-3"));
+    expect(onOpen).toHaveBeenCalledWith(3);
+  });
+
+  it("talebi siparişe çevirir ve siparişi açar", async () => {
+    mockServer({
+      "GET /portal/requests/3/": { status: 200, body: request },
+      "POST /portal/requests/3/convert/": {
+        status: 200,
+        body: { ...request, status: "CONVERTED", sales_order: 10, order_number: "SS-2026-00010" },
+      },
+    });
+    const onOpenOrder = jest.fn();
+    await render(
+      wrap(
+        <PortalRequestScreen
+          id={3}
+          user={user({ "sales.orders": "vc" })}
+          onOpenOrder={onOpenOrder}
+          onBack={jest.fn()}
+          onSessionLost={jest.fn()}
+        />,
+      ),
+    );
+    await fireEvent.press(await screen.findByTestId("pr-convert"));
+    await fireEvent.press(screen.getByTestId("pr-convert-confirm"));
+    await waitFor(() => expect(onOpenOrder).toHaveBeenCalledWith(10));
+  });
+
+  it("gerekçeyle reddeder", async () => {
+    const { calls } = mockServer({
+      "GET /portal/requests/3/": { status: 200, body: request },
+      "POST /portal/requests/3/reject/": {
+        status: 200,
+        body: { ...request, status: "REJECTED", reject_reason: "Stok yok" },
+      },
+    });
+    await render(
+      wrap(
+        <PortalRequestScreen
+          id={3}
+          user={user({ "sales.orders": "vc" })}
+          onOpenOrder={jest.fn()}
+          onBack={jest.fn()}
+          onSessionLost={jest.fn()}
+        />,
+      ),
+    );
+    await fireEvent.press(await screen.findByTestId("pr-reject"));
+    await fireEvent.changeText(screen.getByTestId("pr-reason"), "Stok yok");
+    await fireEvent.press(screen.getByTestId("pr-reject-confirm"));
+    expect(await screen.findByText("Talep reddedildi.")).toBeTruthy();
+    expect(calls.find((call) => call.url.includes("/reject/"))?.body).toEqual({
+      reason: "Stok yok",
+    });
+  });
+
+  it("salt okuyan çevirme ve ret düğmelerini görmez", async () => {
+    mockServer({ "GET /portal/requests/3/": { status: 200, body: request } });
+    await render(
+      wrap(
+        <PortalRequestScreen
+          id={3}
+          user={user({ "sales.orders": "v" })}
+          onOpenOrder={jest.fn()}
+          onBack={jest.fn()}
+          onSessionLost={jest.fn()}
+        />,
+      ),
+    );
+    await screen.findByTestId("pr-header");
+    expect(screen.queryByTestId("pr-convert")).toBeNull();
+    expect(screen.queryByTestId("pr-reject")).toBeNull();
   });
 });

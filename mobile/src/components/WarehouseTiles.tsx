@@ -30,7 +30,8 @@ export type WarehousePage =
   | "fOrders"
   | "packSpecs"
   | "shipments"
-  | "returns";
+  | "returns"
+  | "portalRequests";
 
 interface Tile {
   page: WarehousePage;
@@ -133,6 +134,14 @@ export function salesTiles(user: CurrentUser): Tile[] {
       icon: "return-down-back-outline",
       title: t.rt.title,
       hint: t.rt.hint,
+    });
+  }
+  if (can(user, "sales.orders")) {
+    tiles.push({
+      page: "portalRequests",
+      icon: "mail-unread-outline",
+      title: t.ptr.title,
+      hint: t.ptr.hint,
     });
   }
   return tiles;

@@ -31,6 +31,7 @@ import { PackSpecScreen, PackSpecsScreen } from "./screens/filling/PackSpecScree
 import { FillPrepOrderScreen } from "./screens/filling/FillPrepOrderScreen";
 import { FillRunScreen } from "./screens/filling/FillRunScreen";
 import { loadFillingOrders } from "./screens/filling/orders";
+import { PortalRequestScreen, PortalRequestsScreen } from "./screens/sales/PortalRequestsScreens";
 import { ReturnFormScreen, ReturnScreen, ReturnsScreen } from "./screens/sales/ReturnsScreens";
 import { SalesOrderFormScreen } from "./screens/sales/SalesOrderFormScreen";
 import { ShipmentScreen } from "./screens/sales/ShipmentScreen";
@@ -104,6 +105,8 @@ type Page =
   | { name: "shipping" }
   | { name: "shipments" }
   | { name: "returns" }
+  | { name: "portalRequests" }
+  | { name: "portalRequest"; id: number }
   | { name: "return"; id: number }
   | { name: "returnForm"; id?: number }
   | { name: "shipment"; id: number; from?: "shipments" | "salesOrder"; orderId?: number }
@@ -165,6 +168,7 @@ function parentPage(page: Page): Page | null {
   if (page.name === "sample" && page.returnId) return { name: "return", id: page.returnId };
   if (page.name === "lot" && page.returnId) return { name: "return", id: page.returnId };
   if (page.name === "return") return { name: "returns" };
+  if (page.name === "portalRequest") return { name: "portalRequests" };
   if (page.name === "returnForm")
     return page.id ? { name: "return", id: page.id } : { name: "returns" };
   if (page.name === "spec") return { name: "specs" };
@@ -639,6 +643,25 @@ function WarehouseScreen({
           onOpenOrder={
             page.from === "salesOrder" ? undefined : (id) => onPage({ name: "salesOrder", id })
           }
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "portalRequests":
+      return (
+        <PortalRequestsScreen
+          onOpen={(id) => onPage({ name: "portalRequest", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "portalRequest":
+      return (
+        <PortalRequestScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onOpenOrder={(id) => onPage({ name: "salesOrder", id })}
           onBack={back}
           onSessionLost={onSessionLost}
         />
