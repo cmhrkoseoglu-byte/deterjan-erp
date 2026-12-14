@@ -1,6 +1,6 @@
-// Satış siparişleri (durum takibi, salt okunur): açık / tümü, yalnız eksikli, arama; ayrıntıda
-// satırların rezerve / planlanan / sevk edilen / eksik miktarı ve sevkiyatlar. Sipariş girişi ve
-// onayı web'dedir (A13).
+// Satış siparişleri: açık / tümü, yalnız eksikli, arama, yeni sipariş; ayrıntıda satırların
+// rezerve / planlanan / sevk edilen / eksik miktarı, rezervasyonlar, sevkiyatlar ve sipariş
+// işlemleri (A13: onay, termin, rezervasyon, sevkiyat planı, kapatma, iptal).
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
@@ -11,8 +11,11 @@ import {
   type SalesOrder,
   type SalesOrderStatus,
 } from "../../api/salesOrders";
+import { can } from "../../access";
+import type { CurrentUser } from "../../api/types";
 import { Screen } from "../../components/Screen";
-import { Card, Chip, Empty, Notice } from "../../components/ui";
+import { Button, Card, Chip, Empty, Notice, Success } from "../../components/ui";
+import { OrderActions } from "../sales/OrderActions";
 import { formatDate, formatDateTime, formatFixed, formatQuantity } from "../../format";
 import { t } from "../../strings";
 import { colors, radius } from "../../theme";
@@ -31,10 +34,14 @@ function Badge({ text, danger }: { text: string; danger?: boolean }) {
 }
 
 export function SalesOrdersScreen({
+  user,
+  onNew,
   onOpen,
   onBack,
   onSessionLost,
 }: {
+  user?: CurrentUser;
+  onNew?: () => void;
   onOpen: (id: number) => void;
   onBack: () => void;
   onSessionLost: (error: unknown) => void;
@@ -67,6 +74,9 @@ export function SalesOrdersScreen({
       refreshing={orders.loading}
       onRefresh={orders.reload}
     >
+      {user && onNew && can(user, "sales.orders", "change") ? (
+        <Button title={t.so.newOrder} icon="add" onPress={onNew} testID="so-new" />
+      ) : null}
       <View style={styles.chips}>
         <Chip
           label={m.open}
@@ -146,25 +156,37 @@ function OrderCard({ order, onOpen }: { order: SalesOrder; onOpen: () => void })
 
 export function SalesOrderScreen({
   id,
+  user,
+  onEdit,
+  onOpenShipment,
   onBack,
   onSessionLost,
 }: {
   id: number;
+  /** Verilirse sipariş işlemleri yetkiye göre görünür. */
+  user?: CurrentUser;
+  onEdit?: (id: number) => void;
+  onOpenShipment?: (shipmentId: number) => void;
   onBack: () => void;
   onSessionLost: (error: unknown) => void;
 }) {
   const load = useCallback(() => getSalesOrder(id), [id]);
   const order = useLoad(load, onSessionLost);
   const doc = order.data;
+  const [done, setDone] = useState("");
   return (
     <Screen
       title={doc?.number ?? m.salesOrders}
       subtitle={doc ? (m.orderStatus[doc.status] ?? doc.status_display) : m.title}
       onBack={onBack}
       refreshing={order.loading}
-      onRefresh={order.reload}
+      onRefresh={() => {
+        setDone("");
+        order.reload();
+      }}
     >
       {order.error ? <Notice tone="error">{order.error}</Notice> : null}
+      {done ? <Success>{done}</Success> : null}
       {doc ? (
         <>
           <Card style={styles.card} testID="so-header">
@@ -177,6 +199,14 @@ export function SalesOrderScreen({
               <Text style={styles.muted}>{m.address(doc.delivery_address)}</Text>
             ) : null}
             {doc.notes ? <Text style={styles.muted}>{m.notes(doc.notes)}</Text> : null}
+            {doc.min_remaining_shelf_life_days != null ? (
+              <Text style={styles.muted}>{t.so.shelfLife(doc.min_remaining_shelf_life_days)}</Text>
+            ) : null}
+            {doc.confirmed_at ? (
+              <Text style={styles.muted}>
+                {t.so.confirmedBy(doc.confirmed_by_name ?? "", formatDateTime(doc.confirmed_at))}
+              </Text>
+            ) : null}
             {doc.cancel_reason ? (
               <Text style={[styles.muted, styles.danger]}>{m.cancelReason(doc.cancel_reason)}</Text>
             ) : null}
@@ -186,6 +216,23 @@ export function SalesOrderScreen({
               </View>
             ) : null}
           </Card>
+          {user ? (
+            <OrderActions
+              doc={doc}
+              user={user}
+              onEdit={(orderId) => onEdit?.(orderId)}
+              onChanged={(message) => {
+                setDone(message);
+                order.reload();
+              }}
+              onPlanned={(shipmentId) => {
+                setDone(t.so.plannedOk);
+                order.reload();
+                if (onOpenShipment && can(user, "sales.picking")) onOpenShipment(shipmentId);
+              }}
+              onSessionLost={onSessionLost}
+            />
+          ) : null}
           <Text style={styles.heading}>{m.linesTitle}</Text>
           {doc.lines.map((line) => {
             const unit = line.base_unit_code ?? line.unit_code;
@@ -225,18 +272,25 @@ export function SalesOrderScreen({
           <Text style={styles.heading}>{m.shipmentsTitleOrder}</Text>
           {doc.shipments.length === 0 ? <Text style={styles.muted}>{m.none}</Text> : null}
           {doc.shipments.map((s) => (
-            <Card key={s.id} style={styles.card} testID={`so-shipment-${s.id}`}>
-              <View style={styles.rowTop}>
-                <Text style={styles.title}>{s.number}</Text>
-                <Badge text={s.status_display} />
-              </View>
-              <Text style={styles.muted}>
-                {m.shipmentInfo(
-                  s.dispatched_at ? formatDateTime(s.dispatched_at) : formatDate(s.planned_date),
-                  s.vehicle_plate,
-                )}
-              </Text>
-            </Card>
+            <Pressable
+              key={s.id}
+              accessibilityRole={onOpenShipment ? "button" : undefined}
+              disabled={!onOpenShipment}
+              onPress={() => onOpenShipment?.(s.id)}
+            >
+              <Card style={styles.card} testID={`so-shipment-${s.id}`}>
+                <View style={styles.rowTop}>
+                  <Text style={styles.title}>{s.number}</Text>
+                  <Badge text={s.status_display} />
+                </View>
+                <Text style={styles.muted}>
+                  {m.shipmentInfo(
+                    s.dispatched_at ? formatDateTime(s.dispatched_at) : formatDate(s.planned_date),
+                    s.vehicle_plate,
+                  )}
+                </Text>
+              </Card>
+            </Pressable>
           ))}
         </>
       ) : null}

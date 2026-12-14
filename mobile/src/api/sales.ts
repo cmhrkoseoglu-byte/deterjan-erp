@@ -21,6 +21,25 @@ export interface ShipmentRow {
   driver_name: string;
   carrier: string;
   notes: string;
+  driver_id_no_masked?: string;
+  cancel_reason?: string;
+  loaded_by_name?: string | null;
+  loaded_at?: string | null;
+  dispatched_by_name?: string | null;
+  dispatched_at?: string | null;
+}
+
+/** Sevk edilmemiş, iptal edilebilen ve başlığı düzenlenebilen durumlar. */
+export const OPEN_SHIPMENT_STATUSES: ShipmentStatus[] = ["PLANNED", "PICKING", "LOADED"];
+
+/** Sevkiyat başlığı; `driver_id_no` boş bırakılırsa gönderilmez (kayıtlı numara değişmez). */
+export interface ShipmentHeaderPayload {
+  planned_date: string;
+  vehicle_plate: string;
+  driver_name: string;
+  driver_id_no?: string;
+  carrier: string;
+  notes: string;
 }
 
 export interface ShipmentLine {
@@ -131,4 +150,25 @@ export function updateVehicle(id: number, body: VehiclePayload): Promise<Shipmen
 
 export function dispatchShipment(id: number, note: string): Promise<ShipmentDetail> {
   return api.post(`/sales/shipments/${id}/dispatch/`, { note });
+}
+
+/** Sevkiyatlar sekmesi: durum süzgeci ve arama (sevkiyat no, sipariş, müşteri, plaka). */
+export function searchShipments(params: {
+  statuses: ShipmentStatus[];
+  search?: string;
+}): Promise<Page<ShipmentRow>> {
+  return api.get("/sales/shipments/", {
+    status: params.statuses,
+    search: params.search || undefined,
+    page_size: 50,
+    ordering: "-planned_date",
+  });
+}
+
+export function updateShipment(id: number, body: ShipmentHeaderPayload): Promise<ShipmentDetail> {
+  return api.patch(`/sales/shipments/${id}/`, body);
+}
+
+export function cancelShipment(id: number, reason: string): Promise<ShipmentDetail> {
+  return api.post(`/sales/shipments/${id}/cancel/`, { reason });
 }

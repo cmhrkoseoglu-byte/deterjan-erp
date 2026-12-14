@@ -30,7 +30,9 @@ import { PackSpecScreen, PackSpecsScreen } from "./screens/filling/PackSpecScree
 import { FillPrepOrderScreen } from "./screens/filling/FillPrepOrderScreen";
 import { FillRunScreen } from "./screens/filling/FillRunScreen";
 import { loadFillingOrders } from "./screens/filling/orders";
+import { SalesOrderFormScreen } from "./screens/sales/SalesOrderFormScreen";
 import { ShipmentScreen } from "./screens/sales/ShipmentScreen";
+import { ShipmentsScreen } from "./screens/sales/ShipmentsScreen";
 import { loadShipmentCards } from "./screens/sales/shipments";
 import { BatchScreen } from "./screens/production/BatchScreen";
 import { loadProductionOrders, OrderList } from "./screens/production/OrderList";
@@ -98,7 +100,9 @@ type Page =
   /** id yoksa yeni ambalaj reçetesi. */
   | { name: "packSpec"; id?: number }
   | { name: "shipping" }
-  | { name: "shipment"; id: number }
+  | { name: "shipments" }
+  | { name: "shipment"; id: number; from?: "shipments" | "salesOrder"; orderId?: number }
+  | { name: "salesOrderForm"; id?: number }
   | { name: "dashboards" }
   | { name: "approvals" }
   | { name: "purchaseOrder"; id: number }
@@ -144,7 +148,12 @@ function parentPage(page: Page): Page | null {
   if (page.name === "fillForm")
     return page.id ? { name: "fillPlan", id: page.id } : { name: "fOrders" };
   if (page.name === "packSpec") return { name: "packSpecs" };
-  if (page.name === "shipment") return { name: "shipping" };
+  if (page.name === "shipment") {
+    if (page.from === "salesOrder" && page.orderId) return { name: "salesOrder", id: page.orderId };
+    return { name: page.from === "shipments" ? "shipments" : "shipping" };
+  }
+  if (page.name === "salesOrderForm")
+    return page.id ? { name: "salesOrder", id: page.id } : { name: "salesOrders" };
   if (page.name === "purchaseOrder") return { name: "approvals" };
   if (page.name === "salesOrder") return { name: "salesOrders" };
   if (page.name === "sample" && page.fromList) return { name: "samples" };
@@ -613,7 +622,24 @@ function WarehouseScreen({
       );
     case "shipment":
       return (
-        <ShipmentScreen id={page.id} user={user} onBack={back} onSessionLost={onSessionLost} />
+        <ShipmentScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onOpenOrder={
+            page.from === "salesOrder" ? undefined : (id) => onPage({ name: "salesOrder", id })
+          }
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "shipments":
+      return (
+        <ShipmentsScreen
+          onOpen={(id) => onPage({ name: "shipment", id, from: "shipments" })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
       );
     case "dashboards":
       return <DashboardsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
@@ -638,13 +664,36 @@ function WarehouseScreen({
     case "salesOrders":
       return (
         <SalesOrdersScreen
+          user={user}
+          onNew={() => onPage({ name: "salesOrderForm" })}
           onOpen={(id) => onPage({ name: "salesOrder", id })}
           onBack={back}
           onSessionLost={onSessionLost}
         />
       );
     case "salesOrder":
-      return <SalesOrderScreen id={page.id} onBack={back} onSessionLost={onSessionLost} />;
+      return (
+        <SalesOrderScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onEdit={(id) => onPage({ name: "salesOrderForm", id })}
+          onOpenShipment={(shipmentId) =>
+            onPage({ name: "shipment", id: shipmentId, from: "salesOrder", orderId: page.id })
+          }
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "salesOrderForm":
+      return (
+        <SalesOrderFormScreen
+          id={page.id}
+          onSaved={(id) => onPage({ name: "salesOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
     case "samples":
       return (
         <SamplesScreen

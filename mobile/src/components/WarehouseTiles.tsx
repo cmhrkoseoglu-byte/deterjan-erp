@@ -28,7 +28,8 @@ export type WarehousePage =
   | "lots"
   | "pOrders"
   | "fOrders"
-  | "packSpecs";
+  | "packSpecs"
+  | "shipments";
 
 interface Tile {
   page: WarehousePage;
@@ -108,8 +109,24 @@ export function fillingTiles(user: CurrentUser): Tile[] {
 }
 
 export function salesTiles(user: CurrentUser): Tile[] {
-  if (!can(user, "sales.picking", "change") && !can(user, "sales.shipments", "approve")) return [];
-  return [{ page: "shipping", icon: "car-outline", title: t.sh.picking, hint: t.sh.pickingHint }];
+  const tiles: Tile[] = [];
+  if (can(user, "sales.picking", "change") || can(user, "sales.shipments", "approve")) {
+    tiles.push({
+      page: "shipping",
+      icon: "car-outline",
+      title: t.sh.picking,
+      hint: t.sh.pickingHint,
+    });
+  }
+  if (can(user, "sales.shipments")) {
+    tiles.push({
+      page: "shipments",
+      icon: "bus-outline",
+      title: t.sh.shipments,
+      hint: t.sh.shipmentsHint,
+    });
+  }
+  return tiles;
 }
 
 const DASHBOARD_SECTIONS = [

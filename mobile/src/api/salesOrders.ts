@@ -1,4 +1,5 @@
-// Satış siparişleri (salt okunur durum): /api/v1/sales/orders/. Tipler web'deki api/sales.ts ile aynı.
+// Satış siparişleri: /api/v1/sales/orders/ (liste, giriş, onay, rezervasyon, sevkiyat planı).
+// Tipler web'deki api/sales.ts ile aynı; kurallar sunucuda (sales.services).
 import { api } from "./client";
 import type { Paginated } from "./types";
 
@@ -30,9 +31,16 @@ export interface SalesOrder {
   created_by_name: string | null;
 }
 
+export type Currency = "TRY" | "EUR" | "USD";
+
 export interface SalesOrderLine {
   id: number;
   line_no: number;
+  product?: number;
+  unit?: number;
+  note?: string;
+  /** Yeni sevkiyata alınabilecek miktar (temel birim). */
+  plannable_quantity?: string | null;
   product_code: string;
   product_name: string;
   quantity: string;
@@ -58,11 +66,92 @@ export interface SalesOrderShipment {
   dispatched_at: string | null;
 }
 
+export interface Reservation {
+  id: number;
+  line: number | null;
+  line_no: number | null;
+  lot: number;
+  lot_no: string;
+  expiry_date: string | null;
+  location: number;
+  location_code: string;
+  /** Sevk alanındaki (SHIPPING) rezervasyon okutulmuş maldır; siparişten bırakılamaz. */
+  location_type: string;
+  quantity: string;
+  unit: string;
+  status: "ACTIVE" | "CONSUMED" | "RELEASED";
+  status_display: string;
+}
+
 export interface SalesOrderDetail extends SalesOrder {
   lines: SalesOrderLine[];
   totals: { currency: string; amount: string }[];
   shipments: SalesOrderShipment[];
+  reservations?: Reservation[];
+  min_remaining_shelf_life_days?: number | null;
+  is_editable?: boolean;
 }
+
+export interface SalesOrderLinePayload {
+  id?: number;
+  product: number;
+  quantity: string;
+  unit: number;
+  unit_price: string | null;
+  currency: Currency | "";
+  note: string;
+}
+
+export interface SalesOrderPayload {
+  customer: number | null;
+  order_date: string;
+  requested_delivery_date: string | null;
+  promised_date: string | null;
+  delivery_address: string;
+  customer_po_no: string;
+  notes: string;
+  lines: SalesOrderLinePayload[];
+}
+
+export interface ReservationCandidate {
+  lot: number;
+  lot_no: string;
+  expiry_date: string | null;
+  location: number;
+  location_code: string;
+  quantity: string;
+  reserved_quantity: string;
+  available_quantity: string;
+  unit: string;
+  meets_shelf_life: boolean;
+}
+
+export interface CustomerOption {
+  id: number;
+  code: string;
+  name: string;
+}
+
+export interface ProductOption {
+  id: number;
+  code: string;
+  name: string;
+  base_unit: number;
+  base_unit_code?: string;
+}
+
+export interface ShipmentHeaderPayload {
+  planned_date: string;
+  vehicle_plate: string;
+  driver_name: string;
+  /** Boş bırakılırsa gönderilmez: kayıtlı numara değişmez. */
+  driver_id_no?: string;
+  carrier: string;
+  notes: string;
+}
+
+/** Rezervasyonu ve termini değiştirilebilen, sevkiyat planlanabilen durumlar. */
+export const RESERVABLE_STATUSES: SalesOrderStatus[] = ["CONFIRMED", "PARTIALLY_SHIPPED"];
 
 /** Açık siparişler: onaylı ve kısmen sevk edilmiş. */
 export const OPEN_ORDER_STATUSES: SalesOrderStatus[] = ["CONFIRMED", "PARTIALLY_SHIPPED"];
@@ -82,4 +171,59 @@ export function listSalesOrders(params: {
 
 export function getSalesOrder(id: number): Promise<SalesOrderDetail> {
   return api.get(`/sales/orders/${id}/`);
+}
+
+export function saveSalesOrder(
+  id: number | null,
+  payload: SalesOrderPayload,
+): Promise<SalesOrderDetail> {
+  return id === null
+    ? api.post("/sales/orders/", payload)
+    : api.patch(`/sales/orders/${id}/`, payload);
+}
+
+function action(id: number, name: string, body: object = {}): Promise<SalesOrderDetail> {
+  return api.post(`/sales/orders/${id}/${name}/`, body);
+}
+
+export const confirmSalesOrder = (id: number, promisedDate: string) =>
+  action(id, "confirm", { note: "", promised_date: promisedDate });
+export const changePromisedDate = (id: number, promisedDate: string, reason: string) =>
+  action(id, "promised-date", { promised_date: promisedDate, reason });
+export const cancelSalesOrder = (id: number, reason: string) => action(id, "cancel", { reason });
+export const closeSalesOrder = (id: number) => action(id, "close", { note: "" });
+export const reserveShortages = (id: number) => action(id, "reserve-shortages");
+export const reserveLot = (
+  id: number,
+  body: { line: number; lot: number; location: number; quantity: string },
+) => action(id, "reserve", body);
+export const releaseReservation = (id: number, reservation: number) =>
+  action(id, "release", { reservation, note: "" });
+
+export function listCandidates(id: number, line: number): Promise<ReservationCandidate[]> {
+  return api.get(`/sales/orders/${id}/candidates/`, { line });
+}
+
+/** Siparişten sevkiyat planlar; satır başına miktar azaltılabilir (D-10). */
+export function planShipment(
+  payload: ShipmentHeaderPayload & {
+    sales_order: number;
+    lines: { order_line: number; quantity: string }[];
+  },
+): Promise<{ id: number; number: string }> {
+  return api.post("/sales/shipments/", payload);
+}
+
+export function searchCustomers(search: string): Promise<Paginated<CustomerOption>> {
+  return api.get("/masterdata/customers/", { search, is_active: true, page_size: 30 });
+}
+
+/** Siparişe girebilen mamuller, temel birimleriyle. */
+export function searchProducts(search: string): Promise<Paginated<ProductOption>> {
+  return api.get("/masterdata/materials/", {
+    search,
+    is_active: true,
+    material_type: "FINISHED",
+    page_size: 30,
+  });
 }
