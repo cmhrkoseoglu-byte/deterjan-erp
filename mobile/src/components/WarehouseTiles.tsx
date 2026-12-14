@@ -32,7 +32,15 @@ export type WarehousePage =
   | "shipments"
   | "returns"
   | "portalRequests"
-  | "tracking";
+  | "tracking"
+  | "pRequests"
+  | "pSuggestions"
+  | "pchOrders"
+  | "pDeliveries"
+  | "pPerformance"
+  | "pSettings"
+  | "ledgerCustomers"
+  | "ledgerSuppliers";
 
 interface Tile {
   page: WarehousePage;
@@ -154,6 +162,81 @@ export function salesTiles(user: CurrentUser): Tile[] {
   return tiles;
 }
 
+/** Satın alma: talepler, öneriler, siparişler, beklenen teslimatlar, performans, ayarlar. */
+export function purchasingTiles(user: CurrentUser): Tile[] {
+  const p = t.pur;
+  const all: (Tile & { section: string })[] = [
+    {
+      section: "purchasing.orders",
+      page: "pchOrders",
+      icon: "cart-outline",
+      title: p.orders,
+      hint: p.ordersHint,
+    },
+    {
+      section: "purchasing.requests",
+      page: "pRequests",
+      icon: "create-outline",
+      title: p.requests,
+      hint: p.requestsHint,
+    },
+    {
+      section: "purchasing.suggestions",
+      page: "pSuggestions",
+      icon: "bulb-outline",
+      title: p.suggestions,
+      hint: p.suggestionsHint,
+    },
+    {
+      section: "purchasing.deliveries",
+      page: "pDeliveries",
+      icon: "cube-outline",
+      title: p.deliveries,
+      hint: p.deliveriesHint,
+    },
+    {
+      section: "purchasing.performance",
+      page: "pPerformance",
+      icon: "stats-chart-outline",
+      title: p.performance,
+      hint: p.performanceHint,
+    },
+    {
+      section: "purchasing.settings",
+      page: "pSettings",
+      icon: "settings-outline",
+      title: p.settings,
+      hint: p.settingsHint,
+    },
+  ];
+  return all
+    .filter((tile) => can(user, tile.section))
+    .map(({ section: _section, ...tile }) => tile);
+}
+
+/** Cari hesaplar: müşteri ve tedarikçi carileri. */
+export function ledgerTiles(user: CurrentUser): Tile[] {
+  const l = t.led;
+  const tiles: Tile[] = [];
+  if (can(user, "ledger.customers")) {
+    tiles.push({
+      page: "ledgerCustomers",
+      icon: "wallet-outline",
+      title: l.customers,
+      hint: l.customersHint,
+    });
+  }
+  if (can(user, "ledger.suppliers")) {
+    tiles.push({
+      page: "ledgerSuppliers",
+      icon: "card-outline",
+      title: l.suppliers,
+      hint: l.suppliersHint,
+    });
+  }
+  return tiles;
+}
+
 const DASHBOARD_SECTIONS = [
   "reporting.management",
   "reporting.warehouse",
@@ -262,6 +345,8 @@ export function WarehouseTiles({
       <TileGroup title={t.pr.title} tiles={productionTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.fl.title} tiles={fillingTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.sh.title} tiles={salesTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.pur.title} tiles={purchasingTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.led.title} tiles={ledgerTiles(user)} onOpen={onOpen} />
     </>
   );
 }

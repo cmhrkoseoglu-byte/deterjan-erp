@@ -31,6 +31,15 @@ import { PackSpecScreen, PackSpecsScreen } from "./screens/filling/PackSpecScree
 import { FillPrepOrderScreen } from "./screens/filling/FillPrepOrderScreen";
 import { FillRunScreen } from "./screens/filling/FillRunScreen";
 import { loadFillingOrders } from "./screens/filling/orders";
+import { PartnerScreen, PartnersScreen } from "./screens/ledger/LedgerScreens";
+import {
+  DeliveriesScreen,
+  PerformanceScreen,
+  PurchasingSettingsScreen,
+} from "./screens/purchasing/InsightScreens";
+import { PurchaseOrderFormScreen } from "./screens/purchasing/OrderFormScreen";
+import { PurchaseOrderScreen, PurchaseOrdersScreen } from "./screens/purchasing/OrderScreens";
+import { PurchaseRequestsScreen, SuggestionsScreen } from "./screens/purchasing/RequestScreens";
 import { PortalRequestScreen, PortalRequestsScreen } from "./screens/sales/PortalRequestsScreens";
 import { ReturnFormScreen, ReturnScreen, ReturnsScreen } from "./screens/sales/ReturnsScreens";
 import { SalesOrderFormScreen } from "./screens/sales/SalesOrderFormScreen";
@@ -79,7 +88,7 @@ type State =
 /** Sekmenin üstünde açılan alt sayfa (depo ve üretim işlemleri). */
 type Page =
   | { name: "receipts" }
-  | { name: "receipt"; id: number | null }
+  | { name: "receipt"; id: number | null; purchaseOrderId?: number }
   | { name: "transfer"; lotId?: number }
   | { name: "counts" }
   | { name: "count"; id: number | null }
@@ -117,6 +126,17 @@ type Page =
   | { name: "dashboards" }
   | { name: "approvals" }
   | { name: "purchaseOrder"; id: number }
+  | { name: "pRequests" }
+  | { name: "pSuggestions" }
+  | { name: "pchOrders" }
+  | { name: "pchOrder"; id: number; from?: "pDeliveries" | "pRequests" }
+  | { name: "pchForm"; id?: number }
+  | { name: "pDeliveries" }
+  | { name: "pPerformance" }
+  | { name: "pSettings" }
+  | { name: "ledgerCustomers" }
+  | { name: "ledgerSuppliers" }
+  | { name: "ledgerPartner"; side: "customers" | "suppliers"; id: number }
   | { name: "salesOrders" }
   | { name: "salesOrder"; id: number }
   | { name: "trace"; mode?: TraceMode; lot?: TraceLot }
@@ -133,7 +153,14 @@ type Page =
 
 /** Alt sayfadan geri: belgeden listesine, listeden sekmeye. */
 function parentPage(page: Page): Page | null {
+  if (page.name === "receipt" && page.purchaseOrderId)
+    return { name: "pchOrder", id: page.purchaseOrderId };
   if (page.name === "receipt") return { name: "receipts" };
+  if (page.name === "ledgerPartner")
+    return { name: page.side === "customers" ? "ledgerCustomers" : "ledgerSuppliers" };
+  if (page.name === "pchOrder") return { name: page.from ?? "pchOrders" };
+  if (page.name === "pchForm")
+    return page.id ? { name: "pchOrder", id: page.id } : { name: "pchOrders" };
   if (page.name === "count") return { name: "counts" };
   // Emir ayrıntısından açılan hazırlama / şarj sayfaları oraya döner.
   if (page.name === "prepOrder")
@@ -258,7 +285,8 @@ function AppBody() {
   const openWarehouse = useCallback(
     (name: WarehousePage) => {
       if (name === "lookup") setTab("scan");
-      else setPage({ name });
+      // Kutucuk sayfaları parametresizdir; birleşim 25 üyeyi aşınca TS daraltamaz.
+      else setPage({ name } as Page);
     },
     [setTab, setPage],
   );
@@ -744,6 +772,91 @@ function WarehouseScreen({
         <ApprovalsScreen
           user={user}
           onOpenOrder={(id) => onPage({ name: "purchaseOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "pRequests":
+      return (
+        <PurchaseRequestsScreen
+          user={user}
+          onOpenOrder={(id) => onPage({ name: "pchOrder", id, from: "pRequests" })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "pSuggestions":
+      return <SuggestionsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "pchOrders":
+      return (
+        <PurchaseOrdersScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "pchOrder", id })}
+          onNew={() => onPage({ name: "pchForm" })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "pchOrder":
+      return (
+        <PurchaseOrderScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onEdit={(id) => onPage({ name: "pchForm", id })}
+          onReceipt={
+            can(user, "inventory.receipts")
+              ? (receiptId) => onPage({ name: "receipt", id: receiptId, purchaseOrderId: page.id })
+              : undefined
+          }
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "pchForm":
+      return (
+        <PurchaseOrderFormScreen
+          id={page.id}
+          user={user}
+          onSaved={(id) => onPage({ name: "pchOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "pDeliveries":
+      return (
+        <DeliveriesScreen
+          user={user}
+          onOpenOrder={(id) => onPage({ name: "pchOrder", id, from: "pDeliveries" })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "pPerformance":
+      return <PerformanceScreen onBack={back} onSessionLost={onSessionLost} />;
+    case "pSettings":
+      return <PurchasingSettingsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "ledgerCustomers":
+    case "ledgerSuppliers": {
+      const side = page.name === "ledgerCustomers" ? "customers" : "suppliers";
+      return (
+        <PartnersScreen
+          key={side}
+          side={side}
+          user={user}
+          onOpen={(id) => onPage({ name: "ledgerPartner", side, id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    }
+    case "ledgerPartner":
+      return (
+        <PartnerScreen
+          key={`${page.side}-${page.id}`}
+          side={page.side}
+          id={page.id}
+          user={user}
           onBack={back}
           onSessionLost={onSessionLost}
         />
