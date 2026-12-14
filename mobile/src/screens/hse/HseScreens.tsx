@@ -467,7 +467,7 @@ export function HazardsScreen({ user, onBack, onSessionLost }: Props) {
   );
 }
 
-function HazardSheet({
+export function HazardSheet({
   material,
   editable,
   onDone,

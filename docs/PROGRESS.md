@@ -2444,3 +2444,14 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Kalan (web'de): GBF dosyası yükleme, olay ekleri, Excel çıktıları (A17).
 - **Doğrulama:** `mobile` Jest 231/231, ESLint, Prettier, tsc temiz; APK 0.18.0 emülatörde
   açıldı.
+
+## 2026-12-14 — Android uygulaması A16: ana veriler ve reçeteler
+
+- Uygulama 0.19.0. **Ana veriler**: on kayıt türü için liste, kayıt formu (kod önerisi /
+  otomatik kod, GTIN önerisi ve kilidi), pasife alma; malzeme tehlike bilgisi, lokasyon etiketi,
+  yazıcı deneme etiketi; firma bilgileri ve etiket ayarları. **Reçeteler**: liste, reçete kartı,
+  sürüm (satır ve adım düzenleme, onay, kopya, karşılaştırma, ölçekleme).
+- Sunucu ve web değişmedi.
+- Kalan (web'de): ana veri ve reçete Excel içe aktarması.
+- **Doğrulama:** `mobile` Jest 246/246, ESLint, Prettier, tsc temiz; APK 0.19.0 emülatörde
+  açıldı.

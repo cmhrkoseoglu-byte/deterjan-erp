@@ -182,4 +182,15 @@ Ana sayfadaki "Yönetim" kutucukları yalnız yetkisi olana görünür (asıl de
   ve **H/P ifadeleri** (Tehlike bilgileri ve H/P ifadeleri), **Depolama limitleri**, **Atık**,
   **İSG özeti**, **İSG ayarları**: yazma ilgili bölümün Değiştirir yetkisini ister. GBF dosyası (PDF) yükleme web'de kalır.
 
-Web ekranlarının geri kalanı A16-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).
+## Ana veriler ve reçeteler (A16)
+
+- **Ana veriler**: malzemeler, tedarikçiler, müşteriler, depolar, lokasyonlar, ekipmanlar,
+  kategoriler, birim dönüşümleri (Ana veri kartları: Görür; yazma Değiştirir); birimler ve
+  yazıcılar (Referans veriler). Kodlama biçimi açıksa yeni kayıtta kodu sistem verir; kodu
+  sonradan yalnız sistem yöneticisi değiştirir. Lotu olan mamulün GTIN'i kilitlidir.
+- **Firma bilgileri** (Firma bilgileri: Değiştirir), **Etiket ayarları** (Referans veriler:
+  Değiştirir). Lokasyon etiketi ve yazıcı deneme etiketi cihazdan yazıcıya gider.
+- **Reçeteler** (Reçeteler: Görür; yazma Değiştirir; onay sunucunun onay yetkisine göre).
+  Excel'den içe aktarma web'de kalır.
+
+Web ekranlarının geri kalanı A17-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).

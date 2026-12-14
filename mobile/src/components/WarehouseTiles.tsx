@@ -1,4 +1,6 @@
 // Ana sayfadaki "Depo işlemleri" kutucukları; yalnız yetkisi olana görünür (denetim sunucuda).
+import type { MasterEndpoint } from "../api/masterdata";
+import { ENTITIES } from "../screens/masterdata/entities";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { can } from "../access";
@@ -56,7 +58,11 @@ export type WarehousePage =
   | "hsStorage"
   | "hsWaste"
   | "hsSummary"
-  | "hsSettings";
+  | "hsSettings"
+  | `md:${MasterEndpoint}`
+  | "mdCompany"
+  | "mdLabels"
+  | "rcpList";
 
 interface Tile {
   page: WarehousePage;
@@ -305,6 +311,50 @@ export function hseTiles(user: CurrentUser): Tile[] {
   ];
 }
 
+const MASTER_ICONS: Record<MasterEndpoint, IconName> = {
+  materials: "cube-outline",
+  suppliers: "business-outline",
+  customers: "people-outline",
+  warehouses: "home-outline",
+  locations: "location-outline",
+  equipment: "hardware-chip-outline",
+  categories: "pricetags-outline",
+  conversions: "swap-horizontal-outline",
+  units: "speedometer-outline",
+  printers: "print-outline",
+};
+
+/** Ana veriler (web'deki sekmelerle aynı sırada) ve reçeteler. */
+export function masterDataTiles(user: CurrentUser): Tile[] {
+  const tiles: Tile[] = [];
+  for (const config of Object.values(ENTITIES)) {
+    if (!can(user, config.section)) continue;
+    tiles.push({
+      page: `md:${config.endpoint}`,
+      icon: MASTER_ICONS[config.endpoint],
+      title: config.title,
+      hint: t.md.hints[config.endpoint],
+    });
+  }
+  if (can(user, "masterdata.company"))
+    tiles.push({
+      page: "mdCompany",
+      icon: "id-card-outline",
+      title: t.md.company,
+      hint: t.md.companyHint,
+    });
+  if (can(user, "masterdata.reference"))
+    tiles.push({
+      page: "mdLabels",
+      icon: "barcode-outline",
+      title: t.md.labels,
+      hint: t.md.labelsHint,
+    });
+  if (can(user, "recipes.recipes"))
+    tiles.push({ page: "rcpList", icon: "flask-outline", title: t.rcp.title, hint: t.rcp.hint });
+  return tiles;
+}
+
 export function maintenanceTiles(user: CurrentUser): Tile[] {
   const m = t.mt;
   const all: (Tile & { section: string; level?: "c" })[] = [
@@ -499,6 +549,7 @@ export function WarehouseTiles({
       <TileGroup title={t.led.title} tiles={ledgerTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.mt.title} tiles={maintenanceTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.hs.title} tiles={hseTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.md.title} tiles={masterDataTiles(user)} onOpen={onOpen} />
     </>
   );
 }

@@ -32,6 +32,13 @@ import { FillPrepOrderScreen } from "./screens/filling/FillPrepOrderScreen";
 import { FillRunScreen } from "./screens/filling/FillRunScreen";
 import { loadFillingOrders } from "./screens/filling/orders";
 import { PartnerScreen, PartnersScreen } from "./screens/ledger/LedgerScreens";
+import type { MasterEndpoint } from "./api/masterdata";
+import {
+  CompanyScreen,
+  LabelSettingsScreen,
+  MasterListScreen,
+} from "./screens/masterdata/MasterDataScreens";
+import { RecipeScreen, RecipesScreen, VersionScreen } from "./screens/recipes/RecipeScreens";
 import {
   HazardsScreen,
   HseSettingsScreen,
@@ -180,6 +187,12 @@ type Page =
   | { name: "hsWaste" }
   | { name: "hsSummary" }
   | { name: "hsSettings" }
+  | { name: "mdList"; endpoint: MasterEndpoint }
+  | { name: "mdCompany" }
+  | { name: "mdLabels" }
+  | { name: "rcpList" }
+  | { name: "rcpRecipe"; id: number }
+  | { name: "rcpVersion"; recipeId: number; id: number }
   | { name: "ledgerCustomers" }
   | { name: "ledgerSuppliers" }
   | { name: "ledgerPartner"; side: "customers" | "suppliers"; id: number }
@@ -204,6 +217,8 @@ function parentPage(page: Page): Page | null {
   if (page.name === "receipt") return { name: "receipts" };
   if (page.name === "mWorkOrder" || page.name === "mWorkOrderForm") return { name: "mWorkOrders" };
   if (page.name === "hsIncident") return { name: "hsIncidents" };
+  if (page.name === "rcpRecipe") return { name: "rcpList" };
+  if (page.name === "rcpVersion") return { name: "rcpRecipe", id: page.recipeId };
   if (page.name === "ledgerPartner")
     return { name: page.side === "customers" ? "ledgerCustomers" : "ledgerSuppliers" };
   if (page.name === "pchOrder") return { name: page.from ?? "pchOrders" };
@@ -333,6 +348,8 @@ function AppBody() {
   const openWarehouse = useCallback(
     (name: WarehousePage) => {
       if (name === "lookup") setTab("scan");
+      else if (name.startsWith("md:"))
+        setPage({ name: "mdList", endpoint: name.slice(3) as MasterEndpoint });
       // Kutucuk sayfaları parametresizdir; birleşim 25 üyeyi aşınca TS daraltamaz.
       else setPage({ name } as Page);
     },
@@ -925,6 +942,52 @@ function WarehouseScreen({
       return <ChangeoversScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
     case "mSettings":
       return <MaintenanceSettingsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "mdList":
+      return (
+        <MasterListScreen
+          key={page.endpoint}
+          endpoint={page.endpoint}
+          user={user}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "mdCompany":
+      return <CompanyScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "mdLabels":
+      return <LabelSettingsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "rcpList":
+      return (
+        <RecipesScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "rcpRecipe", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "rcpRecipe":
+      return (
+        <RecipeScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onOpenVersion={(id) => onPage({ name: "rcpVersion", recipeId: page.id, id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "rcpVersion":
+      return (
+        <VersionScreen
+          key={page.id}
+          id={page.id}
+          recipeId={page.recipeId}
+          user={user}
+          onOpenVersion={(id) => onPage({ name: "rcpVersion", recipeId: page.recipeId, id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
     case "hsIncidents":
       return (
         <IncidentsScreen

@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A15 yapıldı; sırada A16 (ana veriler ve reçeteler). Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A16 yapıldı; sırada A17 (maliyet ve raporlar). Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -280,6 +280,16 @@ sunucudan), GBF arşivi ve eksik / eskimiş GBF raporu, GBF kaydı, malzeme tehl
 (piktogram, uyarı kelimesi, H/P ifadeleri), H/P ifadeleri, depolama limitleri ve doluluk, atık
 teslimleri (iptal) ve lisanslı firmalar, İSG özeti (tarih aralığı), ayarlar. Web'de kalan: GBF
 dosyası yükleme, olay ekleri, Excel çıktıları (A17).
+
+**A16 yapıldı (0.19.0):** **Ana veriler**: malzemeler, tedarikçiler, müşteriler, depolar,
+lokasyonlar, ekipmanlar, kategoriler, birim dönüşümleri, birimler, yazıcılar; her türde liste
+(arama, aktif / pasif / tümü, tür süzgeci), kayıt formu (web'deki alanlar, kod önerisi ve otomatik
+kod, eski kodlar, GTIN ve koli GTIN'i önerisi ve kilidi, eski koli GTIN'leri), onaylı pasife alma;
+malzemede tehlike bilgisi, lokasyonda etiket yazdırma, yazıcıda deneme etiketi. Firma bilgileri
+ve etiket ayarları (GS1 alanları salt okunur). **Reçeteler**: liste, reçete kartı (düzenleme,
+aktif / pasif, sürümler, yeni sürüm), sürümde şarj bilgisi, satır ve proses adımı ekleme /
+düzenleme / kaldırma (taslakta), onay (notlu), kopyalama, sürüm karşılaştırma ve hedef miktara
+ölçekleme. Web'de kalan: Excel'den içe aktarma (ana veri ve reçete).
 
 Taşınmaz: müşteri ve tedarikçi portalı (uygulama yalnız personel içindir) ve Geçiş (Excel'den
 geçiş kontrol) ekranları.
