@@ -3,7 +3,13 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { errorMessage, isUnauthenticated } from "../../api/client";
-import { getOrder, startBatch, type OrderDetail } from "../../api/production";
+import {
+  getOrder,
+  startBatch,
+  tankCheck,
+  type OrderDetail,
+  type TankCheck,
+} from "../../api/production";
 import { Sheet } from "../../components/forms";
 import { Screen } from "../../components/Screen";
 import { Button, Card, Empty, Field, Notice } from "../../components/ui";
@@ -28,6 +34,8 @@ export function ProductionOrderScreen({
   const [starting, setStarting] = useState(false);
   const [quantity, setQuantity] = useState("");
   const [busy, setBusy] = useState(false);
+  // Faz 4: ürün değişimi temizliği (Karar D-14) ve tank duruşu; sunucu da denetler.
+  const [check, setCheck] = useState<TankCheck | null>(null);
 
   const fail = useCallback(
     (err: unknown) => {
@@ -116,7 +124,13 @@ export function ProductionOrderScreen({
           icon="play"
           onPress={() => {
             setQuantity(editableQuantity(order.suggested_batch_quantity));
+            setCheck(null);
             setStarting(true);
+            if (order.equipment && order.product) {
+              tankCheck(order.equipment, order.product)
+                .then(setCheck)
+                .catch(() => setCheck(null));
+            }
           }}
           testID="start-batch"
         />
@@ -166,11 +180,22 @@ export function ProductionOrderScreen({
           keyboardType="decimal-pad"
           testID="batch-quantity"
         />
+        {check?.is_down ? (
+          <Notice tone="error">
+            {t.po.tankDown(order.equipment_code ?? "", check.downtime_reason ?? "")}
+          </Notice>
+        ) : null}
+        {check?.required ? (
+          <Notice tone="warning">
+            {t.po.cleaningRequired(order.equipment_code ?? "", check.previous_product_code ?? "")}
+          </Notice>
+        ) : null}
         <Button
           title={t.pr.startBatch}
           icon="play"
           onPress={() => void start()}
           loading={busy}
+          disabled={Boolean(check?.required || check?.is_down)}
           testID="start-batch-confirm"
         />
       </Sheet>

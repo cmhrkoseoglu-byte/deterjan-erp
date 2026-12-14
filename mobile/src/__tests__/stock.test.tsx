@@ -173,6 +173,7 @@ describe("Lot ayrıntısı", () => {
           onTrace={extra.onTrace ?? jest.fn()}
           onTransfer={extra.onTransfer ?? jest.fn()}
           onOpenSample={jest.fn()}
+          onRework={extra.onRework ?? jest.fn()}
           onBack={jest.fn()}
           onSessionLost={jest.fn()}
         />,

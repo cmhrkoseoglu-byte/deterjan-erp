@@ -45,6 +45,7 @@ export function LotScreen({
   onTrace,
   onTransfer,
   onOpenSample,
+  onRework,
   onBack,
   onSessionLost,
 }: {
@@ -53,6 +54,8 @@ export function LotScreen({
   onTrace: (mode: TraceMode, lot: TraceLot) => void;
   onTransfer: (lotId: number) => void;
   onOpenSample: (id: number) => void;
+  /** Bloke bulk lot için yeniden işleme emri formu. */
+  onRework: (lotId: number) => void;
   onBack: () => void;
   onSessionLost: (error: unknown) => void;
 }) {
@@ -158,6 +161,17 @@ export function LotScreen({
               icon="lock-closed-outline"
               onPress={() => setDecision("block")}
               testID="lot-block"
+            />
+          ) : null}
+          {can(user, "production.orders", "change") &&
+          doc.status === "BLOCKED" &&
+          doc.material_type === "BULK" ? (
+            <Button
+              title={t.po.reworkOrder}
+              variant="secondary"
+              icon="refresh"
+              onPress={() => onRework(doc.id)}
+              testID="lot-rework"
             />
           ) : null}
           {canMove && doc.balances.length > 0 ? (

@@ -42,6 +42,9 @@ import { SpecsScreen } from "./screens/quality/SpecsScreen";
 import { TestsScreen } from "./screens/quality/TestsScreen";
 import { PrepOrderScreen } from "./screens/production/PrepOrderScreen";
 import { ProductionOrderScreen } from "./screens/production/ProductionOrderScreen";
+import { OrdersScreen } from "./screens/production/OrdersScreen";
+import { OrderFormScreen } from "./screens/production/OrderFormScreen";
+import { PlanOrderScreen } from "./screens/production/PlanOrderScreen";
 import { CountScreen } from "./screens/warehouse/CountScreen";
 import { CountsScreen, ReceiptsScreen } from "./screens/warehouse/lists";
 import { ReceiptScreen } from "./screens/warehouse/ReceiptScreen";
@@ -71,10 +74,14 @@ type Page =
   | { name: "counts" }
   | { name: "count"; id: number | null }
   | { name: "prep" }
-  | { name: "prepOrder"; id: number }
+  | { name: "prepOrder"; id: number; plan?: boolean }
   | { name: "production" }
-  | { name: "productionOrder"; id: number }
-  | { name: "batch"; id: number; orderId: number }
+  | { name: "productionOrder"; id: number; plan?: boolean }
+  | { name: "batch"; id: number; orderId: number; plan?: boolean }
+  | { name: "pOrders" }
+  | { name: "planOrder"; id: number }
+  /** Yeni emir (id yok), taslak düzenleme (id) ya da yeniden işleme (reworkLot). */
+  | { name: "orderForm"; id?: number; reworkLot?: number }
   | { name: "fillPrep" }
   | { name: "fillPrepOrder"; id: number }
   | { name: "filling" }
@@ -103,9 +110,19 @@ type Page =
 function parentPage(page: Page): Page | null {
   if (page.name === "receipt") return { name: "receipts" };
   if (page.name === "count") return { name: "counts" };
-  if (page.name === "prepOrder") return { name: "prep" };
-  if (page.name === "productionOrder") return { name: "production" };
-  if (page.name === "batch") return { name: "productionOrder", id: page.orderId };
+  // Emir ayrıntısından açılan hazırlama / şarj sayfaları oraya döner.
+  if (page.name === "prepOrder")
+    return page.plan ? { name: "planOrder", id: page.id } : { name: "prep" };
+  if (page.name === "productionOrder") {
+    return page.plan ? { name: "planOrder", id: page.id } : { name: "production" };
+  }
+  if (page.name === "batch") return { name: "productionOrder", id: page.orderId, plan: page.plan };
+  if (page.name === "planOrder") return { name: "pOrders" };
+  if (page.name === "orderForm") {
+    if (page.id) return { name: "planOrder", id: page.id };
+    if (page.reworkLot) return { name: "lot", id: page.reworkLot };
+    return { name: "pOrders" };
+  }
   if (page.name === "fillPrepOrder") return { name: "fillPrep" };
   if (page.name === "fillingOrder") return { name: "filling" };
   if (page.name === "fillRun") return { name: "fillingOrder", id: page.orderId };
@@ -429,7 +446,43 @@ function WarehouseScreen({
         <ProductionOrderScreen
           id={page.id}
           onBack={back}
-          onOpenBatch={(id) => onPage({ name: "batch", id, orderId: page.id })}
+          onOpenBatch={(id) => onPage({ name: "batch", id, orderId: page.id, plan: page.plan })}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "pOrders":
+      return (
+        <OrdersScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "planOrder", id })}
+          onNew={() => onPage({ name: "orderForm" })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "planOrder":
+      return (
+        <PlanOrderScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onEdit={(id) => onPage({ name: "orderForm", id })}
+          onPrep={(id) => onPage({ name: "prepOrder", id, plan: true })}
+          onBatches={(id) => onPage({ name: "productionOrder", id, plan: true })}
+          onOpenBatch={(id, orderId) => onPage({ name: "batch", id, orderId, plan: true })}
+          onOpenLot={(id) => onPage({ name: "lot", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "orderForm":
+      return (
+        <OrderFormScreen
+          key={`${page.id ?? 0}-${page.reworkLot ?? 0}`}
+          id={page.id}
+          reworkLot={page.reworkLot}
+          onSaved={(id) => onPage({ name: "planOrder", id })}
+          onBack={back}
           onSessionLost={onSessionLost}
         />
       );
@@ -563,6 +616,7 @@ function WarehouseScreen({
           onTrace={(mode, lot) => onPage({ name: "trace", mode, lot })}
           onTransfer={(lotId) => onPage({ name: "transfer", lotId })}
           onOpenSample={(id) => onPage({ name: "sample", id })}
+          onRework={(lotId) => onPage({ name: "orderForm", reworkLot: lotId })}
           onBack={back}
           onSessionLost={onSessionLost}
         />
