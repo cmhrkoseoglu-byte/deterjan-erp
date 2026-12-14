@@ -168,4 +168,18 @@ Ana sayfadaki "Yönetim" kutucukları yalnız yetkisi olana görünür (asıl de
 - **Cari hesaplar** (Müşteri / Tedarikçi carileri: Görür): tutarlar Fiyatları görür ister;
   kayıt girme, iptal ve fiyat girme Değiştirir ile Fiyatları görür ister.
 
-Web ekranlarının geri kalanı A15-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).
+## Bakım ve İSG (A15)
+
+- **İş emirleri** (Bakım iş emirleri: Görür): yeni iş emri "Bakım planları ve iş emri açma:
+  Değiştirir"; başlatma, tamamlama, iptal ve parça ekleme Bakım iş emirleri: Değiştirir ile
+  sorumlu birim rolü ya da "Tüm birimlerin iş emirlerini yürütme" ister. **Arıza bildirimi**
+  Arıza bildirimi: Değiştirir.
+- **Duruşlar**, **Bakım planları**, **Kalibrasyon**, **Ürün geçişleri** (Temizliksiz geçişler),
+  **Ayarlar**: yazma işlemleri ilgili bölümün Değiştirir yetkisini ister. Şarj başlatırken tank
+  temizlik isterse Tank temizliği: Değiştirir ile temizlik kaydı girilir.
+- **İSG olayları**: Olay bildirimi yetkisi olan yalnız kendi bildirdiklerini görür; inceleme,
+  kapatma ve iptal Olaylar ve kazalar: Değiştirir ister. **GBF arşivi**, **Tehlike bilgileri**
+  ve **H/P ifadeleri** (Tehlike bilgileri ve H/P ifadeleri), **Depolama limitleri**, **Atık**,
+  **İSG özeti**, **İSG ayarları**: yazma ilgili bölümün Değiştirir yetkisini ister. GBF dosyası (PDF) yükleme web'de kalır.
+
+Web ekranlarının geri kalanı A16-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).

@@ -2431,3 +2431,16 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Kalan (web'de): satın alma siparişi PDF'i, cari Excel ve mutabakat PDF'i (A17).
 - **Doğrulama:** `mobile` Jest 209/209, ESLint, Prettier, tsc temiz; APK 0.17.0 emülatörde
   açıldı.
+
+## 2026-12-14 — Android uygulaması A15: bakım ve İSG
+
+- Uygulama 0.18.0. **Bakım**: iş emirleri (yeni, başlatma, kontrol listesiyle tamamlama,
+  kalibrasyon sonucu, iptal, yedek parça), arıza bildirimi, duruşlar ve özet, bakım planları,
+  kalibrasyon durumu, ürün geçişi kuralları, ayarlar; şarj başlatırken tank seçimi ve temizlik
+  kaydı. **İSG**: olaylar, olay bildirimi, inceleme / kapatma / iptal, GBF arşivi ve eksik raporu,
+  tehlike bilgileri, H/P ifadeleri, depolama limitleri ve doluluk, atık ve lisanslı firmalar,
+  özet, ayarlar.
+- Sunucu ve web değişmedi (mobil istemciye PUT eklendi).
+- Kalan (web'de): GBF dosyası yükleme, olay ekleri, Excel çıktıları (A17).
+- **Doğrulama:** `mobile` Jest 231/231, ESLint, Prettier, tsc temiz; APK 0.18.0 emülatörde
+  açıldı.

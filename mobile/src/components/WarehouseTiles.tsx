@@ -40,7 +40,23 @@ export type WarehousePage =
   | "pPerformance"
   | "pSettings"
   | "ledgerCustomers"
-  | "ledgerSuppliers";
+  | "ledgerSuppliers"
+  | "mWorkOrders"
+  | "mBreakdown"
+  | "mDowntimes"
+  | "mPlans"
+  | "mCalibration"
+  | "mChangeovers"
+  | "mSettings"
+  | "hsIncidents"
+  | "hsReport"
+  | "hsSds"
+  | "hsHazards"
+  | "hsStatements"
+  | "hsStorage"
+  | "hsWaste"
+  | "hsSummary"
+  | "hsSettings";
 
 interface Tile {
   page: WarehousePage;
@@ -214,6 +230,140 @@ export function purchasingTiles(user: CurrentUser): Tile[] {
     .map(({ section: _section, ...tile }) => tile);
 }
 
+/** Bakım: iş emirleri, arıza, duruşlar, planlar, kalibrasyon, temizliksiz geçiş, ayarlar. */
+export function hseTiles(user: CurrentUser): Tile[] {
+  const h = t.hs;
+  const tiles: Tile[] = [];
+  if (can(user, "hse.incidents") || can(user, "hse.incident_report"))
+    tiles.push({
+      page: "hsIncidents",
+      icon: "medkit-outline",
+      title: h.incidents,
+      hint: h.incidentsHint,
+    });
+  if (can(user, "hse.incident_report", "change"))
+    tiles.push({
+      page: "hsReport",
+      icon: "alert-circle-outline",
+      title: h.report,
+      hint: h.reportHint,
+    });
+  const rest: (Tile & { section: string })[] = [
+    {
+      section: "hse.sds",
+      page: "hsSds",
+      icon: "document-text-outline",
+      title: h.sds,
+      hint: h.sdsHint,
+    },
+    {
+      section: "hse.hazards",
+      page: "hsHazards",
+      icon: "flame-outline",
+      title: h.hazards,
+      hint: h.hazardsHint,
+    },
+    {
+      section: "hse.hazards",
+      page: "hsStatements",
+      icon: "list-outline",
+      title: h.statements,
+      hint: h.statementsHint,
+    },
+    {
+      section: "hse.storage",
+      page: "hsStorage",
+      icon: "cube-outline",
+      title: h.storage,
+      hint: h.storageHint,
+    },
+    {
+      section: "hse.waste",
+      page: "hsWaste",
+      icon: "trash-outline",
+      title: h.waste,
+      hint: h.wasteHint,
+    },
+    {
+      section: "hse.summary",
+      page: "hsSummary",
+      icon: "stats-chart-outline",
+      title: h.summary,
+      hint: h.summaryHint,
+    },
+    {
+      section: "hse.settings",
+      page: "hsSettings",
+      icon: "settings-outline",
+      title: h.settings,
+      hint: h.settingsHint,
+    },
+  ];
+  return [
+    ...tiles,
+    ...rest.filter((tile) => can(user, tile.section)).map(({ section: _section, ...tile }) => tile),
+  ];
+}
+
+export function maintenanceTiles(user: CurrentUser): Tile[] {
+  const m = t.mt;
+  const all: (Tile & { section: string; level?: "c" })[] = [
+    {
+      section: "maintenance.work_orders",
+      page: "mWorkOrders",
+      icon: "construct-outline",
+      title: m.workOrders,
+      hint: m.workOrdersHint,
+    },
+    {
+      section: "maintenance.breakdowns",
+      level: "c",
+      page: "mBreakdown",
+      icon: "warning-outline",
+      title: m.breakdown,
+      hint: m.breakdownHint,
+    },
+    {
+      section: "maintenance.downtimes",
+      page: "mDowntimes",
+      icon: "pause-circle-outline",
+      title: m.downtimes,
+      hint: m.downtimesHint,
+    },
+    {
+      section: "maintenance.plans",
+      page: "mPlans",
+      icon: "calendar-outline",
+      title: m.plans,
+      hint: m.plansHint,
+    },
+    {
+      section: "maintenance.calibration",
+      page: "mCalibration",
+      icon: "speedometer-outline",
+      title: m.calibration,
+      hint: m.calibrationHint,
+    },
+    {
+      section: "maintenance.uncleaned",
+      page: "mChangeovers",
+      icon: "swap-horizontal",
+      title: m.changeovers,
+      hint: m.changeoversHint,
+    },
+    {
+      section: "maintenance.settings",
+      page: "mSettings",
+      icon: "settings-outline",
+      title: m.settings,
+      hint: m.settingsHint,
+    },
+  ];
+  return all
+    .filter((tile) => can(user, tile.section, tile.level === "c" ? "change" : "view"))
+    .map(({ section: _section, level: _level, ...tile }) => tile);
+}
+
 /** Cari hesaplar: müşteri ve tedarikçi carileri. */
 export function ledgerTiles(user: CurrentUser): Tile[] {
   const l = t.led;
@@ -347,6 +497,8 @@ export function WarehouseTiles({
       <TileGroup title={t.sh.title} tiles={salesTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.pur.title} tiles={purchasingTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.led.title} tiles={ledgerTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.mt.title} tiles={maintenanceTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.hs.title} tiles={hseTiles(user)} onOpen={onOpen} />
     </>
   );
 }

@@ -1,30 +1,39 @@
-// Şarj için emir: şarj listesi, kalan üretim ve "Şarjı başlat" (tank emrinki, miktar önerilen).
+// Şarj için emir: şarj listesi, kalan üretim ve "Şarjı başlat" (tank emrinki ya da seçilen,
+// miktar önerilen). Ürün değişimi temizliği gerekiyorsa temizlik kaydı buradan girilir (A15).
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
+import { can } from "../../access";
 import { errorMessage, isUnauthenticated } from "../../api/client";
 import {
   getOrder,
+  searchTanks,
   startBatch,
   tankCheck,
   type OrderDetail,
   type TankCheck,
+  type TankOption,
 } from "../../api/production";
-import { Sheet } from "../../components/forms";
+import type { CurrentUser } from "../../api/types";
+import { PickerField, SearchPicker, Sheet } from "../../components/forms";
 import { Screen } from "../../components/Screen";
 import { Button, Card, Empty, Field, Notice } from "../../components/ui";
 import { editableQuantity, formatDate, formatQuantity, parseQuantity } from "../../format";
 import { t } from "../../strings";
 import { colors } from "../../theme";
+import { CleaningSheet } from "../maintenance/shared";
 import { orderStyles } from "./OrderList";
 
 export function ProductionOrderScreen({
   id,
+  user,
   onBack,
   onOpenBatch,
   onSessionLost,
 }: {
   id: number;
+  /** Temizlik kaydı düğmesi için (Bakım: Temizlik kaydı: Değiştirir). */
+  user?: CurrentUser;
   onBack: () => void;
   onOpenBatch: (batchId: number) => void;
   onSessionLost: (error: unknown) => void;
@@ -36,6 +45,9 @@ export function ProductionOrderScreen({
   const [busy, setBusy] = useState(false);
   // Faz 4: ürün değişimi temizliği (Karar D-14) ve tank duruşu; sunucu da denetler.
   const [check, setCheck] = useState<TankCheck | null>(null);
+  const [tank, setTank] = useState<{ id: number; code: string } | null>(null);
+  const [pickingTank, setPickingTank] = useState(false);
+  const [cleaning, setCleaning] = useState(false);
 
   const fail = useCallback(
     (err: unknown) => {
@@ -65,7 +77,12 @@ export function ProductionOrderScreen({
     setBusy(true);
     setError("");
     try {
-      const batch = await startBatch({ order: order.id, planned_quantity: qty });
+      const changed = tank && tank.id !== order.equipment;
+      const batch = await startBatch({
+        order: order.id,
+        ...(changed ? { equipment: tank.id } : {}),
+        planned_quantity: qty,
+      });
       setStarting(false);
       onOpenBatch(batch.id);
     } catch (err) {
@@ -73,6 +90,16 @@ export function ProductionOrderScreen({
       fail(err);
     } finally {
       setBusy(false);
+    }
+  }
+
+  function checkTank(next: { id: number; code: string } | null) {
+    setTank(next);
+    setCheck(null);
+    if (next && order?.product) {
+      tankCheck(next.id, order.product)
+        .then(setCheck)
+        .catch(() => setCheck(null));
     }
   }
 
@@ -124,13 +151,10 @@ export function ProductionOrderScreen({
           icon="play"
           onPress={() => {
             setQuantity(editableQuantity(order.suggested_batch_quantity));
-            setCheck(null);
             setStarting(true);
-            if (order.equipment && order.product) {
-              tankCheck(order.equipment, order.product)
-                .then(setCheck)
-                .catch(() => setCheck(null));
-            }
+            checkTank(
+              order.equipment ? { id: order.equipment, code: order.equipment_code ?? "" } : null,
+            );
           }}
           testID="start-batch"
         />
@@ -169,10 +193,17 @@ export function ProductionOrderScreen({
         </Pressable>
       ))}
 
-      <Sheet visible={starting} title={t.pr.startTitle} onClose={() => setStarting(false)}>
-        {order.equipment_code ? (
-          <Text style={styles.muted}>{t.pr.tank(order.equipment_code)}</Text>
-        ) : null}
+      <Sheet
+        visible={starting && !pickingTank && !cleaning}
+        title={t.pr.startTitle}
+        onClose={() => setStarting(false)}
+      >
+        <PickerField
+          label={t.mt.tank}
+          value={tank?.code ?? ""}
+          onPress={() => setPickingTank(true)}
+          testID="batch-tank"
+        />
         <Field
           label={t.pr.plannedQty(order.base_unit)}
           value={quantity}
@@ -182,13 +213,22 @@ export function ProductionOrderScreen({
         />
         {check?.is_down ? (
           <Notice tone="error">
-            {t.po.tankDown(order.equipment_code ?? "", check.downtime_reason ?? "")}
+            {t.po.tankDown(tank?.code ?? "", check.downtime_reason ?? "")}
           </Notice>
         ) : null}
         {check?.required ? (
           <Notice tone="warning">
-            {t.po.cleaningRequired(order.equipment_code ?? "", check.previous_product_code ?? "")}
+            {t.po.cleaningRequired(tank?.code ?? "", check.previous_product_code ?? "")}
           </Notice>
+        ) : null}
+        {check?.required && tank && user && can(user, "maintenance.cleanings", "change") ? (
+          <Button
+            title={t.mt.cleaningRecord}
+            variant="secondary"
+            icon="water-outline"
+            onPress={() => setCleaning(true)}
+            testID="batch-cleaning"
+          />
         ) : null}
         <Button
           title={t.pr.startBatch}
@@ -199,6 +239,30 @@ export function ProductionOrderScreen({
           testID="start-batch-confirm"
         />
       </Sheet>
+      <SearchPicker<TankOption>
+        visible={pickingTank}
+        title={t.mt.tank}
+        search={searchTanks}
+        toItem={(row) => ({ id: row.id, title: row.code, subtitle: row.name })}
+        onPick={(row) => {
+          setPickingTank(false);
+          checkTank({ id: row.id, code: row.code });
+        }}
+        onClose={() => setPickingTank(false)}
+        testID="batch-tank-picker"
+      />
+      {cleaning && tank ? (
+        <CleaningSheet
+          equipmentId={tank.id}
+          equipmentLabel={tank.code}
+          onDone={() => {
+            setCleaning(false);
+            checkTank(tank);
+          }}
+          onClose={() => setCleaning(false)}
+          onSessionLost={onSessionLost}
+        />
+      ) : null}
     </Screen>
   );
 }

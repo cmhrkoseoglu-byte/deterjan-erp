@@ -33,6 +33,33 @@ import { FillRunScreen } from "./screens/filling/FillRunScreen";
 import { loadFillingOrders } from "./screens/filling/orders";
 import { PartnerScreen, PartnersScreen } from "./screens/ledger/LedgerScreens";
 import {
+  HazardsScreen,
+  HseSettingsScreen,
+  HseSummaryScreen,
+  SdsScreen,
+  StatementsScreen,
+  StorageScreen,
+  WasteScreen,
+} from "./screens/hse/HseScreens";
+import {
+  IncidentScreen,
+  IncidentsScreen,
+  ReportIncidentScreen,
+} from "./screens/hse/IncidentScreens";
+import {
+  CalibrationScreen,
+  ChangeoversScreen,
+  DowntimesScreen,
+  MaintenanceSettingsScreen,
+  PlansScreen,
+} from "./screens/maintenance/MaintenanceScreens";
+import {
+  BreakdownScreen,
+  WorkOrderFormScreen,
+  WorkOrderScreen,
+  WorkOrdersScreen,
+} from "./screens/maintenance/WorkOrderScreens";
+import {
   DeliveriesScreen,
   PerformanceScreen,
   PurchasingSettingsScreen,
@@ -134,6 +161,25 @@ type Page =
   | { name: "pDeliveries" }
   | { name: "pPerformance" }
   | { name: "pSettings" }
+  | { name: "mWorkOrders" }
+  | { name: "mWorkOrder"; id: number }
+  | { name: "mWorkOrderForm" }
+  | { name: "mBreakdown" }
+  | { name: "mDowntimes" }
+  | { name: "mPlans" }
+  | { name: "mCalibration" }
+  | { name: "mChangeovers" }
+  | { name: "mSettings" }
+  | { name: "hsIncidents" }
+  | { name: "hsIncident"; id: number }
+  | { name: "hsReport" }
+  | { name: "hsSds" }
+  | { name: "hsHazards" }
+  | { name: "hsStatements" }
+  | { name: "hsStorage" }
+  | { name: "hsWaste" }
+  | { name: "hsSummary" }
+  | { name: "hsSettings" }
   | { name: "ledgerCustomers" }
   | { name: "ledgerSuppliers" }
   | { name: "ledgerPartner"; side: "customers" | "suppliers"; id: number }
@@ -156,6 +202,8 @@ function parentPage(page: Page): Page | null {
   if (page.name === "receipt" && page.purchaseOrderId)
     return { name: "pchOrder", id: page.purchaseOrderId };
   if (page.name === "receipt") return { name: "receipts" };
+  if (page.name === "mWorkOrder" || page.name === "mWorkOrderForm") return { name: "mWorkOrders" };
+  if (page.name === "hsIncident") return { name: "hsIncidents" };
   if (page.name === "ledgerPartner")
     return { name: page.side === "customers" ? "ledgerCustomers" : "ledgerSuppliers" };
   if (page.name === "pchOrder") return { name: page.from ?? "pchOrders" };
@@ -518,6 +566,7 @@ function WarehouseScreen({
       return (
         <ProductionOrderScreen
           id={page.id}
+          user={user}
           onBack={back}
           onOpenBatch={(id) => onPage({ name: "batch", id, orderId: page.id, plan: page.plan })}
           onSessionLost={onSessionLost}
@@ -836,6 +885,88 @@ function WarehouseScreen({
       return <PerformanceScreen onBack={back} onSessionLost={onSessionLost} />;
     case "pSettings":
       return <PurchasingSettingsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "mWorkOrders":
+      return (
+        <WorkOrdersScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "mWorkOrder", id })}
+          onNew={() => onPage({ name: "mWorkOrderForm" })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "mWorkOrder":
+      return (
+        <WorkOrderScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "mWorkOrderForm":
+      return (
+        <WorkOrderFormScreen
+          onSaved={(id) => onPage({ name: "mWorkOrder", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "mBreakdown":
+      return <BreakdownScreen onBack={back} onSessionLost={onSessionLost} />;
+    case "mDowntimes":
+      return <DowntimesScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "mPlans":
+      return <PlansScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "mCalibration":
+      return <CalibrationScreen onBack={back} onSessionLost={onSessionLost} />;
+    case "mChangeovers":
+      return <ChangeoversScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "mSettings":
+      return <MaintenanceSettingsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "hsIncidents":
+      return (
+        <IncidentsScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "hsIncident", id })}
+          onReport={() => onPage({ name: "hsReport" })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "hsIncident":
+      return (
+        <IncidentScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "hsReport":
+      return (
+        <ReportIncidentScreen
+          onSaved={(incident) => onPage({ name: "hsIncident", id: incident.id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "hsSds":
+      return <SdsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "hsHazards":
+      return <HazardsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "hsStatements":
+      return <StatementsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "hsStorage":
+      return <StorageScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "hsWaste":
+      return <WasteScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "hsSummary":
+      return <HseSummaryScreen onBack={back} onSessionLost={onSessionLost} />;
+    case "hsSettings":
+      return <HseSettingsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
     case "ledgerCustomers":
     case "ledgerSuppliers": {
       const side = page.name === "ledgerCustomers" ? "customers" : "suppliers";

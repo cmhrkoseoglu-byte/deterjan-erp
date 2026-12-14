@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A14 yapıldı; sırada A15 (bakım ve İSG). Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A15 yapıldı; sırada A16 (ana veriler ve reçeteler). Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -267,6 +267,19 @@ yetkisiyle. **Cari hesaplar**: müşteri ve tedarikçi listesi (bakiyesi olanlar
 arama, toplamlar), cari özeti ve yaşlandırma, tarih aralıklı ekstre, tahsilat / ödeme / dekont /
 iade dekontu (önerilen tutar) / açılış, elle kaydı ters kayıtla iptal, fiyatı eksik sevkiyat
 satırına fiyat. Web'de kalan: sipariş PDF'i, cari Excel ve mutabakat PDF'i (A17).
+
+**A15 yapıldı (0.18.0):** **Bakım**: iş emirleri (açık / tümü, arama), yeni iş emri (ekipman, tür,
+başlık, sorumlu birim, termin, kontrol listesi), iş emrinde başlatma, kontrol listesiyle tamamlama
+(süre, kalibrasyonda sonuç ve sertifika), gerekçeli iptal, yedek parça (serbest lot bakiyesinden
+stoklu ya da stok dışı); arıza bildirimi (ekipmanı durdurarak), duruşlar (başlatma, bitirme, son 30
+gün ve özet), bakım planları (gün ya da çalışma sayısı periyodu, aktif / pasif), kalibrasyon
+durumu, ürün geçişi temizlik kuralları, ayarlar. Şarj başlatırken tank seçimi ve tank temizlik
+isterse temizlik kaydı. **İSG**: olaylar (durum, tür, arama), olay bildirimi (yer, lokasyon,
+ekipman, yaralanan, ağırlık), olayda inceleme bilgisi, incelemeye alma, kapatma ve iptal (geçişler
+sunucudan), GBF arşivi ve eksik / eskimiş GBF raporu, GBF kaydı, malzeme tehlike bilgisi
+(piktogram, uyarı kelimesi, H/P ifadeleri), H/P ifadeleri, depolama limitleri ve doluluk, atık
+teslimleri (iptal) ve lisanslı firmalar, İSG özeti (tarih aralığı), ayarlar. Web'de kalan: GBF
+dosyası yükleme, olay ekleri, Excel çıktıları (A17).
 
 Taşınmaz: müşteri ve tedarikçi portalı (uygulama yalnız personel içindir) ve Geçiş (Excel'den
 geçiş kontrol) ekranları.
