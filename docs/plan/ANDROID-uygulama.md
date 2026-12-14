@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A16 yapıldı; sırada A17 (maliyet ve raporlar). Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A17 yapıldı; sırada A18 (personel ve bordro). Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -290,6 +290,16 @@ ve etiket ayarları (GS1 alanları salt okunur). **Reçeteler**: liste, reçete 
 aktif / pasif, sürümler, yeni sürüm), sürümde şarj bilgisi, satır ve proses adımı ekleme /
 düzenleme / kaldırma (taslakta), onay (notlu), kopyalama, sürüm karşılaştırma ve hedef miktara
 ölçekleme. Web'de kalan: Excel'den içe aktarma (ana veri ve reçete).
+
+**A17 yapıldı (0.20.0):** **Maliyet**: lot maliyetleri (arama, kaynak süzgeci, yalnız tahmini,
+sayfalı), lot maliyeti (güncel sürüm ve kalemleri, girdi lotuna geçiş, önceki sürümler, notlu ve
+isteğe bağlı zincirleme yeniden hesap), maliyet raporları (stok değeri, birim maliyet trendi, şarj
+teorik / fiili, fire maliyeti, en pahalı kalemler; tarih ve tür süzgeci, Excel), gider oranları
+(bugün geçerli işareti, oran ekleme), standart maliyetler (ekleme, düzenleme, aktif / pasif).
+**Raporlar**: sunucunun rolüne açtığı raporlar, süzgeçler (tarih, ilişkili kayıt, seçenek, lot no,
+SKT günü), özet, sayfalı satırlar, Excel ve PDF (büyük rapor arka planda); **İndirmeler**:
+hazırlanan dosyalar, hazırlanırken kendini yeniler. Dosyalar paylaşım penceresiyle açılır
+(`expo-file-system`, `expo-sharing`). Personel maliyeti A18'e kaldı (bordroya bağlı).
 
 Taşınmaz: müşteri ve tedarikçi portalı (uygulama yalnız personel içindir) ve Geçiş (Excel'den
 geçiş kontrol) ekranları.

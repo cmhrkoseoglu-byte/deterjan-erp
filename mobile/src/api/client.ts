@@ -116,6 +116,79 @@ async function request<T>(
   return data as T;
 }
 
+/** Dosya yanıtı (Excel / PDF): içerik, sunucunun verdiği ad ve tür. 202 ise gövde JSON'dur
+ * (arka planda hazırlanan rapor işi). */
+export type FileResponse =
+  | { kind: "file"; bytes: ArrayBuffer; fileName: string; contentType: string }
+  | { kind: "json"; status: number; data: unknown };
+
+function fileNameFrom(disposition: string | null, fallback: string): string {
+  const encoded = disposition ? /filename\*=UTF-8''([^;]+)/i.exec(disposition) : null;
+  if (encoded) {
+    try {
+      return decodeURIComponent(encoded[1]);
+    } catch {
+      // Bozuk kodlama: düz ada bakılır.
+    }
+  }
+  const plain = disposition ? /filename="?([^";]+)"?/i.exec(disposition) : null;
+  return plain ? plain[1] : fallback;
+}
+
+/** Dosya indirir (GET ya da POST). Hata yanıtı JSON okunur, `ApiError` fırlatılır. */
+async function requestFile(
+  method: "GET" | "POST",
+  path: string,
+  options: { params?: Params; body?: unknown; fallbackName: string },
+  retried = false,
+): Promise<FileResponse> {
+  const headers: Record<string, string> = {
+    Accept: "*/*",
+    Origin: SERVER_URL,
+    Referer: `${SERVER_URL}/`,
+    [IDLE_HEADER]: String(idleSeconds()),
+  };
+  if (method !== "GET") {
+    headers["Content-Type"] = "application/json";
+    if (csrfToken) headers["X-CSRFToken"] = csrfToken;
+  }
+  let response: Response;
+  try {
+    response = await fetch(buildUrl(path, options.params), {
+      method,
+      headers,
+      credentials: "include",
+      body: method === "GET" ? undefined : JSON.stringify(options.body ?? {}),
+    });
+  } catch {
+    throw new ApiError(0, "network_error", t.common.networkError);
+  }
+  const token = readCsrfCookie(response.headers.get("set-cookie"));
+  if (token) csrfToken = token;
+  const contentType = response.headers.get("content-type") ?? "";
+  if (response.ok && !contentType.includes("application/json")) {
+    return {
+      kind: "file",
+      bytes: await response.arrayBuffer(),
+      fileName: fileNameFrom(response.headers.get("content-disposition"), options.fallbackName),
+      contentType: contentType.split(";")[0].trim(),
+    };
+  }
+  const data: unknown = await response.json().catch(() => null);
+  if (response.ok) return { kind: "json", status: response.status, data };
+  const body = (data && typeof data === "object" ? data : {}) as {
+    code?: unknown;
+    detail?: unknown;
+  };
+  const code = typeof body.code === "string" ? body.code : "";
+  if (response.status === 403 && code === "csrf_failed" && !retried) {
+    await request<void>("GET", "/auth/csrf/");
+    return requestFile(method, path, options, true);
+  }
+  const message = typeof body.detail === "string" ? body.detail : t.common.unexpectedError;
+  throw new ApiError(response.status, code, message, data);
+}
+
 export const api = {
   get: <T>(path: string, params?: Params) => request<T>("GET", path, { params }),
   post: <T>(path: string, body?: unknown) => request<T>("POST", path, { body }),
@@ -123,6 +196,10 @@ export const api = {
   put: <T>(path: string, body?: unknown) => request<T>("PUT", path, { body }),
   delete: (path: string) => request<void>("DELETE", path, {}),
   text: (path: string, params?: Params) => request<string>("GET", path, { params, text: true }),
+  file: (path: string, fallbackName: string, params?: Params) =>
+    requestFile("GET", path, { params, fallbackName }),
+  postFile: (path: string, fallbackName: string, body?: unknown) =>
+    requestFile("POST", path, { body, fallbackName }),
 };
 
 /** Kullanıcıya gösterilecek Türkçe hata metni. */

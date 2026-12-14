@@ -1,6 +1,7 @@
 // Panolar: /api/v1/reporting/dashboards/ (rolüne açık panolar) ve /dashboards/{kod}/ (pano verisi).
 // Tipler web'deki frontend/src/api/reporting.ts ile aynıdır.
-import { api } from "./client";
+import { api, type FileResponse } from "./client";
+import type { Paginated } from "./types";
 
 export type DashboardCode = "management" | "warehouse" | "lab" | "production" | "shipping";
 
@@ -233,4 +234,91 @@ export function listDashboards(): Promise<DashboardInfo[]> {
 
 export function getDashboard<C extends DashboardCode>(code: C): Promise<DashboardData[C]> {
   return api.get<DashboardData[C]>(`/reporting/dashboards/${code}/`);
+}
+
+// --- raporlar (web'deki Raporlar ve İndirmeler sekmeleri) -------------------------------------
+
+export type ColumnKind =
+  "text" | "number" | "money" | "percent" | "duration" | "date" | "datetime" | "boolean";
+export type ReportParams = Record<string, string | undefined>;
+export type FileFormat = "xlsx" | "pdf";
+export type JobStatus = "QUEUED" | "RUNNING" | "DONE" | "FAILED" | "EXPIRED";
+export type ReportValue = string | number | boolean | null;
+
+export interface ReportInfo {
+  code: string;
+  title: string;
+  description: string;
+  filters: string[];
+  default_days: number | null;
+}
+
+export interface ReportColumn {
+  key: string;
+  label: string;
+  kind: ColumnKind;
+}
+
+export interface ReportPage {
+  code: string;
+  columns: ReportColumn[];
+  summary: { key: string; label: string; kind: ColumnKind; value: ReportValue }[];
+  count: number;
+  sync_limit: number;
+  results: Record<string, ReportValue>[];
+}
+
+export interface ReportJob {
+  id: number;
+  title: string;
+  file_format: FileFormat;
+  file_format_display: string;
+  status: JobStatus;
+  status_display: string;
+  file_name: string;
+  row_count: number | null;
+  error: string;
+  created_at: string;
+  expires_at: string | null;
+  can_download: boolean;
+  download_required?: unknown[];
+}
+
+/** Boş değerler ve ekranın kendi etiketleri (`<ad>__label`) sunucuya gitmez. */
+const cleanParams = (params: ReportParams): ReportParams =>
+  Object.fromEntries(
+    Object.entries(params).filter(
+      ([key, value]) => value !== undefined && value !== "" && !key.endsWith("__label"),
+    ),
+  );
+
+export function listReports(): Promise<ReportInfo[]> {
+  return api.get("/reporting/reports/");
+}
+
+export function getReport(code: string, params: ReportParams, page: number): Promise<ReportPage> {
+  return api.get(`/reporting/reports/${code}/`, { ...cleanParams(params), page, page_size: 50 });
+}
+
+/** Excel / PDF: küçük rapor dosya olarak döner; büyüğü arka planda hazırlanır (202, iş kaydı). */
+export function exportReport(
+  code: string,
+  fileFormat: FileFormat,
+  params: ReportParams,
+): Promise<FileResponse> {
+  return api.postFile(`/reporting/reports/${code}/export/`, `${code}.${fileFormat}`, {
+    file_format: fileFormat,
+    ...cleanParams(params),
+  });
+}
+
+export function listJobs(page: number): Promise<Paginated<ReportJob>> {
+  return api.get("/reporting/jobs/", { page });
+}
+
+export function downloadJob(job: ReportJob): Promise<FileResponse> {
+  return api.file(
+    `/reporting/jobs/${job.id}/download/`,
+    job.file_name || `rapor.${job.file_format}`,
+  );
 }

@@ -193,4 +193,15 @@ Ana sayfadaki "Yönetim" kutucukları yalnız yetkisi olana görünür (asıl de
 - **Reçeteler** (Reçeteler: Görür; yazma Değiştirir; onay sunucunun onay yetkisine göre).
   Excel'den içe aktarma web'de kalır.
 
-Web ekranlarının geri kalanı A17-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).
+## Maliyet ve raporlar (A17)
+
+- **Maliyet**: lot maliyetleri ve lot maliyeti ayrıntısı (Lot maliyeti: Görür; yeniden hesap
+  Değiştirir), maliyet raporları (Excel), gider oranları ve standart maliyetler (Gider oranları
+  ve standart maliyet: Görür; yazma Değiştirir). Personel maliyeti A18 ile gelir.
+- **Raporlar** (raporlama bölümlerinden birini görene; rapor listesi rolüne göre sunucudan) ve
+  **İndirmeler** (kişinin kendi arka plan dosyaları).
+- Excel / PDF dosyası uygulamanın önbelleğine yazılır ve Android paylaşım penceresi açılır
+  (`expo-file-system`, `expo-sharing`); dosya oradan bir uygulamada açılır, kaydedilir ya da
+  gönderilir. Depolama izni istenmez.
+
+Web ekranlarının geri kalanı A18-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).

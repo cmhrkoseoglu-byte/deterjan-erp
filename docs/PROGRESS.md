@@ -2455,3 +2455,12 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Kalan (web'de): ana veri ve reçete Excel içe aktarması.
 - **Doğrulama:** `mobile` Jest 246/246, ESLint, Prettier, tsc temiz; APK 0.19.0 emülatörde
   açıldı.
+
+## 2026-12-14 — Android uygulaması A17: maliyet ve raporlar
+
+- Uygulama 0.20.0. **Maliyet**: lot maliyetleri, lot maliyeti (sürümler, yeniden hesap), maliyet
+  raporları (Excel), gider oranları, standart maliyetler. **Raporlar** ve **İndirmeler** (Excel /
+  PDF, büyük rapor arka planda). Dosyalar telefonda paylaşım penceresiyle açılır (yeni paketler
+  `expo-file-system`, `expo-sharing`; depolama izni yok).
+- Personel maliyeti A18'e kaldı. Sunucu ve web değişmedi.
+- **Doğrulama:** `mobile` Jest 260/260, ESLint, Prettier, tsc temiz; APK 0.20.0 emülatörde açıldı.

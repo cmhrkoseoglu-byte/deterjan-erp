@@ -3,6 +3,8 @@ export interface FakeResponse {
   status: number;
   body?: unknown;
   setCookie?: string;
+  /** Dosya yanıtı (Excel / PDF): içerik ve başlıklar (content-type, content-disposition). */
+  file?: { content: string; type: string; name?: string };
 }
 
 export interface FetchCall {
@@ -12,13 +14,17 @@ export interface FetchCall {
   body: unknown;
 }
 
-function toResponse({ status, body, setCookie }: FakeResponse) {
+function toResponse({ status, body, setCookie, file }: FakeResponse) {
+  const headers: Record<string, string | null> = {
+    "set-cookie": setCookie ?? null,
+    "content-type": file ? file.type : "application/json",
+    "content-disposition": file?.name ? `attachment; filename="${file.name}"` : null,
+  };
   return {
     ok: status >= 200 && status < 300,
     status,
-    headers: {
-      get: (name: string) => (name.toLowerCase() === "set-cookie" ? (setCookie ?? null) : null),
-    },
+    headers: { get: (name: string) => headers[name.toLowerCase()] ?? null },
+    arrayBuffer: async () => new TextEncoder().encode(file?.content ?? "").buffer,
     text: async () => (typeof body === "string" ? body : JSON.stringify(body ?? "")),
     json: async () => {
       if (body === undefined) throw new Error("gövde yok");

@@ -62,7 +62,13 @@ export type WarehousePage =
   | `md:${MasterEndpoint}`
   | "mdCompany"
   | "mdLabels"
-  | "rcpList";
+  | "rcpList"
+  | "cstLots"
+  | "cstReports"
+  | "cstRates"
+  | "cstStandard"
+  | "rpReports"
+  | "rpJobs";
 
 interface Tile {
   page: WarehousePage;
@@ -355,6 +361,55 @@ export function masterDataTiles(user: CurrentUser): Tile[] {
   return tiles;
 }
 
+/** Maliyet (web'deki sekmeler; personel maliyeti A18'de). */
+export function costingTiles(user: CurrentUser): Tile[] {
+  const tiles: Tile[] = [];
+  if (can(user, "costing.lot_costs")) {
+    tiles.push({ page: "cstLots", icon: "cash-outline", title: t.cst.lots, hint: t.cst.lotsHint });
+    tiles.push({
+      page: "cstReports",
+      icon: "stats-chart-outline",
+      title: t.cst.reports,
+      hint: t.cst.reportsHint,
+    });
+  }
+  if (can(user, "costing.rates")) {
+    tiles.push({
+      page: "cstRates",
+      icon: "flash-outline",
+      title: t.cst.rates,
+      hint: t.cst.ratesHint,
+    });
+    tiles.push({
+      page: "cstStandard",
+      icon: "pricetag-outline",
+      title: t.cst.standard,
+      hint: t.cst.standardHint,
+    });
+  }
+  return tiles;
+}
+
+const REPORTING_SECTIONS = [
+  "reporting.management",
+  "reporting.warehouse",
+  "reporting.stock",
+  "reporting.production",
+  "reporting.filling",
+  "reporting.lab",
+  "reporting.shipping",
+  "reporting.shipping_report",
+];
+
+/** Raporlar ve indirmeler: modülün bir bölümünü görene (web'de menü de böyle açılır). */
+export function reportTiles(user: CurrentUser): Tile[] {
+  if (!REPORTING_SECTIONS.some((key) => can(user, key))) return [];
+  return [
+    { page: "rpReports", icon: "document-text-outline", title: t.rp.title, hint: t.rp.hint },
+    { page: "rpJobs", icon: "cloud-download-outline", title: t.rp.jobs, hint: t.rp.jobsHint },
+  ];
+}
+
 export function maintenanceTiles(user: CurrentUser): Tile[] {
   const m = t.mt;
   const all: (Tile & { section: string; level?: "c" })[] = [
@@ -550,6 +605,8 @@ export function WarehouseTiles({
       <TileGroup title={t.mt.title} tiles={maintenanceTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.hs.title} tiles={hseTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.md.title} tiles={masterDataTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.cst.title} tiles={costingTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.rp.title} tiles={reportTiles(user)} onOpen={onOpen} />
     </>
   );
 }

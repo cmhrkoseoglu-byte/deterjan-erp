@@ -108,3 +108,34 @@ jest.mock("expo-notifications", () => {
     }),
   };
 });
+
+// Dosya sistemi ve paylaşım (yerel modül) testte yok. `globalThis.__files` testin denetimindedir:
+// yazılan dosyalar (`written`) ve paylaşılanlar (`shared`) toplanır.
+jest.mock("expo-file-system", () => {
+  const state = { written: [], shared: [] };
+  globalThis.__files = state;
+  class File {
+    constructor(dir, name) {
+      this.name = name;
+      this.uri = `file:///cache/${name}`;
+      this.exists = false;
+    }
+    create() {
+      this.exists = true;
+    }
+    delete() {
+      this.exists = false;
+    }
+    async write(content) {
+      state.written.push({ name: this.name, size: content.byteLength ?? content.length });
+    }
+  }
+  return { File, Paths: { cache: { uri: "file:///cache/" } } };
+});
+
+jest.mock("expo-sharing", () => ({
+  isAvailableAsync: async () => true,
+  shareAsync: async (uri, options) => {
+    globalThis.__files.shared.push({ uri, ...options });
+  },
+}));

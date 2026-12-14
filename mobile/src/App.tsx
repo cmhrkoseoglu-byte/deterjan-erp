@@ -32,6 +32,14 @@ import { FillPrepOrderScreen } from "./screens/filling/FillPrepOrderScreen";
 import { FillRunScreen } from "./screens/filling/FillRunScreen";
 import { loadFillingOrders } from "./screens/filling/orders";
 import { PartnerScreen, PartnersScreen } from "./screens/ledger/LedgerScreens";
+import {
+  CostReportsScreen,
+  LotCostScreen,
+  LotCostsScreen,
+  RatesScreen,
+  StandardCostsScreen,
+} from "./screens/costing/CostingScreens";
+import { JobsScreen, ReportsScreen } from "./screens/reporting/ReportScreens";
 import type { MasterEndpoint } from "./api/masterdata";
 import {
   CompanyScreen,
@@ -193,6 +201,13 @@ type Page =
   | { name: "rcpList" }
   | { name: "rcpRecipe"; id: number }
   | { name: "rcpVersion"; recipeId: number; id: number }
+  | { name: "cstLots" }
+  | { name: "cstLot"; id: number; from: Page }
+  | { name: "cstReports" }
+  | { name: "cstRates" }
+  | { name: "cstStandard" }
+  | { name: "rpReports" }
+  | { name: "rpJobs" }
   | { name: "ledgerCustomers" }
   | { name: "ledgerSuppliers" }
   | { name: "ledgerPartner"; side: "customers" | "suppliers"; id: number }
@@ -218,6 +233,7 @@ function parentPage(page: Page): Page | null {
   if (page.name === "mWorkOrder" || page.name === "mWorkOrderForm") return { name: "mWorkOrders" };
   if (page.name === "hsIncident") return { name: "hsIncidents" };
   if (page.name === "rcpRecipe") return { name: "rcpList" };
+  if (page.name === "cstLot") return page.from;
   if (page.name === "rcpVersion") return { name: "rcpRecipe", id: page.recipeId };
   if (page.name === "ledgerPartner")
     return { name: page.side === "customers" ? "ledgerCustomers" : "ledgerSuppliers" };
@@ -988,6 +1004,41 @@ function WarehouseScreen({
           onSessionLost={onSessionLost}
         />
       );
+    case "cstLots":
+      return (
+        <LotCostsScreen
+          onOpen={(id) => onPage({ name: "cstLot", id, from: page })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "cstLot":
+      return (
+        <LotCostScreen
+          key={page.id}
+          lotId={page.id}
+          user={user}
+          onOpenLot={(id) => onPage({ name: "cstLot", id, from: page })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "cstReports":
+      return (
+        <CostReportsScreen
+          onOpenLot={(id) => onPage({ name: "cstLot", id, from: page })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "cstRates":
+      return <RatesScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "cstStandard":
+      return <StandardCostsScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "rpReports":
+      return <ReportsScreen onBack={back} onSessionLost={onSessionLost} />;
+    case "rpJobs":
+      return <JobsScreen onBack={back} onSessionLost={onSessionLost} />;
     case "hsIncidents":
       return (
         <IncidentsScreen
