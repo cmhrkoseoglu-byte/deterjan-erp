@@ -131,7 +131,9 @@ jest.mock("expo-file-system", () => {
       state.written.push({ name: this.name, size: content.byteLength ?? content.length });
     }
     static async pickFileAsync() {
-      return state.pick ? { canceled: false, result: state.pick } : { canceled: true, result: null };
+      return state.pick
+        ? { canceled: false, result: state.pick }
+        : { canceled: true, result: null };
     }
   }
   return { File, Paths: { cache: { uri: "file:///cache/" } } };

@@ -26,5 +26,8 @@ writeFileSync(join(root, "src", "screens", "help", "guides.generated.ts"), lines
 console.log(`${files.length} kılavuz yazıldı.`);
 
 const catalog = readFileSync(join(root, "..", "frontend", "src", "auth", "access.gen.ts"), "utf8");
-writeFileSync(join(root, "src", "screens", "system", "access.gen.ts"), catalog.replace(/\r\n/g, "\n"));
+writeFileSync(
+  join(root, "src", "screens", "system", "access.gen.ts"),
+  catalog.replace(/\r\n/g, "\n"),
+);
 console.log("Yetki kataloğu yazıldı.");
