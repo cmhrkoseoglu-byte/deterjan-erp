@@ -118,6 +118,15 @@ import { ParametersScreen } from "./screens/personnel/ParametersScreen";
 import { PayrollEmployeeScreen, PayrollScreen } from "./screens/personnel/PayrollScreens";
 import { PersonnelCostScreen } from "./screens/personnel/PersonnelCostScreen";
 import { WagesScreen } from "./screens/personnel/WagesScreen";
+import { GuideScreen, HelpScreen } from "./screens/help/HelpScreens";
+import { CodingScreen } from "./screens/system/CodingScreens";
+import {
+  DeviceScreen,
+  RoleAccessScreen,
+  SystemStatusScreen,
+  UsersScreen,
+} from "./screens/system/SystemScreens";
+import { UserAccessScreen } from "./screens/system/UserAccessScreen";
 import { t } from "./strings";
 import { colors } from "./theme";
 
@@ -223,6 +232,14 @@ type Page =
   | { name: "pePayroll"; month?: string; from?: Page }
   | { name: "pePayrollEmployee"; month: string; id: number; tab?: "opening"; from: Page }
   | { name: "peParameters"; month?: string; from?: Page }
+  | { name: "sysStatus"; from?: Page }
+  | { name: "sysUsers"; portal?: boolean }
+  | { name: "sysUserAccess"; id: number; from?: Page }
+  | { name: "sysRoles" }
+  | { name: "sysCoding" }
+  | { name: "sysDevice" }
+  | { name: "help" }
+  | { name: "helpGuide"; slug: string }
   | { name: "ledgerCustomers" }
   | { name: "ledgerSuppliers" }
   | { name: "ledgerPartner"; side: "customers" | "suppliers"; id: number }
@@ -250,6 +267,9 @@ function parentPage(page: Page): Page | null {
   if (page.name === "rcpRecipe") return { name: "rcpList" };
   if (page.name === "cstLot") return page.from;
   if (page.name === "peEmployee") return { name: "peEmployees" };
+  if (page.name === "helpGuide") return { name: "help" };
+  if (page.name === "sysUserAccess") return page.from ?? { name: "sysUsers" };
+  if (page.name === "sysStatus") return page.from ?? null;
   if (
     page.name === "cstPersonnel" ||
     page.name === "peAttendance" ||
@@ -1156,6 +1176,51 @@ function WarehouseScreen({
           onSessionLost={onSessionLost}
         />
       );
+    case "sysStatus":
+      return <SystemStatusScreen onBack={back} onSessionLost={onSessionLost} />;
+    case "sysUsers":
+      return (
+        <UsersScreen
+          user={user}
+          initialPortal={page.portal}
+          onOpenAccess={(id) => onPage({ name: "sysUserAccess", id, from: page })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "sysUserAccess":
+      return (
+        <UserAccessScreen key={page.id} id={page.id} onBack={back} onSessionLost={onSessionLost} />
+      );
+    case "sysRoles":
+      return (
+        <RoleAccessScreen
+          onOpenAccess={(id) => onPage({ name: "sysUserAccess", id, from: page })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "sysCoding":
+      return (
+        <CodingScreen
+          user={user}
+          onOpenStatus={() => onPage({ name: "sysStatus", from: page })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "sysDevice":
+      return <DeviceScreen onBack={back} onSessionLost={onSessionLost} />;
+    case "help":
+      return (
+        <HelpScreen
+          user={user}
+          onOpen={(slug) => onPage({ name: "helpGuide", slug })}
+          onBack={back}
+        />
+      );
+    case "helpGuide":
+      return <GuideScreen key={page.slug} user={user} slug={page.slug} onBack={back} />;
     case "hsIncidents":
       return (
         <IncidentsScreen

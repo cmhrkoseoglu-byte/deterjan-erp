@@ -2478,3 +2478,17 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
 - Web'de kalan: bordro kalemlerinde toplu ekleme ve geçen aydan kopyalama, toplu devir penceresi
   (Excel'den yapıştırma). Sunucu ve web değişmedi.
 - **Doğrulama:** `mobile` Jest 274/274, ESLint, Prettier, tsc temiz.
+
+## 2026-12-15 — Android uygulaması A19: sistem ve yardım
+
+- Uygulama 0.22.0. **Sistem** (yalnız sistem yöneticisi): sistem durumu ve yedekler, kullanıcılar
+  (çalışanlar ve portal hesapları; hesap açma, düzenleme, kilit, 2FA ve şifre sıfırlama, pasife
+  alma), kişinin yetkileri (roller, modül ve bölüm düzeyleri, toplu işlemler, sunucu ön izlemesi ve
+  gerekçeyle kayıt, geçmiş), rol yetkileri ("kimde var?", Excel), kodlama sistematiği (biçimler,
+  GS1, çıktılar ve revizyonlar, kod göçü ve geri alma, geçmiş), bu cihaz (saha tableti).
+  **Yardım** (herkes): rol bazında kılavuzlar.
+- Yetki kataloğu ve kılavuzlar web'den kopyalanır (`mobile/scripts/sync-web.mjs`), testler farkı
+  yakalar; kişi yetkileri hesabı web'deki `matrix.ts`'in aynısı, web'in matris testleri mobilde de
+  çalışır. Web'de kalan: kişi yetkilerinde sütun onay kutuları ve kaydetme özetindeki menü farkı.
+- Böylece web'deki ekranların tamamı (portal ve Canlıya geçiş hariç) Android'de. Sunucu ve web
+  değişmedi.

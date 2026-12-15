@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A18 yapıldı; sırada A19 (sistem ve yardım). Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A19 yapıldı (web ekranlarının tamamı; portal ve Geçiş hariç). Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -315,6 +315,23 @@ Excel), kişi dökümü (hesap, kalemler, kişi başına devir), bordro parametr
 maliyeti** (Maliyet altında): aşamalar, kişiler, işçilik oranı ekleme, birimlerin maliyet aşaması,
 Excel. Web'de kalan: kalemlerde toplu ekleme ve geçen aydan kopyalama, toplu devir penceresi
 (Excel'den yapıştırma); telefonda devir kişi dökümünden tek tek girilir.
+
+**A19 yapıldı (0.22.0):** ana sayfada "Sistem" (yalnız sistem yöneticisi) ve "Yardım" (herkes)
+kutucukları. **Sistem durumu**: kontroller, disk, sunucu yükü, bekleyen iş, son yedekler ve geri
+yükleme testleri (dakikada bir yenilenir). **Kullanıcılar**: çalışanlar (arama, rol / durum /
+kişiye özel süzgeci, hesap açma, düzenleme, kilit açma, 2FA sıfırlama, şifre sıfırlama, pasife
+alma / etkinleştirme; geçici şifre bir kez gösterilir) ve portal hesapları (müşteri / tedarikçi
+hesabı açma, şifre sıfırlama, kilit, pasif / etkin). **Kişinin yetkileri**: roller, hassas veriler,
+modül kartlarında bölüm başına Görür / Değiştirir / Onaylar düğmeleri, açık kayıtlar, toplu işlemler
+(rol varsayılanı, yalnız görsün, hepsini kaldır), arama, yalnız kişiye özel, etkisizleri temizle;
+kaydetmeden önce sunucunun ön izlemesi ve gerekçe; geçmiş. Hesap web'in `matrix.ts`'inin aynısıdır.
+**Rol yetkileri**: rollerin paketleri, harfe basınca "kimde var?", Excel. **Kodlama sistematiği**:
+ana veri, belge ve lot numarası biçimleri (canlı ön izleme), GS1, çıktılar ve revizyonlar, kod göçü
+ve geri alma, geçmiş. **Bu cihaz**: saha tableti işareti (uygulamanın çerezinde). **Yardım**: rol
+bazında kılavuzlar, web'deki metnin aynısı (ekran görüntüleri sunucudan). Web'de kalan: kişi
+yetkilerinde sütun onay kutuları ve kaydetme özetindeki "menüye eklenecek / kalkacak modüller"
+(web menüsüne göre hesaplanır). Yetki kataloğu ve kılavuzlar web'den kopyalanır
+(`mobile/scripts/sync-web.mjs`; testler farkı yakalar).
 
 Taşınmaz: müşteri ve tedarikçi portalı (uygulama yalnız personel içindir) ve Geçiş (Excel'den
 geçiş kontrol) ekranları.

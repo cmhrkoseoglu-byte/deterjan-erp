@@ -217,4 +217,20 @@ Ana sayfadaki "Yönetim" kutucukları yalnız yetkisi olana görünür (asıl de
 - Web'de kalan: bordro kalemlerinde toplu ekleme ve geçen aydan kopyalama, toplu devir penceresi
   (Excel'den yapıştırma).
 
-Web ekranlarının geri kalanı A19 paketiyle gelir (`docs/plan/ANDROID-uygulama.md`).
+## Sistem ve yardım (A19)
+
+- **Sistem** kutucukları yalnız sistem yöneticisine görünür: sistem durumu, kullanıcılar
+  (çalışanlar ve portal hesapları), kişinin yetkileri, rol yetkileri, kodlama sistematiği, bu
+  cihaz (saha tableti işareti uygulamanın çerezindedir; işaretli cihazda oturum 10 dakika
+  hareketsizlikte kapanır).
+- **Yardım** herkese açıktır; kılavuzlar web'deki Markdown'un aynısıdır, ekran görüntüleri
+  sunucudan (`/kilavuz/...`) yüklenir, kılavuzdaki bağlantılar web'de açılır.
+- Web'den kopyalanan iki dosya: yetki kataloğu (`src/screens/system/access.gen.ts`, web'deki
+  `frontend/src/auth/access.gen.ts`) ve kılavuzlar (`src/screens/help/guides.generated.ts`).
+  Web'dekiler değişince `node scripts/sync-web.mjs` çalıştırılır; `system` ve `help` testleri
+  farkı yakalar. Kişi yetkilerinin hesabı (`src/screens/system/matrix.ts`) web'deki
+  `matrix.ts`'in aynısıdır, web'in testleri burada da çalışır (`accessMatrix.test.ts`).
+- Web'de kalan: kişi yetkilerinde sütun onay kutuları ve kaydetme özetindeki menü farkı.
+
+Web'deki ekranların tamamı telefonda (portal ve Canlıya geçiş ekranları hariç;
+`docs/plan/ANDROID-uygulama.md`).

@@ -3,11 +3,12 @@ import type { MasterEndpoint } from "../api/masterdata";
 import { ENTITIES } from "../screens/masterdata/entities";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { can } from "../access";
+import { can, isAdmin } from "../access";
 import type { CurrentUser } from "../api/types";
 import { t } from "../strings";
 import { at, kp, pe, pn, wt } from "../screens/personnel/strings";
 
+import { sx, sy } from "../screens/system/strings";
 import { colors, radius } from "../theme";
 import { SectionHeader, type IconName } from "./ui";
 
@@ -76,7 +77,13 @@ export type WarehousePage =
   | "peAttendance"
   | "peHolidays"
   | "peWages"
-  | "pePayroll";
+  | "pePayroll"
+  | "sysStatus"
+  | "sysUsers"
+  | "sysRoles"
+  | "sysCoding"
+  | "sysDevice"
+  | "help";
 
 interface Tile {
   page: WarehousePage;
@@ -433,6 +440,28 @@ export function personnelTiles(user: CurrentUser): Tile[] {
   return tiles;
 }
 
+/** Sistem (web'deki Sistem sayfası; yalnız sistem yöneticisi). */
+export function systemTiles(user: CurrentUser): Tile[] {
+  if (!isAdmin(user)) return [];
+  return [
+    { page: "sysStatus", icon: "pulse-outline", title: sy.tabs.status, hint: sx.hints.status },
+    { page: "sysUsers", icon: "people-outline", title: sy.tabs.users, hint: sx.hints.users },
+    { page: "sysRoles", icon: "key-outline", title: sy.tabs.roles, hint: sx.hints.roles },
+    { page: "sysCoding", icon: "barcode-outline", title: sy.tabs.coding, hint: sx.hints.coding },
+    {
+      page: "sysDevice",
+      icon: "phone-portrait-outline",
+      title: sy.tabs.device,
+      hint: sx.hints.device,
+    },
+  ];
+}
+
+/** Yardım: herkese açık kullanım kılavuzları. */
+export function helpTiles(): Tile[] {
+  return [{ page: "help", icon: "help-circle-outline", title: t.help.title, hint: t.help.hint }];
+}
+
 const REPORTING_SECTIONS = [
   "reporting.management",
   "reporting.warehouse",
@@ -651,6 +680,8 @@ export function WarehouseTiles({
       <TileGroup title={pe.title} tiles={personnelTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.cst.title} tiles={costingTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.rp.title} tiles={reportTiles(user)} onOpen={onOpen} />
+      <TileGroup title={sy.title} tiles={systemTiles(user)} onOpen={onOpen} />
+      <TileGroup title={t.help.title} tiles={helpTiles()} onOpen={onOpen} />
     </>
   );
 }

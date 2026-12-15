@@ -2370,6 +2370,13 @@ export const t = {
     password: "Şifre",
     logout: "Çıkış yap",
   },
+  help: {
+    title: "Yardım",
+    hint: "Rolünüze göre kısa kullanım kılavuzları",
+    mine: "Rolünüzün kılavuzları",
+    others: "Diğer kılavuzlar",
+    yourRole: "Rolünüz için",
+  },
   roles: {
     admin: "Sistem yöneticisi",
     yonetim: "Yönetim",
