@@ -25,3 +25,21 @@ export async function shareFile(result: Extract<FileResponse, { kind: "file" }>)
   });
   return name;
 }
+
+/** Cihazdan tek dosya seçtirir (sistem seçicisi); vazgeçilirse null. */
+export async function pickFile(mimeTypes: string[]): Promise<{
+  uri: string;
+  name: string;
+  type: string;
+  size: number;
+} | null> {
+  const picked = await File.pickFileAsync({ mimeTypes });
+  if (picked.canceled) return null;
+  const file = picked.result;
+  return {
+    uri: file.uri,
+    name: file.name,
+    type: file.type || "application/octet-stream",
+    size: file.size,
+  };
+}

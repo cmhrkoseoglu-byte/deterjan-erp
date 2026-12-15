@@ -2464,3 +2464,17 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   `expo-file-system`, `expo-sharing`; depolama izni yok).
 - Personel maliyeti A18'e kaldı. Sunucu ve web değişmedi.
 - **Doğrulama:** `mobile` Jest 260/260, ESLint, Prettier, tsc temiz; APK 0.20.0 emülatörde açıldı.
+
+## 2026-12-15 — Android uygulaması A18: personel ve bordro
+
+- Uygulama 0.21.0. **Personel kartları** (liste, kart, açma / düzenleme, işten ayrılış ve yeniden
+  başlama, özlük belgeleri: cihazdan yükleme, açma, gerekçeyle kaldırma, geçmiş), **puantaj** (ay
+  çizelgesi, gün ve aralık girişi, Excel, ay onayı / yeniden açma), **tatil takvimi** ve puantaj
+  ayarları, **ücretler**, **bordro** (ay hazırlığı, brütten nete, işveren maliyeti, mali müşavir
+  rakamları, ek ödeme ve kesintiler, onay, yeniden açma, ödeme tarihi, onay geçmişi, çıktılar,
+  kişi dökümü ve kişi başına devir, parametreler) ve **personel maliyeti** (Maliyet altında).
+- Belge yükleme Android dosya seçicisiyle (`expo-file-system` `File.pickFileAsync`; yeni paket ve
+  izin yok); API istemcisine çok parçalı form yükleme eklendi.
+- Web'de kalan: bordro kalemlerinde toplu ekleme ve geçen aydan kopyalama, toplu devir penceresi
+  (Excel'den yapıştırma). Sunucu ve web değişmedi.
+- **Doğrulama:** `mobile` Jest 274/274, ESLint, Prettier, tsc temiz.

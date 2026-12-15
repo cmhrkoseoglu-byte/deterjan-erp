@@ -1,6 +1,6 @@
 # Android uygulaması (Inncos ERP Saha)
 
-Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A17 yapıldı; sırada A18 (personel ve bordro). Kararlar: `docs/DECISIONS.md`
+Durum: **onaylandı** (CUMHUR, 2026-12-10); A1-A18 yapıldı; sırada A19 (sistem ve yardım). Kararlar: `docs/DECISIONS.md`
 "2026-12-10 — Android uygulaması", "2026-12-10 — Android uygulamasının görsel dili" ve
 "2026-12-10 — Android uygulamasında web görünümü yok".
 
@@ -300,6 +300,21 @@ teorik / fiili, fire maliyeti, en pahalı kalemler; tarih ve tür süzgeci, Exce
 SKT günü), özet, sayfalı satırlar, Excel ve PDF (büyük rapor arka planda); **İndirmeler**:
 hazırlanan dosyalar, hazırlanırken kendini yeniler. Dosyalar paylaşım penceresiyle açılır
 (`expo-file-system`, `expo-sharing`). Personel maliyeti A18'e kaldı (bordroya bağlı).
+
+**A18 yapıldı (0.21.0):** **Personel kartları**: liste (arama, birim, çalışan / ayrılan süzgeci),
+kart (görev, kimlik, iletişim, mezuniyet), açma ve düzenleme, işten ayrılış (çıkıştan sonraki
+puantaj günlerini kaldırma onayıyla), yeniden işe başlama, özlük belgeleri (cihazdan PDF / JPG /
+PNG yükleme, açma, gerekçeyle kaldırma), geçmiş. **Puantaj**: ay çizelgesi (kişi başına kaydırılan
+gün şeridi, toplamlar, lejant), gün girişi (çalışılan saat, YG, fazla mesai, yarım gün tatil),
+aralık girişi (kişi / birim / herkes), Excel, ay onayı ve gerekçeyle yeniden açma. **Tatil
+takvimi** ve puantaj ayarları. **Ücretler**: ücret ekleme, geçmiş, gerekçeyle kaldırma. **Bordro**:
+ay hazırlığı, brütten nete bordro, işveren maliyeti, mali müşavir rakamları, ek ödeme ve kesintiler
+(tek tek), onay (denetimler, okudum işaretleri, ödeme tarihi), yeniden açma, ödeme tarihi
+düzeltme, onay geçmişi, kartı izle, çıktılar (bordro listesi, işveren maliyeti, ücret pusulaları,
+Excel), kişi dökümü (hesap, kalemler, kişi başına devir), bordro parametreleri. **Personel
+maliyeti** (Maliyet altında): aşamalar, kişiler, işçilik oranı ekleme, birimlerin maliyet aşaması,
+Excel. Web'de kalan: kalemlerde toplu ekleme ve geçen aydan kopyalama, toplu devir penceresi
+(Excel'den yapıştırma); telefonda devir kişi dökümünden tek tek girilir.
 
 Taşınmaz: müşteri ve tedarikçi portalı (uygulama yalnız personel içindir) ve Geçiş (Excel'den
 geçiş kontrol) ekranları.

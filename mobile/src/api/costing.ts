@@ -227,3 +227,128 @@ export function activeRateIds(rates: CostRate[], today: string): Set<number> {
   }
   return new Set([...best.values()].map((rate) => rate.id));
 }
+
+// Brüt ücret + puantajdan aylık maliyet ve işçilik oranı önerisi (docs/DECISIONS.md "Personel
+// maliyeti"). Ücretler kişisel veridir (docs/KVKK.md); yalnızca yönetim ve admin erişir. Ücretlerin
+// kendisi personel modülündedir (api/wages.ts).
+
+/** Birimin maliyet aşaması; boş = genel gider. */
+export type CostCenterStage = CostStage | "";
+
+export interface CostEmployee {
+  id: number;
+  employee_no: string;
+  full_name: string;
+  department: string;
+  hire_date: string | null;
+  /** Ayrılmışsa çıkış tarihi. */
+  termination_date: string | null;
+  is_active: boolean;
+}
+
+export interface PersonnelCostRow {
+  employee: CostEmployee;
+  stage: CostCenterStage;
+  /** Ayda işte olunan son gün geçerli brüt aylık ücret; o gün için ücret yoksa boş. */
+  gross_monthly: string | null;
+  employed_days: number;
+  unpaid_days: number;
+  /** 30 gün usulü: tam ayda 30 − ücretsiz gün (hiç ücretli gün yoksa 0; 30 ya da daha çok
+   * ücretsiz günde ücretli takvim günü); ay içinde giren ya da ayrılanda ücretli takvim günü. */
+  paid_days: number;
+  overtime_hours: string;
+  /** Normal ücret, yarım gün kesintisi düşülmüş. */
+  gross_salary: string;
+  overtime_pay: string;
+  /** Ek ödemeler (prim, ikramiye, nakit yol ve yemek). */
+  extras_total: string;
+  gross_total: string;
+  employer_share: string;
+  total_cost: string;
+  /** Ayın en az bir günü için ücret yok (o günler sıfır sayıldı) ya da bordrosu mali müşavirde
+   * olan kişinin o ay rakamları girilmedi. */
+  missing_wage: boolean;
+  /** Bordrosu mali müşavirde: brüt ve maliyet girilen rakamlardır. */
+  payroll_external: boolean;
+}
+
+export interface StageCost {
+  stage: CostCenterStage;
+  cost: string;
+  employee_count: number;
+  /** Ay içinde üretilen kg (genel giderde boş). */
+  kg: string | null;
+  /** Yoğunluğu girilmediği için üretimi kg'a çevrilemeyen malzeme sayısı. */
+  unconverted: number;
+  current_rate: string | null;
+  /** Gerçekleşen işçilik (TL/kg); genel giderde, üretim ya da maliyet yokken boş. */
+  suggested_rate: string | null;
+  /** Aşamada ücreti eksik kişi sayısı. */
+  missing_wage_count: number;
+}
+
+export interface PersonnelCostReport {
+  year: number;
+  month: number;
+  period_label: string;
+  attendance_status: "OPEN" | "APPROVED";
+  attendance_number: string;
+  attendance_approved: boolean;
+  /** Bordro (Ekim 2026'dan): APPROVED onaylı (onayda saklanan satırlar), OPEN tahmin; başlangıçtan
+   * önce boş (maliyet puantajdan). */
+  payroll_status: "" | "OPEN" | "APPROVED";
+  payroll_number: string;
+  /** İşçilik oranı için onaylı bordro gerekir (Ekim 2026 ve sonrası). */
+  payroll_required: boolean;
+  /** Etkin işveren oranı: SGK işveren − teşvik + işsizlik işveren (bordro parametreleri). */
+  employer_rate: string;
+  /** Bordro parametrelerinin kaynağı: kayıtlı set, yılın yasal değerleri ya da tahmin. */
+  parameters_origin: "saved" | "legal_default" | "fallback";
+  parameters_year: number;
+  missing_wage_count: number;
+  /** Normal ücret, yarım gün kesintisi düşülmüş. */
+  gross_salary: string;
+  overtime_pay: string;
+  /** Ek ödemeler (prim, ikramiye, nakit yol ve yemek). */
+  extras_total: string;
+  employer_share: string;
+  total_cost: string;
+  stages: StageCost[];
+  rows: PersonnelCostRow[];
+}
+
+export interface CostCenter {
+  department: string;
+  stage: CostCenterStage;
+}
+
+const personnelMonth = (year: number, month: number) => `/costing/personnel-costs/${year}/${month}`;
+
+export function getPersonnelCost(year: number, month: number): Promise<PersonnelCostReport> {
+  return api.get(`${personnelMonth(year, month)}/`);
+}
+
+export function personnelCostExcel(year: number, month: number): Promise<FileResponse> {
+  return api.file(
+    `${personnelMonth(year, month)}/xlsx/`,
+    `personel-maliyeti-${year}-${String(month).padStart(2, "0")}.xlsx`,
+  );
+}
+
+/** Onaylı ayın gerçekleşen işçiliğinden yeni işçilik oranı. Hata kodları: invalid_stage,
+ * attendance_not_approved, no_labor_rate, duplicate_rate. */
+export function addLaborRateFromPersonnelCost(
+  year: number,
+  month: number,
+  payload: { stage: CostStage; valid_from: string },
+): Promise<CostRate> {
+  return api.post(`${personnelMonth(year, month)}/labor-rate/`, payload);
+}
+
+export function listCostCenters(): Promise<CostCenter[]> {
+  return api.get("/costing/cost-centers/");
+}
+
+export function setCostCenter(payload: CostCenter): Promise<CostCenter> {
+  return api.put("/costing/cost-centers/", payload);
+}

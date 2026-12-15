@@ -59,6 +59,8 @@ function buildUrl(path: string, params?: Params): string {
 interface RequestOptions {
   params?: Params;
   body?: unknown;
+  /** Çok parçalı form (dosya yükleme); Content-Type'ı fetch sınır değeriyle koyar. */
+  form?: FormData;
   /** Başarılı yanıt düz metin (ZPL etiket); hata yanıtı yine JSON okunur. */
   text?: boolean;
 }
@@ -76,7 +78,7 @@ async function request<T>(
     [IDLE_HEADER]: String(idleSeconds()),
   };
   if (method !== "GET") {
-    headers["Content-Type"] = "application/json";
+    if (!options.form) headers["Content-Type"] = "application/json";
     if (csrfToken) headers["X-CSRFToken"] = csrfToken;
   }
 
@@ -86,8 +88,11 @@ async function request<T>(
       method,
       headers,
       credentials: "include",
-      body:
-        method === "GET" || options.body === undefined ? undefined : JSON.stringify(options.body),
+      body: options.form
+        ? options.form
+        : method === "GET" || options.body === undefined
+          ? undefined
+          : JSON.stringify(options.body),
     });
   } catch {
     throw new ApiError(0, "network_error", t.common.networkError);
@@ -196,6 +201,7 @@ export const api = {
   put: <T>(path: string, body?: unknown) => request<T>("PUT", path, { body }),
   delete: (path: string) => request<void>("DELETE", path, {}),
   text: (path: string, params?: Params) => request<string>("GET", path, { params, text: true }),
+  upload: <T>(path: string, form: FormData) => request<T>("POST", path, { form }),
   file: (path: string, fallbackName: string, params?: Params) =>
     requestFile("GET", path, { params, fallbackName }),
   postFile: (path: string, fallbackName: string, body?: unknown) =>

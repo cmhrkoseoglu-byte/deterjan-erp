@@ -6,6 +6,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { can } from "../access";
 import type { CurrentUser } from "../api/types";
 import { t } from "../strings";
+import { at, kp, pe, pn, wt } from "../screens/personnel/strings";
+
 import { colors, radius } from "../theme";
 import { SectionHeader, type IconName } from "./ui";
 
@@ -68,7 +70,13 @@ export type WarehousePage =
   | "cstRates"
   | "cstStandard"
   | "rpReports"
-  | "rpJobs";
+  | "rpJobs"
+  | "cstPersonnel"
+  | "peEmployees"
+  | "peAttendance"
+  | "peHolidays"
+  | "peWages"
+  | "pePayroll";
 
 interface Tile {
   page: WarehousePage;
@@ -361,7 +369,7 @@ export function masterDataTiles(user: CurrentUser): Tile[] {
   return tiles;
 }
 
-/** Maliyet (web'deki sekmeler; personel maliyeti A18'de). */
+/** Maliyet (web'deki sekmeler). */
 export function costingTiles(user: CurrentUser): Tile[] {
   const tiles: Tile[] = [];
   if (can(user, "costing.lot_costs")) {
@@ -387,6 +395,41 @@ export function costingTiles(user: CurrentUser): Tile[] {
       hint: t.cst.standardHint,
     });
   }
+  if (can(user, "costing.personnel_cost"))
+    tiles.push({ page: "cstPersonnel", icon: "people-outline", title: kp.title, hint: kp.hint });
+  return tiles;
+}
+
+const payrollHint = "Brütten nete ön bordro, işveren maliyeti, ek ödeme ve kesinti, onay";
+
+/** Personel (web'deki Personel sekmeleri; yalnızca yönetim ve sistem yöneticisi). */
+export function personnelTiles(user: CurrentUser): Tile[] {
+  const tiles: Tile[] = [];
+  if (can(user, "personnel.cards"))
+    tiles.push({
+      page: "peEmployees",
+      icon: "id-card-outline",
+      title: pe.cards,
+      hint: pe.cardsHint,
+    });
+  if (can(user, "personnel.attendance")) {
+    tiles.push({ page: "peAttendance", icon: "calendar-outline", title: at.title, hint: at.hint });
+    tiles.push({
+      page: "peHolidays",
+      icon: "sunny-outline",
+      title: at.holidaysTitle,
+      hint: at.holidaysHint,
+    });
+  }
+  if (can(user, "personnel.wages"))
+    tiles.push({ page: "peWages", icon: "wallet-outline", title: wt.title, hint: wt.hint });
+  if (can(user, "personnel.payroll"))
+    tiles.push({
+      page: "pePayroll",
+      icon: "receipt-outline",
+      title: pn.viewPayroll,
+      hint: payrollHint,
+    });
   return tiles;
 }
 
@@ -605,6 +648,7 @@ export function WarehouseTiles({
       <TileGroup title={t.mt.title} tiles={maintenanceTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.hs.title} tiles={hseTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.md.title} tiles={masterDataTiles(user)} onOpen={onOpen} />
+      <TileGroup title={pe.title} tiles={personnelTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.cst.title} tiles={costingTiles(user)} onOpen={onOpen} />
       <TileGroup title={t.rp.title} tiles={reportTiles(user)} onOpen={onOpen} />
     </>

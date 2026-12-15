@@ -112,6 +112,12 @@ import { ReceiptScreen } from "./screens/warehouse/ReceiptScreen";
 import { TransferScreen } from "./screens/warehouse/TransferScreen";
 import { LotScreen } from "./screens/warehouse/LotScreen";
 import { LotsScreen, StockScreen } from "./screens/warehouse/StockScreens";
+import { AttendanceScreen, HolidaysScreen } from "./screens/personnel/AttendanceScreens";
+import { EmployeeScreen, EmployeesScreen } from "./screens/personnel/EmployeeScreens";
+import { ParametersScreen } from "./screens/personnel/ParametersScreen";
+import { PayrollEmployeeScreen, PayrollScreen } from "./screens/personnel/PayrollScreens";
+import { PersonnelCostScreen } from "./screens/personnel/PersonnelCostScreen";
+import { WagesScreen } from "./screens/personnel/WagesScreen";
 import { t } from "./strings";
 import { colors } from "./theme";
 
@@ -208,6 +214,15 @@ type Page =
   | { name: "cstStandard" }
   | { name: "rpReports" }
   | { name: "rpJobs" }
+  | { name: "cstPersonnel"; month?: string; from?: Page }
+  | { name: "peEmployees" }
+  | { name: "peEmployee"; id: number }
+  | { name: "peAttendance"; month?: string; from?: Page }
+  | { name: "peHolidays" }
+  | { name: "peWages"; former?: boolean; from?: Page }
+  | { name: "pePayroll"; month?: string; from?: Page }
+  | { name: "pePayrollEmployee"; month: string; id: number; tab?: "opening"; from: Page }
+  | { name: "peParameters"; month?: string; from?: Page }
   | { name: "ledgerCustomers" }
   | { name: "ledgerSuppliers" }
   | { name: "ledgerPartner"; side: "customers" | "suppliers"; id: number }
@@ -234,6 +249,16 @@ function parentPage(page: Page): Page | null {
   if (page.name === "hsIncident") return { name: "hsIncidents" };
   if (page.name === "rcpRecipe") return { name: "rcpList" };
   if (page.name === "cstLot") return page.from;
+  if (page.name === "peEmployee") return { name: "peEmployees" };
+  if (
+    page.name === "cstPersonnel" ||
+    page.name === "peAttendance" ||
+    page.name === "peWages" ||
+    page.name === "pePayroll" ||
+    page.name === "pePayrollEmployee" ||
+    page.name === "peParameters"
+  )
+    return page.from ?? null;
   if (page.name === "rcpVersion") return { name: "rcpRecipe", id: page.recipeId };
   if (page.name === "ledgerPartner")
     return { name: page.side === "customers" ? "ledgerCustomers" : "ledgerSuppliers" };
@@ -1039,6 +1064,98 @@ function WarehouseScreen({
       return <ReportsScreen onBack={back} onSessionLost={onSessionLost} />;
     case "rpJobs":
       return <JobsScreen onBack={back} onSessionLost={onSessionLost} />;
+    case "cstPersonnel":
+      return (
+        <PersonnelCostScreen
+          user={user}
+          initialMonth={page.month}
+          onOpenPayroll={(month) => onPage({ name: "pePayroll", month, from: page })}
+          onOpenWages={(former) => onPage({ name: "peWages", former, from: page })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "peEmployees":
+      return (
+        <EmployeesScreen
+          user={user}
+          onOpen={(id) => onPage({ name: "peEmployee", id })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "peEmployee":
+      return (
+        <EmployeeScreen
+          key={page.id}
+          id={page.id}
+          user={user}
+          onOpenAttendance={(month) => onPage({ name: "peAttendance", month, from: page })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "peAttendance":
+      return (
+        <AttendanceScreen
+          user={user}
+          initialMonth={page.month}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "peHolidays":
+      return <HolidaysScreen user={user} onBack={back} onSessionLost={onSessionLost} />;
+    case "peWages":
+      return (
+        <WagesScreen
+          user={user}
+          initialFormer={page.former}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "pePayroll":
+      return (
+        <PayrollScreen
+          user={user}
+          initialMonth={page.month}
+          onOpenEmployee={(month, id, tab) =>
+            onPage({ name: "pePayrollEmployee", month, id, tab, from: { ...page, month } })
+          }
+          onOpenAttendance={(month) =>
+            onPage({ name: "peAttendance", month, from: { ...page, month } })
+          }
+          onOpenWages={(former) => onPage({ name: "peWages", former, from: page })}
+          onOpenParameters={(month) =>
+            onPage({ name: "peParameters", month, from: { ...page, month } })
+          }
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "pePayrollEmployee":
+      return (
+        <PayrollEmployeeScreen
+          key={`${page.month}-${page.id}`}
+          user={user}
+          month={page.month}
+          id={page.id}
+          initialTab={page.tab}
+          onOpen={(id) => onPage({ ...page, id, tab: undefined })}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
+    case "peParameters":
+      return (
+        <ParametersScreen
+          user={user}
+          month={page.month}
+          onBack={back}
+          onSessionLost={onSessionLost}
+        />
+      );
     case "hsIncidents":
       return (
         <IncidentsScreen

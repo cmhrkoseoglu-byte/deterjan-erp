@@ -42,7 +42,7 @@ export function mockServer(routes: Record<string, FakeResponse | FakeResponse[] 
   const queues = new Map<string, FakeResponse[] | FakeResponse | Error>(Object.entries(routes));
   const spy = jest.spyOn(globalThis, "fetch").mockImplementation((async (
     input: string,
-    init: { method?: string; headers?: Record<string, string>; body?: string } = {},
+    init: { method?: string; headers?: Record<string, string>; body?: unknown } = {},
   ) => {
     const method = init.method ?? "GET";
     const path = String(input)
@@ -52,7 +52,8 @@ export function mockServer(routes: Record<string, FakeResponse | FakeResponse[] 
       url: String(input),
       method,
       headers: init.headers ?? {},
-      body: init.body ? JSON.parse(init.body) : undefined,
+      // JSON gövde çözülür; çok parçalı form (FormData) olduğu gibi kaydedilir.
+      body: typeof init.body === "string" ? JSON.parse(init.body) : init.body,
     });
     const key = `${method} ${path}`;
     const route = queues.get(key);

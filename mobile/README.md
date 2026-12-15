@@ -197,11 +197,24 @@ Ana sayfadaki "Yönetim" kutucukları yalnız yetkisi olana görünür (asıl de
 
 - **Maliyet**: lot maliyetleri ve lot maliyeti ayrıntısı (Lot maliyeti: Görür; yeniden hesap
   Değiştirir), maliyet raporları (Excel), gider oranları ve standart maliyetler (Gider oranları
-  ve standart maliyet: Görür; yazma Değiştirir). Personel maliyeti A18 ile gelir.
+  ve standart maliyet: Görür; yazma Değiştirir). Personel maliyeti A18'de geldi.
 - **Raporlar** (raporlama bölümlerinden birini görene; rapor listesi rolüne göre sunucudan) ve
   **İndirmeler** (kişinin kendi arka plan dosyaları).
 - Excel / PDF dosyası uygulamanın önbelleğine yazılır ve Android paylaşım penceresi açılır
   (`expo-file-system`, `expo-sharing`); dosya oradan bir uygulamada açılır, kaydedilir ya da
   gönderilir. Depolama izni istenmez.
 
-Web ekranlarının geri kalanı A18-A19 paketleriyle gelir (`docs/plan/ANDROID-uygulama.md`).
+## Personel ve bordro (A18)
+
+- **Personel** kutucukları yalnızca yönetim ve sistem yöneticisine görünür (kişisel veri):
+  personel kartları ve özlük belgeleri (Personel kartları), puantaj ve tatil takvimi (Puantaj;
+  ay onayı Onaylar, ayarlar Personel ayarları), ücretler (Ücretler), bordro (Bordro; onay Onaylar;
+  parametreler Personel ayarları).
+- Belge yükleme Android'in dosya seçicisiyle yapılır (`File.pickFileAsync`, depolama izni yok);
+  belge, bordro ve puantaj çıktıları paylaşım penceresiyle açılır.
+- **Personel maliyeti** Maliyet altında (Personel maliyeti: Görür; oran ekleme ayrıca Gider
+  oranları: Değiştirir).
+- Web'de kalan: bordro kalemlerinde toplu ekleme ve geçen aydan kopyalama, toplu devir penceresi
+  (Excel'den yapıştırma).
+
+Web ekranlarının geri kalanı A19 paketiyle gelir (`docs/plan/ANDROID-uygulama.md`).
