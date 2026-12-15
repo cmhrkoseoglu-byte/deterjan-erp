@@ -138,7 +138,7 @@ describe("salesTiles", () => {
     expect(salesTiles(user({}))).toEqual([]);
     expect(salesTiles(user({ "sales.picking": "v" }))).toEqual([]);
     expect(salesTiles(user(DEPO)).map((tile) => tile.page)).toEqual(["shipping"]);
-    expect(salesTiles(user(SEVKIYAT)).map((tile) => tile.page)).toEqual(["shipping"]);
+    expect(salesTiles(user(SEVKIYAT)).map((tile) => tile.page)).toEqual(["shipping", "shipments"]);
   });
 });
 

@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Vibration } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import type { LotDetail, ScanLot, ScanResult } from "../api/inventory";
+import type { CurrentUser } from "../api/types";
 import { formatDate, formatQuantity } from "../format";
 import { cleanScan, ScanScreen, VIBRATE_ERROR, VIBRATE_OK } from "../screens/ScanScreen";
 import { mockServer } from "../test/fetch";
@@ -71,10 +72,36 @@ const detail = (over: Partial<LotDetail> = {}): LotDetail => ({
   ...over,
 });
 
-async function renderScreen(onSessionLost = jest.fn()) {
+const user = (access: Record<string, string> = {}): CurrentUser => ({
+  id: 3,
+  username: "u",
+  full_name: "U",
+  email: "",
+  roles: [],
+  is_superuser: false,
+  is_admin: false,
+  access,
+  account_type: "staff",
+  otp_enabled: false,
+  password_change_required: false,
+  otp_setup_required: false,
+});
+
+async function renderScreen(
+  onSessionLost = jest.fn(),
+  access: Record<string, string> = {},
+  onTrace = jest.fn(),
+  onOpenSample = jest.fn(),
+) {
   await render(
     <SafeAreaProvider>
-      <ScanScreen onSessionLost={onSessionLost} />
+      <ScanScreen
+        user={user(access)}
+        onTrace={onTrace}
+        onOpenSample={onOpenSample}
+        onOpenLot={jest.fn()}
+        onSessionLost={onSessionLost}
+      />
     </SafeAreaProvider>,
   );
   return onSessionLost;
@@ -108,6 +135,68 @@ describe("Okut", () => {
     expect(vibrate).toHaveBeenCalledWith(VIBRATE_OK);
     // Alan bir sonraki okutma için boşalır.
     expect(screen.getByTestId("scan-input").props.value).toBe("");
+  });
+
+  it("izlenebilirlik yetkisi olana lot kartında geri ve ileri izleme düğmeleri gösterir", async () => {
+    const routes = {
+      "GET /inventory/scan/": { status: 200, body: result({ lots: [scanLot()] }) },
+      "GET /inventory/lots/11/": { status: 200, body: detail() },
+    };
+    mockServer(routes);
+    const onTrace = jest.fn();
+    await renderScreen(jest.fn(), { "traceability.trace": "v" }, onTrace);
+    await fireEvent.changeText(screen.getByTestId("scan-input"), "HM-2026-0042");
+    await fireEvent(screen.getByTestId("scan-input"), "submitEditing");
+    await fireEvent.press(await screen.findByTestId("trace-forward"));
+    expect(onTrace).toHaveBeenCalledWith("forward", {
+      id: 11,
+      label: "HM-2026-0042 · HM-LAS - LABSA",
+    });
+  });
+
+  it("izlenebilirlik yetkisi olmayana izleme düğmesi göstermez", async () => {
+    mockServer({
+      "GET /inventory/scan/": { status: 200, body: result({ lots: [scanLot()] }) },
+      "GET /inventory/lots/11/": { status: 200, body: detail() },
+    });
+    await renderScreen();
+    await fireEvent.changeText(screen.getByTestId("scan-input"), "HM-2026-0042");
+    await fireEvent(screen.getByTestId("scan-input"), "submitEditing");
+    expect(await screen.findByTestId("lot-card-11")).toBeTruthy();
+    expect(screen.queryByTestId("trace-backward")).toBeNull();
+  });
+
+  it("numune okuyabilene lot kartında kalite bölümünü gösterir, numuneyi açar", async () => {
+    mockServer({
+      "GET /inventory/scan/": { status: 200, body: result({ lots: [scanLot()] }) },
+      "GET /inventory/lots/11/": { status: 200, body: detail() },
+      "GET /quality/samples/": {
+        status: 200,
+        body: {
+          count: 1,
+          next: null,
+          previous: null,
+          results: [
+            {
+              id: 8,
+              number: "NM-2026-00008",
+              status: "DECIDED",
+              stage: "INCOMING",
+              stage_display: "Giriş kontrolü",
+              specification_label: null,
+              decided_at: "2026-12-13T09:00:00+03:00",
+              taken_at: null,
+            },
+          ],
+        },
+      },
+    });
+    const onOpenSample = jest.fn();
+    await renderScreen(jest.fn(), { "quality.samples": "v" }, jest.fn(), onOpenSample);
+    await fireEvent.changeText(screen.getByTestId("scan-input"), "HM-2026-0042");
+    await fireEvent(screen.getByTestId("scan-input"), "submitEditing");
+    await fireEvent.press(await screen.findByTestId("lot-sample-8"));
+    expect(onOpenSample).toHaveBeenCalledWith(8);
   });
 
   it("bulunamayan kodda sunucunun mesajını gösterir ve hata titreşimi verir", async () => {

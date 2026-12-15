@@ -2,3 +2,5 @@ android/
 ios/
 .expo/
 node_modules/
+src/screens/help/guides.generated.ts
+src/screens/system/access.gen.ts

@@ -137,6 +137,10 @@ export function listDraftReceipts(): Promise<Paginated<GoodsReceipt>> {
   return api.get("/inventory/goods-receipts/", { status: "DRAFT", page_size: 50 });
 }
 
+export function listReceipts(search: string): Promise<Paginated<GoodsReceipt>> {
+  return api.get("/inventory/goods-receipts/", { search: search || undefined, page_size: 50 });
+}
+
 export function getReceipt(id: number): Promise<GoodsReceiptDetail> {
   return api.get(`/inventory/goods-receipts/${id}/`);
 }
@@ -204,6 +208,10 @@ export interface StockCountPayload {
 
 export function listDraftCounts(): Promise<Paginated<StockCount>> {
   return api.get("/inventory/adjustments/", { status: "DRAFT", page_size: 50 });
+}
+
+export function listCounts(search: string): Promise<Paginated<StockCount>> {
+  return api.get("/inventory/adjustments/", { search: search || undefined, page_size: 50 });
 }
 
 export function getCount(id: number): Promise<StockCountDetail> {

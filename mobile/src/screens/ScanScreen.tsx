@@ -1,7 +1,7 @@
 // Okut: el terminali (klavye modu, Enter ile biten giriş) ya da kamerayla okutulan barkod sunucuda
 // çözülür (lot, lokasyon, malzeme, palet). Tek lot bulunursa lot kartı ve lokasyon bakiyeleri açılır.
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   StyleSheet,
@@ -28,6 +28,10 @@ import { t } from "../strings";
 import { colors, radius } from "../theme";
 import { VIBRATE_ERROR, VIBRATE_OK } from "../vibrate";
 import { PrintAction } from "../components/PrintAction";
+import { can } from "../access";
+import type { CurrentUser } from "../api/types";
+import { lotLabel, type TraceLot, type TraceMode } from "./manage/TraceScreen";
+import { LotQuality, showLotQuality } from "./quality/LotQuality";
 
 export { VIBRATE_ERROR, VIBRATE_OK } from "../vibrate";
 
@@ -44,7 +48,22 @@ const KIND_ICON: Record<ScanResult["kind"], IconName> = {
   pallet: "albums",
 };
 
-export function ScanScreen({ onSessionLost }: { onSessionLost: (error: unknown) => void }) {
+export function ScanScreen({
+  user,
+  onTrace,
+  onOpenSample,
+  onOpenLot,
+  onSessionLost,
+}: {
+  user: CurrentUser;
+  /** Lot kartından izlenebilirliğe (yalnız İzlenebilirlik: Görür olana). */
+  onTrace: (mode: TraceMode, lot: TraceLot) => void;
+  /** Lot kartının kalite bölümünden numuneye. */
+  onOpenSample: (id: number) => void;
+  /** Lot ayrıntısına (hareketler, lot işlemleri); yalnız Lotlar: Görür olana. */
+  onOpenLot: (id: number) => void;
+  onSessionLost: (error: unknown) => void;
+}) {
   const input = useRef<TextInputInstance>(null);
   // Art arda okutmada yalnız son okutmanın yanıtı gösterilir.
   const seq = useRef(0);
@@ -200,6 +219,20 @@ export function ScanScreen({ onSessionLost }: { onSessionLost: (error: unknown) 
           lot={lot}
           lotLoading={lotLoading}
           onOpenLot={(id) => void openLot(id, seq.current)}
+          onTrace={can(user, "traceability.trace") ? onTrace : undefined}
+          onLotDetail={can(user, "inventory.lots") ? onOpenLot : undefined}
+          quality={
+            showLotQuality(user)
+              ? (shown) => (
+                  <LotQuality
+                    lot={shown}
+                    user={user}
+                    onOpenSample={onOpenSample}
+                    onSessionLost={onSessionLost}
+                  />
+                )
+              : undefined
+          }
           onSessionLost={onSessionLost}
         />
       ) : null}
@@ -224,12 +257,19 @@ function ResultView({
   lot,
   lotLoading,
   onOpenLot,
+  onTrace,
+  quality,
+  onLotDetail,
   onSessionLost,
 }: {
   result: ScanResult;
   lot: LotDetail | null;
   lotLoading: boolean;
   onOpenLot: (id: number) => void;
+  onTrace?: (mode: TraceMode, lot: TraceLot) => void;
+  /** Lot kartının altındaki kalite bölümü (yetkisi olana). */
+  quality?: (lot: LotDetail) => ReactNode;
+  onLotDetail?: (id: number) => void;
   onSessionLost: (error: unknown) => void;
 }) {
   return (
@@ -246,6 +286,35 @@ function ResultView({
         lot ? (
           <>
             <LotCard lot={lot} />
+            {onLotDetail ? (
+              <Button
+                title={t.st.detail}
+                variant="secondary"
+                icon="list-outline"
+                onPress={() => onLotDetail(lot.id)}
+                testID="lot-detail"
+              />
+            ) : null}
+            {quality ? quality(lot) : null}
+            {onTrace ? (
+              <View style={styles.actions}>
+                {(["backward", "forward"] as const).map((mode) => (
+                  <View key={mode} style={styles.flex}>
+                    <Button
+                      title={mode === "backward" ? t.mg.traceBack : t.mg.traceForward}
+                      variant="secondary"
+                      icon={
+                        mode === "backward"
+                          ? "arrow-back-circle-outline"
+                          : "arrow-forward-circle-outline"
+                      }
+                      onPress={() => onTrace(mode, { id: lot.id, label: lotLabel(lot) })}
+                      testID={`trace-${mode}`}
+                    />
+                  </View>
+                ))}
+              </View>
+            ) : null}
             <PrintAction
               title={t.print.lotLabel}
               label={{ path: `/inventory/lots/${lot.id}/label/` }}

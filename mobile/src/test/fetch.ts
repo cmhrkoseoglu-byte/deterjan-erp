@@ -3,6 +3,8 @@ export interface FakeResponse {
   status: number;
   body?: unknown;
   setCookie?: string;
+  /** Dosya yanıtı (Excel / PDF): içerik ve başlıklar (content-type, content-disposition). */
+  file?: { content: string; type: string; name?: string };
 }
 
 export interface FetchCall {
@@ -12,13 +14,17 @@ export interface FetchCall {
   body: unknown;
 }
 
-function toResponse({ status, body, setCookie }: FakeResponse) {
+function toResponse({ status, body, setCookie, file }: FakeResponse) {
+  const headers: Record<string, string | null> = {
+    "set-cookie": setCookie ?? null,
+    "content-type": file ? file.type : "application/json",
+    "content-disposition": file?.name ? `attachment; filename="${file.name}"` : null,
+  };
   return {
     ok: status >= 200 && status < 300,
     status,
-    headers: {
-      get: (name: string) => (name.toLowerCase() === "set-cookie" ? (setCookie ?? null) : null),
-    },
+    headers: { get: (name: string) => headers[name.toLowerCase()] ?? null },
+    arrayBuffer: async () => new TextEncoder().encode(file?.content ?? "").buffer,
     text: async () => (typeof body === "string" ? body : JSON.stringify(body ?? "")),
     json: async () => {
       if (body === undefined) throw new Error("gövde yok");
@@ -36,7 +42,7 @@ export function mockServer(routes: Record<string, FakeResponse | FakeResponse[] 
   const queues = new Map<string, FakeResponse[] | FakeResponse | Error>(Object.entries(routes));
   const spy = jest.spyOn(globalThis, "fetch").mockImplementation((async (
     input: string,
-    init: { method?: string; headers?: Record<string, string>; body?: string } = {},
+    init: { method?: string; headers?: Record<string, string>; body?: unknown } = {},
   ) => {
     const method = init.method ?? "GET";
     const path = String(input)
@@ -46,7 +52,8 @@ export function mockServer(routes: Record<string, FakeResponse | FakeResponse[] 
       url: String(input),
       method,
       headers: init.headers ?? {},
-      body: init.body ? JSON.parse(init.body) : undefined,
+      // JSON gövde çözülür; çok parçalı form (FormData) olduğu gibi kaydedilir.
+      body: typeof init.body === "string" ? JSON.parse(init.body) : init.body,
     });
     const key = `${method} ${path}`;
     const route = queues.get(key);

@@ -3534,3 +3534,18 @@ değiştirme zorunlu, yalnızca admin):
 - **Sabitleme:** saha tableti ve el terminalinde uygulamanın tek başına açık kalması Android ekran
   sabitleme ya da Zebra'nın kilitli moduyla sağlanır (`mobile/README.md`); uygulamada ayrı kiosk
   kodu yoktur.
+
+## 2026-12-13 — Web ekranlarının tamamı Android uygulamasına (A10-A19)
+
+- **Karar (CUMHUR, "tüm ekranları androide aktaralım"):** web'deki ekranların tamamı Android
+  uygulamasına yerel olarak yazılır. Sıra: A10 yönetim (panolar, izlenebilirlik, onaylar, sipariş
+  durumu), A11 kalite, A12 depo/üretim/dolum kalanları, A13 satış ve iadeler, A14 satın alma ve cari
+  hesaplar, A15 bakım ve İSG, A16 ana veriler ve reçeteler, A17 maliyet ve raporlar, A18 personel ve
+  bordro, A19 sistem ve yardım (`docs/plan/ANDROID-uygulama.md`).
+- **Taşınmayanlar:** müşteri ve tedarikçi portalı (uygulama yalnız personel hesabıyla açılır, A1) ve
+  Geçiş (Excel'den geçiş kontrol) ekranları.
+- **Yöntem (sahibin seçimi):** her paket web'deki ekran ve kuralların aynısıdır; ekran listesi paket
+  başında ayrıca onaylatılmaz, paket sonunda APK ve özet gösterilir. İş kuralı kararı gerekirse
+  sorulur. Push, PR ve canlıya alma yine yalnız sahip isteyince.
+- **Yetki:** uygulama yeni yetki tanımlamaz; kutucuk ve düğmeler web'deki bölüm yetkileriyle görünür
+  (`me.access`), asıl denetim sunucudadır (CLAUDE.md §4.12).

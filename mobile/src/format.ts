@@ -61,3 +61,25 @@ export function editableQuantity(value: string | null | undefined): string {
   const trimmed = frac.replace(/0+$/, "");
   return trimmed ? `${whole},${trimmed}` : whole;
 }
+
+/**
+ * Sayıyı sabit ondalıkla yazar: formatFixed("1250.5", 2) → "1.250,50", formatFixed("3.26", 0) → "3".
+ * Panolardaki tutar, yüzde ve saat değerleri için (miktarlar formatQuantity ile).
+ */
+export function formatFixed(value: string | number | null | undefined, digits: number): string {
+  if (value === null || value === undefined || value === "") return "";
+  const n = Number(value);
+  if (!Number.isFinite(n)) return "";
+  const [rawInt, frac] = Math.abs(n).toFixed(digits).split(".");
+  const grouped = rawInt.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const sign = n < 0 && Number(Math.abs(n).toFixed(digits)) !== 0 ? "-" : "";
+  return `${sign}${grouped}${frac ? `,${frac}` : ""}`;
+}
+
+/** Dakika → "2 sa 15 dk" (web'deki bakım biçimi). */
+export function formatMinutes(minutes: number | null | undefined): string {
+  if (minutes === null || minutes === undefined) return "";
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return hours ? `${hours} sa ${rest} dk` : `${rest} dk`;
+}

@@ -1,6 +1,7 @@
 // Dolum: ambalaj hazırlama ve dolum hattı (parti, bulk tüketimi, ambalaj okutma, fire, bitiş).
 // Kurallar sunucuda (filling.services).
 import { api } from "./client";
+import type { Paginated } from "./types";
 import type { MaterialPick, PickSuggestion } from "./production";
 
 export type FillingStatus =
@@ -83,6 +84,90 @@ export interface FillingOrderDetail extends FillingOrderRow {
   picks: MaterialPick[];
   runs: FillingRunRow[];
   allowed_transitions: string[];
+  // Emir yönetimi (web'deki dolum emri sayfası) alanları.
+  finished_product?: number;
+  packaging_spec_version?: number;
+  filling_line?: number | null;
+  output_location?: number | null;
+  notes?: string | null;
+  approved_by_name?: string | null;
+  approved_at?: string | null;
+  completed_at?: string | null;
+  cancel_reason?: string;
+  /** Fiilen yapılmamış dolum geri alınabilir mi (yetki ve kurallar sunucuda). */
+  can_revert?: boolean;
+}
+
+export interface FillingOrderPayload {
+  finished_product: number | null;
+  planned_units: number;
+  filling_line: number | null;
+  output_location: number | null;
+  planned_date: string;
+  notes: string;
+}
+
+export type SpecStatus = "DRAFT" | "APPROVED" | "OBSOLETE";
+
+export interface PackagingSpecLine {
+  id?: number;
+  material: number;
+  material_code?: string;
+  material_name?: string;
+  unit?: string;
+  quantity_per_unit: string;
+  scrap_allowance_pct?: string | null;
+}
+
+export interface PackagingSpec {
+  id: number;
+  finished_product: number;
+  finished_product_code: string;
+  finished_product_name: string;
+  bulk_product: number;
+  bulk_product_code: string;
+  bulk_product_name: string;
+  version_no: number;
+  status: SpecStatus;
+  status_display: string;
+  fill_quantity: string;
+  fill_unit: number;
+  fill_unit_code: string;
+  fill_tolerance_pct: string;
+  units_per_case: number;
+  cases_per_pallet: number | null;
+  change_note: string | null;
+  approved_by_name: string | null;
+  approved_at: string | null;
+}
+
+export interface PackagingSpecDetail extends PackagingSpec {
+  lines: PackagingSpecLine[];
+  is_editable: boolean;
+}
+
+export interface PackagingSpecPayload {
+  finished_product?: number | null;
+  bulk_product: number | null;
+  fill_quantity: string;
+  fill_unit: number | null;
+  fill_tolerance_pct: string;
+  units_per_case: number;
+  cases_per_pallet: number | null;
+  change_note: string;
+  lines?: PackagingSpecLine[];
+}
+
+export interface EquipmentOption {
+  id: number;
+  code: string;
+  name: string;
+}
+
+export interface MaterialOption {
+  id: number;
+  code: string;
+  name: string;
 }
 
 export interface StockRow {
@@ -189,6 +274,114 @@ export function listFillingOrders(status: FillingStatus[]): Promise<Page<Filling
 
 export function getFillingOrder(id: number): Promise<FillingOrderDetail> {
   return api.get(`/filling/orders/${id}/`);
+}
+
+// --- emir yönetimi ---------------------------------------------------------------------------
+
+export function searchFillingOrders(params: {
+  status: FillingStatus | null;
+  search: string;
+}): Promise<Paginated<FillingOrderRow>> {
+  return api.get("/filling/orders/", {
+    status: params.status ?? undefined,
+    search: params.search || undefined,
+    page_size: 50,
+  });
+}
+
+export function saveFillingOrder(
+  id: number | null,
+  payload: FillingOrderPayload,
+): Promise<FillingOrderDetail> {
+  return id === null
+    ? api.post("/filling/orders/", payload)
+    : api.patch(`/filling/orders/${id}/`, payload);
+}
+
+export function approveFillingOrder(id: number): Promise<FillingOrderDetail> {
+  return api.post(`/filling/orders/${id}/approve/`, {});
+}
+
+export function cancelFillingOrder(id: number, reason: string): Promise<FillingOrderDetail> {
+  return api.post(`/filling/orders/${id}/cancel/`, { reason });
+}
+
+/** Fiilen yapılmamış dolumu ters kayıtlarla geri alır (PR #55); emir iptal olur. */
+export function revertFillingOrder(id: number, reason: string): Promise<FillingOrderDetail> {
+  return api.post(`/filling/orders/${id}/revert/`, { reason });
+}
+
+export function searchFillingLines(search: string): Promise<Paginated<EquipmentOption>> {
+  return api.get("/masterdata/equipment/", {
+    search,
+    is_active: true,
+    equipment_type: "FILLING_LINE",
+    page_size: 50,
+  });
+}
+
+/** Malzeme seçici, türe göre (FINISHED, BULK, PACKAGING). */
+export function searchMaterialsOfType(
+  type: "FINISHED" | "BULK" | "PACKAGING",
+  search: string,
+): Promise<Paginated<MaterialOption>> {
+  return api.get("/masterdata/materials/", {
+    search,
+    is_active: true,
+    material_type: type,
+    page_size: 30,
+  });
+}
+
+// --- ambalaj reçeteleri ----------------------------------------------------------------------
+
+export function listPackagingSpecs(params: {
+  search: string;
+  status: SpecStatus | null;
+}): Promise<Paginated<PackagingSpec>> {
+  return api.get("/filling/packaging-specs/", {
+    search: params.search || undefined,
+    status: params.status ?? undefined,
+    page_size: 50,
+  });
+}
+
+export function getPackagingSpec(id: number): Promise<PackagingSpecDetail> {
+  return api.get(`/filling/packaging-specs/${id}/`);
+}
+
+export function savePackagingSpec(
+  id: number | null,
+  payload: PackagingSpecPayload,
+): Promise<PackagingSpecDetail> {
+  return id === null
+    ? api.post("/filling/packaging-specs/", payload)
+    : api.patch(`/filling/packaging-specs/${id}/`, payload);
+}
+
+export function packagingSpecAction(
+  id: number,
+  action: "copy" | "approve",
+): Promise<PackagingSpecDetail> {
+  return api.post(`/filling/packaging-specs/${id}/${action}/`, { note: "" });
+}
+
+export function addPackagingSpecLine(
+  specId: number,
+  line: PackagingSpecLine,
+): Promise<PackagingSpecLine> {
+  return api.post(`/filling/packaging-specs/${specId}/lines/`, line);
+}
+
+export function updatePackagingSpecLine(
+  id: number,
+  line: Partial<PackagingSpecLine>,
+): Promise<PackagingSpecLine> {
+  return api.patch(`/filling/packaging-spec-lines/${id}/`, line);
+}
+
+export function removePackagingSpecLine(id: number): Promise<void> {
+  return api.delete(`/filling/packaging-spec-lines/${id}/`);
 }
 
 export function packagingSuggestions(

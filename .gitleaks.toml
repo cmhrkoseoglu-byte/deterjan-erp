@@ -15,4 +15,6 @@ paths = [
 description = "Üretilen yetki kataloğu: katalog özeti ve bölüm anahtarları (gizli bilgi değil)"
 paths = [
     '''^frontend/src/auth/access\.gen\.ts$''',
+    # Android uygulamasındaki birebir kopyası (mobile/scripts/sync-web.mjs ile kopyalanır).
+    '''^mobile/src/screens/system/access\.gen\.ts$''',
 ]

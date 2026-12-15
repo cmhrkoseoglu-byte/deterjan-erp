@@ -2357,3 +2357,138 @@ Plan `docs/plan/kodlama-sistematigi.md` §6; kararlar DECISIONS "2026-11-04 — 
   "Güncelleme gerekli" ekranı (girişsiz de), Hesabım'da "Uygulama sürümü"; indirme telefonun
   tarayıcısında.
 - Yayınlama: `mobile/scripts/publish-apk.ps1` (KURULUM §16); sabitleme anlatımı `mobile/README.md`.
+
+## 2026-12-13 — Android uygulaması A10 (1. bölüm): panolar ve izlenebilirlik
+
+- Sahibin kararı: web ekranlarının tamamı A10-A19 paketleriyle uygulamaya (DECISIONS 2026-12-13).
+- Uygulama 0.12.0: ana sayfada "Yönetim" kutucukları. **Panolar**: `/reporting/dashboards/`
+  (rolüne açık panolar) ve pano verisi; yönetim panosunda bekleyen onaylar, dikkat gerektirenler
+  (web'deki kurallar), bugün/hafta üretimi, 14 günlük üretim grafiği, stok değeri, fire ve duruş,
+  birimlerin iş yükü, açık emirler, kritik stok, SKT'si dolan lotlar; depo, laboratuvar, üretim
+  (tanklar) ve sevkiyat panoları; dakikada bir yenilenir. **İzlenebilirlik**: geri / ileri izleme
+  ağacı ve geri çağırma simülasyonu (özet, müşteriler, stok, sevkiyatlar, etkilenen lotlar); lot
+  okutularak ya da aranarak seçilir; Okut ekranındaki lot kartında "Geri izle / İleri izle"
+  (İzlenebilirlik: Görür olana).
+- Ortak: `useLoad` (yükleme, hata, oturum düşmesi, dönemsel yenileme), `formatFixed`,
+  `formatMinutes`, `searchLots`.
+- Sunucu ve web değişmedi.
+- **Doğrulama:** `mobile` Jest 104/104, ESLint, Prettier, tsc temiz; APK 0.12.0 emülatörde açıldı.
+
+## 2026-12-13 — Android uygulaması A10 (2. bölüm): onaylar ve satış siparişleri
+
+- Uygulama 0.13.0: "Yönetim" kutucuklarına **Onaylar** (şartlı kabul kararını onaylama / ret
+  notuyla reddetme; yönetim onayındaki satın alma siparişini satırları ve onay limitiyle görüp
+  onaylama ya da gerekçeyle taslağa geri gönderme) ve **Satış siparişleri** (açık / tümü, yalnız
+  eksikli, arama; ayrıntıda satır ilerlemesi, eksik ve sevkiyatlar; salt okunur). Kutucuklar ve
+  düğmeler web'deki bölüm yetkileriyle görünür; denetim sunucuda.
+- Sunucu ve web değişmedi. A10 tamamlandı; sırada A11 (kalite).
+- **Doğrulama:** `mobile` Jest 111/111, ESLint, Prettier, tsc temiz; APK 0.13.0 emülatörde açıldı.
+
+## 2026-12-14 — Android uygulaması A11: kalite kontrol
+
+- Uygulama 0.14.0, ana sayfada "Kalite" kutucukları (web'deki bölüm yetkileriyle):
+  **Numuneler** (kuyruk ve tüm numuneler; sonuç girişi, gerekçeli düzeltme, spesifikasyon atama,
+  karar, iptal, bekleyen şartlı kabulün onayı), **Spesifikasyonlar** (yeni, taslak satırları,
+  onay, yeni sürüm) ve **Test tanımları** (yeni / düzenle, otomatik kod, pasife al). Okut
+  ekranındaki lot kartına lotun numuneleri ve "Numune aç" eklendi.
+- Sunucu ve web değişmedi; uygulamanın istemcisine DELETE eklendi (spesifikasyon satırı kaldırma).
+- Kalan: analiz sertifikası PDF'i A17'de (dosya paylaşımı), yeniden işleme emri A12'de.
+- **Doğrulama:** `mobile` Jest 131/131, ESLint, Prettier, tsc temiz; APK 0.14.0 emülatörde açıldı.
+
+## 2026-12-14 — Android uygulaması A12: depo, üretim ve dolum kalanları
+
+- Uygulama 0.15.0. Depo: **Stok sorgu**, **Lotlar** ve lot ayrıntısı (hareketler, gerekçeli ters
+  kayıt, elle serbest bırakma / bloke, transfer, izleme, etiket, kalite, yeniden işleme emri);
+  mal kabul ve sayımda tüm belgeler. Üretim: **Üretim emirleri** (yeni / taslak, onay, iptal,
+  yeniden işleme düzeltme listesi; şarj başlatmada tank temizlik / duruş denetimi). Dolum:
+  **Dolum emirleri** (yeni / taslak, onay, iptal, dolumu geri alma) ve **Ambalaj reçeteleri**.
+- Sunucu ve web değişmedi.
+- Kalan (web'de): açılış stoku Excel aktarımı, dolum tüketim raporu tablosu, lot maliyeti ve
+  palet (A17), şarjda tank değiştirme ve temizlik kaydı (A15).
+- **Doğrulama:** `mobile` Jest 153/153 (iki kez), ESLint, Prettier, tsc temiz; APK 0.15.0
+  emülatörde açıldı.
+
+## 2026-12-14 — Android uygulaması A13: satış, iadeler, portal talepleri
+
+- Uygulama 0.16.0. **Satış siparişleri**: yeni / taslak, onay (termin zorunlu), termin
+  değişikliği, eksikleri ve lot bazında rezervasyon, rezervasyon bırakma, sevkiyat planı,
+  kapatma, iptal. **Sevkiyatlar** listesi; sevkiyatta araç ve şoför (TC no), iptal.
+  **Müşteri iadeleri** (taslak, teslim alma, iptal, imha). **Portal talepleri** (siparişe
+  çevirme, ret). **Sipariş takibi** (müşteriler, siparişler, müşteri kartı, sevk edilen lotlar).
+- Sunucu ve web değişmedi.
+- Kalan (web'de): irsaliye PDF'i (A17), müşteri cari bakiyesi (A14).
+- **Doğrulama:** `mobile` Jest 182/182, ESLint, Prettier, tsc temiz; APK 0.16.0 emülatörde
+  açıldı.
+
+## 2026-12-14 — Android uygulaması A14: satın alma ve cari hesaplar
+
+- Uygulama 0.17.0. **Satın alma**: talepler, öneriden talep, siparişler, sipariş formu (bağlı
+  açık talepler), onaya gönderme, onay, taslağa geri gönderme, tedarikçiye gönderme, siparişten
+  taslak mal kabul, kalanı kapatma, iptal; beklenen teslimatlar, tedarikçi performansı, ayarlar.
+  **Cari hesaplar**: müşteri / tedarikçi listesi ve toplamlar, bakiye ve yaşlandırma, ekstre,
+  tahsilat / ödeme / dekont / açılış, ters kayıtla iptal, fiyatı eksik sevkiyata fiyat.
+- Sunucu ve web değişmedi.
+- Kalan (web'de): satın alma siparişi PDF'i, cari Excel ve mutabakat PDF'i (A17).
+- **Doğrulama:** `mobile` Jest 209/209, ESLint, Prettier, tsc temiz; APK 0.17.0 emülatörde
+  açıldı.
+
+## 2026-12-14 — Android uygulaması A15: bakım ve İSG
+
+- Uygulama 0.18.0. **Bakım**: iş emirleri (yeni, başlatma, kontrol listesiyle tamamlama,
+  kalibrasyon sonucu, iptal, yedek parça), arıza bildirimi, duruşlar ve özet, bakım planları,
+  kalibrasyon durumu, ürün geçişi kuralları, ayarlar; şarj başlatırken tank seçimi ve temizlik
+  kaydı. **İSG**: olaylar, olay bildirimi, inceleme / kapatma / iptal, GBF arşivi ve eksik raporu,
+  tehlike bilgileri, H/P ifadeleri, depolama limitleri ve doluluk, atık ve lisanslı firmalar,
+  özet, ayarlar.
+- Sunucu ve web değişmedi (mobil istemciye PUT eklendi).
+- Kalan (web'de): GBF dosyası yükleme, olay ekleri, Excel çıktıları (A17).
+- **Doğrulama:** `mobile` Jest 231/231, ESLint, Prettier, tsc temiz; APK 0.18.0 emülatörde
+  açıldı.
+
+## 2026-12-14 — Android uygulaması A16: ana veriler ve reçeteler
+
+- Uygulama 0.19.0. **Ana veriler**: on kayıt türü için liste, kayıt formu (kod önerisi /
+  otomatik kod, GTIN önerisi ve kilidi), pasife alma; malzeme tehlike bilgisi, lokasyon etiketi,
+  yazıcı deneme etiketi; firma bilgileri ve etiket ayarları. **Reçeteler**: liste, reçete kartı,
+  sürüm (satır ve adım düzenleme, onay, kopya, karşılaştırma, ölçekleme).
+- Sunucu ve web değişmedi.
+- Kalan (web'de): ana veri ve reçete Excel içe aktarması.
+- **Doğrulama:** `mobile` Jest 246/246, ESLint, Prettier, tsc temiz; APK 0.19.0 emülatörde
+  açıldı.
+
+## 2026-12-14 — Android uygulaması A17: maliyet ve raporlar
+
+- Uygulama 0.20.0. **Maliyet**: lot maliyetleri, lot maliyeti (sürümler, yeniden hesap), maliyet
+  raporları (Excel), gider oranları, standart maliyetler. **Raporlar** ve **İndirmeler** (Excel /
+  PDF, büyük rapor arka planda). Dosyalar telefonda paylaşım penceresiyle açılır (yeni paketler
+  `expo-file-system`, `expo-sharing`; depolama izni yok).
+- Personel maliyeti A18'e kaldı. Sunucu ve web değişmedi.
+- **Doğrulama:** `mobile` Jest 260/260, ESLint, Prettier, tsc temiz; APK 0.20.0 emülatörde açıldı.
+
+## 2026-12-15 — Android uygulaması A18: personel ve bordro
+
+- Uygulama 0.21.0. **Personel kartları** (liste, kart, açma / düzenleme, işten ayrılış ve yeniden
+  başlama, özlük belgeleri: cihazdan yükleme, açma, gerekçeyle kaldırma, geçmiş), **puantaj** (ay
+  çizelgesi, gün ve aralık girişi, Excel, ay onayı / yeniden açma), **tatil takvimi** ve puantaj
+  ayarları, **ücretler**, **bordro** (ay hazırlığı, brütten nete, işveren maliyeti, mali müşavir
+  rakamları, ek ödeme ve kesintiler, onay, yeniden açma, ödeme tarihi, onay geçmişi, çıktılar,
+  kişi dökümü ve kişi başına devir, parametreler) ve **personel maliyeti** (Maliyet altında).
+- Belge yükleme Android dosya seçicisiyle (`expo-file-system` `File.pickFileAsync`; yeni paket ve
+  izin yok); API istemcisine çok parçalı form yükleme eklendi.
+- Web'de kalan: bordro kalemlerinde toplu ekleme ve geçen aydan kopyalama, toplu devir penceresi
+  (Excel'den yapıştırma). Sunucu ve web değişmedi.
+- **Doğrulama:** `mobile` Jest 274/274, ESLint, Prettier, tsc temiz.
+
+## 2026-12-15 — Android uygulaması A19: sistem ve yardım
+
+- Uygulama 0.22.0. **Sistem** (yalnız sistem yöneticisi): sistem durumu ve yedekler, kullanıcılar
+  (çalışanlar ve portal hesapları; hesap açma, düzenleme, kilit, 2FA ve şifre sıfırlama, pasife
+  alma), kişinin yetkileri (roller, modül ve bölüm düzeyleri, toplu işlemler, sunucu ön izlemesi ve
+  gerekçeyle kayıt, geçmiş), rol yetkileri ("kimde var?", Excel), kodlama sistematiği (biçimler,
+  GS1, çıktılar ve revizyonlar, kod göçü ve geri alma, geçmiş), bu cihaz (saha tableti).
+  **Yardım** (herkes): rol bazında kılavuzlar.
+- Yetki kataloğu ve kılavuzlar web'den kopyalanır (`mobile/scripts/sync-web.mjs`), testler farkı
+  yakalar; kişi yetkileri hesabı web'deki `matrix.ts`'in aynısı, web'in matris testleri mobilde de
+  çalışır. Web'de kalan: kişi yetkilerinde sütun onay kutuları ve kaydetme özetindeki menü farkı.
+- Böylece web'deki ekranların tamamı (portal ve Canlıya geçiş hariç) Android'de. Sunucu ve web
+  değişmedi.

@@ -1,6 +1,6 @@
 // Transfer: lot okut → kaynak lokasyon (lotun bakiyelerinden) → hedef lokasyon okut ya da seç →
 // miktar (varsayılan tüm bakiye) → transfer. Kurallar (negatif stok, aynı lokasyon) sunucuda.
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, Vibration, View } from "react-native";
 import { errorMessage, isUnauthenticated } from "../../api/client";
 import { fetchLot, type LotBalance, type LotDetail, type ScanLot } from "../../api/inventory";
@@ -20,9 +20,12 @@ interface Target {
 }
 
 export function TransferScreen({
+  initialLotId,
   onBack,
   onSessionLost,
 }: {
+  /** Lot ayrıntısından gelindi: lot okutulmadan açılır. */
+  initialLotId?: number;
   onBack: () => void;
   onSessionLost: (error: unknown) => void;
 }) {
@@ -80,6 +83,13 @@ export function TransferScreen({
       setBusy(false);
     }
   }
+
+  useEffect(() => {
+    if (!initialLotId) return;
+    const timer = setTimeout(() => void openLot(initialLotId), 0);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- yalnız açılışta
+  }, [initialLotId]);
 
   async function onLotCode(code: string) {
     reset();

@@ -6,7 +6,10 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, Vibration, View } from 
 import { can } from "../../access";
 import { ApiError, errorMessage, isUnauthenticated } from "../../api/client";
 import {
+  cancelShipment,
   dispatchShipment,
+  OPEN_SHIPMENT_STATUSES,
+  updateShipment,
   getShipment,
   loadShipment,
   pickShipmentLot,
@@ -29,6 +32,7 @@ import { orderStyles } from "../production/OrderList";
 import { VIBRATE_ERROR, VIBRATE_OK } from "../ScanScreen";
 import { ConfirmSheet } from "../warehouse/DocActions";
 import { Option } from "../warehouse/TransferScreen";
+import { ShipmentCancelSheet, ShipmentHeaderSheet } from "./ShipmentHeader";
 import { shipmentCard } from "./shipments";
 
 const PICKABLE = ["PLANNED", "PICKING"];
@@ -41,11 +45,14 @@ export function remainingOf(line: ShipmentLine): number {
 export function ShipmentScreen({
   id,
   user,
+  onOpenOrder,
   onBack,
   onSessionLost,
 }: {
   id: number;
   user: CurrentUser;
+  /** Verilirse siparişe geçiş düğmesi görünür (Satış siparişleri: Görür). */
+  onOpenOrder?: (orderId: number) => void;
   onBack: () => void;
   onSessionLost: (error: unknown) => void;
 }) {
@@ -58,10 +65,13 @@ export function ShipmentScreen({
   const [loading, setLoading] = useState(false);
   const [dispatching, setDispatching] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const [vehicle, setVehicle] = useState({ vehicle_plate: "", driver_name: "", carrier: "" });
 
   const canPick = can(user, "sales.picking", "change");
   const canDispatch = can(user, "sales.shipments", "approve");
+  const canWrite = can(user, "sales.shipments", "change");
 
   const fail = useCallback(
     (err: unknown) => {
@@ -138,6 +148,7 @@ export function ShipmentScreen({
   const pickable = canPick && PICKABLE.includes(shipment.status);
   const active = shipment.picks.filter((pick) => !pick.returned_at);
   const finished = shipment.status === "DISPATCHED" || shipment.status === "CANCELLED";
+  const openStatus = OPEN_SHIPMENT_STATUSES.includes(shipment.status);
 
   async function dispatch() {
     if (!shipment) return;
@@ -187,7 +198,32 @@ export function ShipmentScreen({
         {shipment.min_remaining_shelf_life_days ? (
           <Text style={styles.warn}>{t.sh.shelfLife(shipment.min_remaining_shelf_life_days)}</Text>
         ) : null}
+        {shipment.driver_id_no_masked ? (
+          <Text style={styles.muted}>{t.sh.driverIdMasked(shipment.driver_id_no_masked)}</Text>
+        ) : null}
+        {shipment.notes ? <Text style={styles.muted}>{shipment.notes}</Text> : null}
+        {shipment.cancel_reason ? (
+          <Text style={styles.warn}>{t.sh.cancelInfo(shipment.cancel_reason)}</Text>
+        ) : null}
       </Card>
+      {onOpenOrder && can(user, "sales.orders") ? (
+        <Button
+          title={t.sh.openOrder(shipment.order_number)}
+          variant="secondary"
+          icon="document-text-outline"
+          onPress={() => onOpenOrder(shipment.sales_order)}
+          testID="sh-order"
+        />
+      ) : null}
+      {canWrite && openStatus ? (
+        <Button
+          title={t.sh.editHeader}
+          variant="secondary"
+          icon="create-outline"
+          onPress={() => setEditing(true)}
+          testID="sh-edit"
+        />
+      ) : null}
       {finished ? <Notice tone="warning">{t.sh.readOnly(shipment.status_display)}</Notice> : null}
 
       <Text style={styles.section}>{t.sh.lines}</Text>
@@ -309,6 +345,40 @@ export function ShipmentScreen({
       ) : null}
       {shipment.status === "LOADED" && !canDispatch ? (
         <Notice tone="warning">{t.sh.awaitingDispatch}</Notice>
+      ) : null}
+      {canWrite && openStatus ? (
+        <Button
+          title={t.sh.cancel}
+          variant="secondary"
+          icon="close"
+          onPress={() => setCancelling(true)}
+          testID="sh-cancel"
+        />
+      ) : null}
+      {editing ? (
+        <ShipmentHeaderSheet
+          shipment={shipment}
+          busy={busy}
+          onClose={() => setEditing(false)}
+          onSave={(body) =>
+            void run(
+              () => updateShipment(shipment.id, body),
+              () => t.sh.headerSaved,
+            ).then((ok) => ok && setEditing(false))
+          }
+        />
+      ) : null}
+      {cancelling ? (
+        <ShipmentCancelSheet
+          busy={busy}
+          onClose={() => setCancelling(false)}
+          onConfirm={(reason) =>
+            void run(
+              () => cancelShipment(shipment.id, reason),
+              () => t.sh.cancelled,
+            ).then(() => setCancelling(false))
+          }
+        />
       ) : null}
 
       {line ? (

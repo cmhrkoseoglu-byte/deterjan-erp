@@ -1,6 +1,7 @@
 // Üretim: malzeme hazırlama (depo) ve şarj/tartım (üretim). Durum geçişleri ve tolerans,
 // terazi, lot kuralları sunucuda (production.services).
 import { api } from "./client";
+import type { Paginated } from "./types";
 
 export type OrderStatus =
   | "DRAFT"
@@ -91,6 +92,19 @@ export interface BatchRow {
   started_at: string;
 }
 
+export interface ReworkAddition {
+  id?: number;
+  material: number;
+  material_code?: string;
+  material_name?: string;
+  quantity: string;
+  unit: number;
+  unit_code?: string;
+  tolerance_pct: string;
+  is_water: boolean;
+  instruction: string;
+}
+
 export interface OrderDetail extends OrderRow {
   requirements: RequirementRow[];
   picks: MaterialPick[];
@@ -98,6 +112,62 @@ export interface OrderDetail extends OrderRow {
   allowed_transitions: string[];
   remaining_quantity: string;
   suggested_batch_quantity: string;
+  // Emir yönetimi (web'deki emir sayfası) alanları.
+  product?: number;
+  recipe_version?: number | null;
+  recipe_id?: number | null;
+  recipe_code?: string | null;
+  version_no?: number | null;
+  rework_lot?: number | null;
+  rework_lot_no?: string | null;
+  additions?: ReworkAddition[];
+  unit?: number;
+  production_location?: number | null;
+  notes?: string;
+  approved_by_name?: string | null;
+  approved_at?: string | null;
+  completed_at?: string | null;
+  cancel_reason?: string;
+}
+
+export type Priority = 1 | 2 | 3 | 4;
+
+export interface OrderPayload {
+  recipe_version: number | null;
+  rework_lot?: number | null;
+  additions?: ReworkAddition[];
+  planned_quantity: string;
+  unit: number | null;
+  planned_date: string;
+  equipment: number | null;
+  production_location?: number | null;
+  priority: Priority;
+  notes: string;
+}
+
+export interface RecipeOption {
+  id: number;
+  code: string;
+  name: string;
+  product: number;
+  product_code: string;
+  product_name: string;
+  approved_version: { id: number; version_no: number } | null;
+}
+
+export interface TankOption {
+  id: number;
+  code: string;
+  name: string;
+  capacity: string | null;
+  capacity_unit_code: string | null;
+}
+
+export interface TankCheck {
+  required: boolean;
+  previous_product_code: string | null;
+  is_down: boolean;
+  downtime_reason: string | null;
 }
 
 export interface PickSuggestion {
@@ -186,6 +256,51 @@ export function listOrders(status: OrderStatus[]): Promise<Page<OrderRow>> {
   return api.get("/production/orders/", { status, page_size: 50, ordering: "planned_date" });
 }
 
+/** Tüm emirler (web'deki Üretim emirleri sekmesi): durum ve arama süzgeçli, yeniden eskiye. */
+export function searchOrders(params: {
+  status: OrderStatus | null;
+  search: string;
+}): Promise<Paginated<OrderRow>> {
+  return api.get("/production/orders/", {
+    status: params.status ?? undefined,
+    search: params.search || undefined,
+    page_size: 50,
+  });
+}
+
+export function saveOrder(id: number | null, payload: OrderPayload): Promise<OrderDetail> {
+  return id === null
+    ? api.post("/production/orders/", payload)
+    : api.patch(`/production/orders/${id}/`, payload);
+}
+
+export function approveOrder(id: number): Promise<OrderDetail> {
+  return api.post(`/production/orders/${id}/approve/`, {});
+}
+
+export function cancelOrder(id: number, reason: string): Promise<OrderDetail> {
+  return api.post(`/production/orders/${id}/cancel/`, { reason });
+}
+
+/** Onaylı sürümü olan etkin reçeteler (emir formu seçicisi). */
+export function searchRecipes(search: string, product?: number): Promise<Paginated<RecipeOption>> {
+  return api.get("/recipes/recipes/", { search, is_active: true, product, page_size: 30 });
+}
+
+export function searchTanks(search: string): Promise<Paginated<TankOption>> {
+  return api.get("/masterdata/equipment/", {
+    search,
+    is_active: true,
+    equipment_type: "MIXING_TANK",
+    page_size: 50,
+  });
+}
+
+/** Tankta bu ürüne geçmeden temizlik gerekiyor mu (Karar D-14), tank duruşta mı. */
+export function tankCheck(equipment: number, product: number): Promise<TankCheck> {
+  return api.get("/maintenance/cleaning-check/", { equipment, product });
+}
+
 export function getOrder(id: number): Promise<OrderDetail> {
   return api.get(`/production/orders/${id}/`);
 }
@@ -208,6 +323,7 @@ export function markReady(orderId: number): Promise<OrderDetail> {
 
 export function startBatch(body: {
   order: number;
+  equipment?: number | null;
   planned_quantity?: string;
 }): Promise<BatchDetail> {
   return api.post("/production/batches/", body);
